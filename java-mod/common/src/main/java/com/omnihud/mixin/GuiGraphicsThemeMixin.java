@@ -7,9 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GuiGraphics.class)
 public abstract class GuiGraphicsThemeMixin {
@@ -62,18 +60,5 @@ public abstract class GuiGraphicsThemeMixin {
     )
     private int omnihud$brightenContainerLabelStr(int color) {
         return ThemeTextureRemapper.remapContainerLabelColor(color);
-    }
-
-    @Inject(
-        method = "blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V",
-        at = @At("HEAD"),
-        cancellable = true
-    )
-    private void omnihud$replaceHotbarSprites(ResourceLocation sprite, int x, int y, int width, int height, CallbackInfo ci) {
-        ResourceLocation replacement = ThemeTextureRemapper.getHotbarSpriteReplacement(sprite);
-        if (replacement != null) {
-            ((GuiGraphics) (Object) this).blit(replacement, x, y, 0.0f, 0.0f, width, height, width, height);
-            ci.cancel();
-        }
     }
 }

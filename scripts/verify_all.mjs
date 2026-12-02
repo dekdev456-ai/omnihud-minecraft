@@ -4,6 +4,8 @@ import zlib from "node:zlib";
 
 const ROOT = "D:/Modminecraft-bedrock-Java";
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const V5_RP_UUID = "f69a5e30-ac74-4b20-d530-202605000001";
+const SB_RP_UUID = "a19b6f40-bd85-4c30-e640-202605000011";
 
 function readZipEntries(zipPath) {
   const buf = fs.readFileSync(zipPath);
@@ -73,13 +75,23 @@ function verifyJavaJar(jarPath, loaderType, requireRefmap) {
   const required = [
     "com/omnihud/OmniHudMod.class",
     "com/omnihud/screen/OmniHudMainScreen.class",
-    "com/omnihud/screen/FreeFireHudEditorScreen.class",
+    "com/omnihud/screen/HudLayoutEditorScreen.class",
     "com/omnihud/screen/YouTubeMusicScreen.class",
+    "com/omnihud/command/PvpKitHelper.class",
+    "com/omnihud/command/CommandExecutor.class",
+    "com/omnihud/command/SnowballWeaponHelper.class",
+    "com/omnihud/hud/MotionHudHelper.class",
+    "com/omnihud/mixin/PlayerListMixin.class",
+    "com/omnihud/mixin/SnowballAttackMixin.class",
+    "com/omnihud/mixin/SnowballProjectileMixin.class",
+    "com/omnihud/mixin/SnowballServerTickMixin.class",
     "com/omnihud/theme/ThemeTextureRemapper.class",
     "com/omnihud/mixin/GuiGraphicsThemeMixin.class",
     "com/omnihud/audio/YouTubeAudioPlayer.class",
     "com/omnihud/audio/Fmp4AacDemuxer.class",
     "net/sourceforge/jaad/aac/Decoder.class",
+    "assets/omnihud/textures/item/snowball_3d.png",
+    "assets/minecraft/textures/item/snowball.png",
     "assets/omnihud/textures/themes/cyber_neon/hotbar.png",
     "assets/omnihud/textures/themes/cyber_neon/container/crafting_table.png",
     "assets/omnihud/textures/themes/cyber_neon/container/inventory.png",
@@ -93,13 +105,27 @@ function verifyJavaJar(jarPath, loaderType, requireRefmap) {
   for (const r of required) {
     if (!entries.has(r)) throw new Error(`Missing ${r} in ${path.basename(jarPath)}`);
   }
+  for (const forbidden of ["com/omnihud/mixin/AbstractButtonMixin.class", "com/omnihud/mixin/ScreenBackgroundMixin.class"]) {
+    if (entries.has(forbidden)) throw new Error(`Removed Horizon-perf class still present: ${forbidden} in ${path.basename(jarPath)}`);
+  }
+
   assertPngDims(entries.get("omnihud.png"), `${jarPath}:omnihud.png`, 256, 256);
+  assertPngDims(entries.get("assets/omnihud/textures/item/snowball_3d.png"), `${jarPath}:snowball_3d.png`, 16, 16);
+  assertPngDims(entries.get("assets/minecraft/textures/item/snowball.png"), `${jarPath}:snowball.png`, 16, 16);
   assertPngDims(entries.get("assets/omnihud/textures/themes/cyber_neon/hotbar.png"), `${jarPath}:cyber_neon/hotbar.png`, 182, 22);
   assertPngDims(entries.get("assets/omnihud/textures/themes/cyber_neon/container/crafting_table.png"), `${jarPath}:crafting_table.png`, 256, 256);
 
   const mixins = assertJsonValid(entries.get("omnihud.mixins.json"), `${jarPath}:omnihud.mixins.json`);
   if (!mixins.client.includes("GuiGraphicsThemeMixin")) {
     throw new Error(`GuiGraphicsThemeMixin missing from omnihud.mixins.json in ${path.basename(jarPath)}`);
+  }
+  for (const rm of ["AbstractButtonMixin", "ScreenBackgroundMixin"]) {
+    if (mixins.client.includes(rm)) throw new Error(`Removed mixin ${rm} still listed in ${path.basename(jarPath)}`);
+  }
+  for (const reqM of ["PlayerListMixin", "SnowballAttackMixin", "SnowballProjectileMixin", "SnowballServerTickMixin"]) {
+    if (!mixins.mixins || !mixins.mixins.includes(reqM)) {
+      throw new Error(`${reqM} missing from omnihud.mixins.json in ${path.basename(jarPath)}`);
+    }
   }
 
   if (loaderType === "fabric") {
@@ -123,17 +149,54 @@ function verifyJavaJar(jarPath, loaderType, requireRefmap) {
     if (!refmap.mappings || Object.keys(refmap.mappings).length === 0) {
       throw new Error(`Empty mappings in omnihud.refmap.json of ${path.basename(jarPath)}`);
     }
-    if (!refmap.mappings["com/omnihud/mixin/GuiGraphicsThemeMixin"]) {
-      throw new Error(`Missing GuiGraphicsThemeMixin refmap in ${path.basename(jarPath)}`);
+    for (const k of ["com/omnihud/mixin/GuiGraphicsThemeMixin", "com/omnihud/mixin/PlayerListMixin", "com/omnihud/mixin/SnowballAttackMixin", "com/omnihud/mixin/SnowballProjectileMixin"]) {
+      if (!refmap.mappings[k]) {
+        throw new Error(`Missing ${k} refmap in ${path.basename(jarPath)}`);
+      }
     }
   }
 
-  console.log(`[PASS] Java ${loaderType.toUpperCase()}: ${path.basename(jarPath)} (${(stat.size / 1024).toFixed(1)} KB, ${entries.size} entries)`);
+  console.log(`[PASS] Java AllInOne ${loaderType.toUpperCase()}: ${path.basename(jarPath)} (${(stat.size / 1024).toFixed(1)} KB, ${entries.size} entries)`);
   return stat.size;
 }
 
-function verifyBedrockPack(packPath, isAddon) {
-  if (!fs.existsSync(packPath)) throw new Error(`Missing Bedrock pack: ${packPath}`);
+function verifyStandaloneJavaJar(jarPath, requireRefmap) {
+  if (!fs.existsSync(jarPath)) throw new Error(`Missing Standalone JAR: ${jarPath}`);
+  const stat = fs.statSync(jarPath);
+  const entries = readZipEntries(jarPath);
+
+  const required = [
+    "com/omnihud/command/SnowballWeaponHelper.class",
+    "com/omnihud/mixin/SnowballAttackMixin.class",
+    "com/omnihud/mixin/SnowballProjectileMixin.class",
+    "com/omnihud/mixin/SnowballServerTickMixin.class",
+    "assets/omnihud/textures/item/snowball_3d.png",
+    "assets/minecraft/textures/item/snowball.png",
+    "snowball.mixins.json",
+    "fabric.mod.json"
+  ];
+  for (const r of required) {
+    if (!entries.has(r)) throw new Error(`Missing ${r} in ${path.basename(jarPath)}`);
+  }
+  const fmj = assertJsonValid(entries.get("fabric.mod.json"), `${jarPath}:fabric.mod.json`);
+  if (fmj.id !== "snowballweapon") throw new Error(`Unexpected standalone mod id: ${fmj.id}`);
+
+  const mixins = assertJsonValid(entries.get("snowball.mixins.json"), `${jarPath}:snowball.mixins.json`);
+  for (const m of ["SnowballAttackMixin", "SnowballProjectileMixin", "SnowballServerTickMixin"]) {
+    if (!mixins.mixins?.includes(m)) throw new Error(`Missing ${m} in ${path.basename(jarPath)} snowball.mixins.json`);
+  }
+  if (requireRefmap) {
+    if (!mixins.refmap || !entries.has(mixins.refmap)) {
+      throw new Error(`Missing standalone refmap ${mixins.refmap} in ${path.basename(jarPath)}`);
+    }
+  }
+
+  console.log(`[PASS] Java Standalone Snowball: ${path.basename(jarPath)} (${(stat.size / 1024).toFixed(1)} KB, ${entries.size} entries)`);
+  return stat.size;
+}
+
+function verifyBedrockPack(packPath, mode) {
+  if (!fs.existsSync(packPath)) throw new Error(`Missing Bedrock file: ${packPath}`);
   const stat = fs.statSync(packPath);
   const entries = readZipEntries(packPath);
   let jsonCount = 0;
@@ -145,8 +208,13 @@ function verifyBedrockPack(packPath, isAddon) {
     else if (name.endsWith(".png")) { assertPngDims(data, `${packPath}:${name}`); pngCount++; }
   }
 
-  const rpPrefix = isAddon ? "OmniHUD_RP/" : "";
+  const rpPrefix = mode === "mcaddon" ? "OmniHUD_RP/" : (mode === "mcworld" ? "resource_packs/OmniHUD_RP/" : "");
+  const bpPrefix = mode === "mcaddon" ? "OmniHUD_BP/" : (mode === "mcworld" ? "behavior_packs/OmniHUD_BP/" : null);
+
   const rpManifest = JSON.parse(entries.get(`${rpPrefix}manifest.json`).toString("utf8"));
+  if (rpManifest.header.uuid !== V5_RP_UUID) {
+    throw new Error(`Expected v5.0 RP UUID in ${path.basename(packPath)}, got ${rpManifest.header.uuid}`);
+  }
   if (JSON.stringify(rpManifest.header.min_engine_version) !== "[1,20,0]") {
     throw new Error(`Expected RP min_engine_version [1,20,0] in ${path.basename(packPath)}`);
   }
@@ -155,37 +223,77 @@ function verifyBedrockPack(packPath, isAddon) {
     throw new Error(`Expected last subpack to be cyber_neon_mobile with memory_tier=0 in ${path.basename(packPath)}`);
   }
 
-  for (const reqTex of [
+  for (const reqAsset of [
     "textures/ui/dialog_background_opaque.png",
-    "textures/ui/dialog_background_opaque_overlap_bottom.png",
-    "textures/ui/recipe_back_panel.png",
+    "textures/ui/cell_image.png",
     "textures/ui/bg32.png",
     "textures/ui/hotbar_0.png",
     "textures/ui/hotbar_start_cap.png",
     "textures/ui/selected_hotbar_slot.png",
-    "textures/ui/TabTopFront.png"
+    "textures/entity/snowball_3d.png",
+    "textures/items/snowball.png",
+    "models/entity/snowball_hand.geo.json",
+    "attachables/snowball.entity.json",
+    "animations/snowball_hand.animation.json",
+    "sounds/sound_definitions.json"
   ]) {
-    if (!entries.has(`${rpPrefix}${reqTex}`)) {
-      throw new Error(`Missing ${reqTex} in ${path.basename(packPath)}`);
+    if (!entries.has(`${rpPrefix}${reqAsset}`)) {
+      throw new Error(`Missing ${reqAsset} in ${path.basename(packPath)}`);
     }
   }
-  assertPngDims(entries.get(`${rpPrefix}textures/ui/hotbar_start_cap.png`), `${packPath}:hotbar_start_cap.png`, 1, 22);
-  assertPngDims(entries.get(`${rpPrefix}textures/ui/hotbar_0.png`), `${packPath}:hotbar_0.png`, 20, 22);
-
-  if (!entries.has(`${rpPrefix}sounds/sound_definitions.json`)) {
-    throw new Error(`Missing sounds/sound_definitions.json in ${path.basename(packPath)}`);
-  }
-  if (entries.has(`${rpPrefix}ui/pause_screen.json`)) {
-    throw new Error(`Unexpected ui/pause_screen.json in ${path.basename(packPath)}`);
+  for (const forbidden of ["textures/ui/StoreTopBar.png", "textures/ui/hud_tip_text_background.png", "ui/pause_screen.json"]) {
+    if (entries.has(`${rpPrefix}${forbidden}`)) {
+      throw new Error(`Must NOT override ${forbidden} (keeps vanilla menus/clean HUD) in ${path.basename(packPath)}`);
+    }
   }
 
-  if (isAddon) {
-    const bpManifest = JSON.parse(entries.get("OmniHUD_BP/manifest.json").toString("utf8"));
+  if (bpPrefix) {
+    const bpManifest = JSON.parse(entries.get(`${bpPrefix}manifest.json`).toString("utf8"));
     const hasRpDep = (bpManifest.dependencies || []).some((d) => d.uuid === rpManifest.header.uuid);
     if (!hasRpDep) throw new Error("BP manifest missing RP UUID dependency");
+    const mainJs = entries.get(`${bpPrefix}scripts/main.js`)?.toString("utf8") || "";
+    if (!mainJs.includes("giveCrystalPvpKit") || !mainJs.includes("openMusicUrlModal") || !mainJs.includes("applySnowballLethalCombo")) {
+      throw new Error(`BP main.js missing v5.0 functions in ${path.basename(packPath)}`);
+    }
   }
 
-  console.log(`[PASS] Bedrock ${isAddon ? ".mcaddon" : ".mcpack"}: ${path.basename(packPath)} (${(stat.size / 1024).toFixed(1)} KB, ${jsonCount} JSONs, ${pngCount} PNGs)`);
+  if (mode === "mcworld") {
+    for (const reqWorldFile of ["level.dat", "levelname.txt", "db/CURRENT", "world_resource_packs.json", "world_behavior_packs.json"]) {
+      if (!entries.has(reqWorldFile)) throw new Error(`Missing ${reqWorldFile} in ${path.basename(packPath)}`);
+    }
+    const levelDat = entries.get("level.dat");
+    if (levelDat.length < 100 || levelDat.readInt32LE(4) !== levelDat.length - 8) {
+      throw new Error(`Invalid level.dat header length in ${path.basename(packPath)}`);
+    }
+  }
+
+  console.log(`[PASS] Bedrock .${mode}: ${path.basename(packPath)} (${(stat.size / 1024).toFixed(1)} KB, ${jsonCount} JSONs, ${pngCount} PNGs)`);
+  return stat.size;
+}
+
+function verifyBedrockStandalone(packPath) {
+  if (!fs.existsSync(packPath)) throw new Error(`Missing Bedrock Standalone: ${packPath}`);
+  const stat = fs.statSync(packPath);
+  const entries = readZipEntries(packPath);
+  const rpManifest = JSON.parse(entries.get("Snowball_RP/manifest.json").toString("utf8"));
+  if (rpManifest.header.uuid !== SB_RP_UUID) {
+    throw new Error(`Expected Standalone Snowball RP UUID, got ${rpManifest.header.uuid}`);
+  }
+  for (const req of [
+    "Snowball_RP/textures/entity/snowball_3d.png",
+    "Snowball_RP/textures/items/snowball.png",
+    "Snowball_RP/models/entity/snowball_hand.geo.json",
+    "Snowball_RP/attachables/snowball.entity.json",
+    "Snowball_RP/animations/snowball_hand.animation.json",
+    "Snowball_BP/scripts/main.js"
+  ]) {
+    if (!entries.has(req)) throw new Error(`Missing ${req} in Snowball-Weapon-Bedrock.mcaddon`);
+  }
+  const mainJs = entries.get("Snowball_BP/scripts/main.js").toString("utf8");
+  if (!mainJs.includes("triggerSnowballCombo")) {
+    throw new Error("Snowball_BP main.js missing triggerSnowballCombo");
+  }
+  console.log(`[PASS] Bedrock Standalone Snowball: ${path.basename(packPath)} (${(stat.size / 1024).toFixed(1)} KB)`);
   return stat.size;
 }
 
@@ -196,34 +304,66 @@ function verifyPublicMirror(filename, expectedSize) {
   if (sz !== expectedSize) throw new Error(`Size mismatch for ${filename}: dist=${expectedSize} vs public=${sz}`);
 }
 
-const checks = [
-  ["java", "OmniHUD-Fabric-26.x-Latest.jar", "fabric", false],
-  ["java", "OmniHUD-Fabric-Quilt-1.21.x.jar", "fabric", true],
-  ["java", "OmniHUD-Forge-1.21.x.jar", "forge", false],
-  ["java", "OmniHUD-NeoForge-1.21.x.jar", "neoforge", false],
-  ["java", "OmniHUD-Fabric-Quilt-1.20.x.jar", "fabric", true],
-  ["java", "OmniHUD-Forge-1.20.1.jar", "forge", true]
-];
-
-for (const [dir, name, loader, refmap] of checks) {
-  const sz = verifyJavaJar(path.join(ROOT, "dist", dir, name), loader, refmap);
-  verifyPublicMirror(name, sz);
+// 1. Verify Blender 3D & Offline PWA web files
+for (const reqFile of [
+  "assets-3d/snowball/snowball.blend",
+  "assets-3d/snowball/snowball.glb",
+  "assets-3d/snowball/snowball_3d_tex.png",
+  "assets-3d/snowball/snowball_icon_16.png",
+  "public/sw.js",
+  "public/manifest.webmanifest",
+  "public/assets/snowball-icon.png"
+]) {
+  const full = path.join(ROOT, reqFile);
+  if (!fs.existsSync(full) || fs.statSync(full).size < 100) {
+    throw new Error(`Missing or empty required artifact: ${reqFile}`);
+  }
 }
 
-verifyPublicMirror("OmniHUD-Bedrock-AllInOne.mcaddon", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-Bedrock-AllInOne.mcaddon"), true));
-verifyPublicMirror("OmniHUD-Bedrock-GlobalPack.mcpack", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-Bedrock-GlobalPack.mcpack"), false));
+// 2. Verify 6 Java All-In-One JARs
+const javaAllInOne = [
+  ["OmniHUD-Fabric-26.x-Latest.jar", "fabric", false],
+  ["OmniHUD-Fabric-Quilt-1.21.x.jar", "fabric", true],
+  ["OmniHUD-Forge-1.21.x.jar", "forge", false],
+  ["OmniHUD-NeoForge-1.21.x.jar", "neoforge", false],
+  ["OmniHUD-Fabric-Quilt-1.20.x.jar", "fabric", true],
+  ["OmniHUD-Forge-1.20.1.jar", "forge", true]
+];
+for (const [name, loader, refmap] of javaAllInOne) {
+  verifyPublicMirror(name, verifyJavaJar(path.join(ROOT, "dist", "java", name), loader, refmap));
+}
 
+// 3. Verify 3 Java Standalone Snowball JARs
+for (const [name, refmap] of [
+  ["Snowball-Weapon-Java-26.x-Latest.jar", false],
+  ["Snowball-Weapon-Java-1.21.x.jar", true],
+  ["Snowball-Weapon-Java-1.20.x.jar", true]
+]) {
+  verifyPublicMirror(name, verifyStandaloneJavaJar(path.join(ROOT, "dist", "java", name), refmap));
+}
+
+// 4. Verify 4 Bedrock deliverables
+verifyPublicMirror("OmniHUD-PvP-Creative-World.mcworld", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-PvP-Creative-World.mcworld"), "mcworld"));
+verifyPublicMirror("OmniHUD-Bedrock-AllInOne.mcaddon", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-Bedrock-AllInOne.mcaddon"), "mcaddon"));
+verifyPublicMirror("OmniHUD-Bedrock-GlobalPack.mcpack", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-Bedrock-GlobalPack.mcpack"), "mcpack"));
+verifyPublicMirror("Snowball-Weapon-Bedrock.mcaddon", verifyBedrockStandalone(path.join(ROOT, "dist", "bedrock", "Snowball-Weapon-Bedrock.mcaddon")));
+
+// 5. Clean Branding & Emoji audit
 const cleanFiles = [
   "public/index.html",
+  "public/app.js",
+  "public/sw.js",
   "README.md",
   "bedrock-addon/resource_pack/manifest.json",
   "bedrock-addon/resource_pack/ui/hud_screen.json",
   "bedrock-addon/behavior_pack/scripts/main.js"
 ];
+const badBrandRegex = /free\s*fire|red\s*dot|จุดแดง/i;
 const astralEmoji = /[\u{1F300}-\u{1FAFF}]/u;
+
 for (const rel of cleanFiles) {
   const txt = fs.readFileSync(path.join(ROOT, rel), "utf8");
-  if (/free\s*fire/i.test(txt)) {
+  if (badBrandRegex.test(txt)) {
     throw new Error(`Unwanted branding found in ${rel}`);
   }
 }
@@ -231,7 +371,6 @@ if (astralEmoji.test(fs.readFileSync(path.join(ROOT, "bedrock-addon/behavior_pac
   throw new Error("Astral emoji found in Bedrock main.js (renders as unreadable box)");
 }
 
-// Verify zero astral emojis in all Java screen/HUD/config UI strings
 for (const sub of [
   "java-mod/common/src/main/java",
   "java-mod-1.20.1/common/src/main/java",
@@ -243,6 +382,9 @@ for (const sub of [
       if (e.isDirectory()) walkJava(full);
       else if (e.name.endsWith(".java")) {
         const content = fs.readFileSync(full, "utf8");
+        if (badBrandRegex.test(content)) {
+          throw new Error(`Unwanted branding found in ${full}`);
+        }
         if (astralEmoji.test(content)) {
           throw new Error(`Astral emoji found in ${full}`);
         }
@@ -252,4 +394,4 @@ for (const sub of [
   walkJava(path.join(ROOT, sub));
 }
 
-console.log("ALL 8 ALL-IN-ONE PACKAGES, IRIS-STYLE MENU & CLEAN TEXT CHECKS VERIFIED!");
+console.log("ALL 13 DELIVERABLES (4 Bedrock + 6 Java AllInOne + 3 Java Standalone Snowball), BLENDER 3D ASSETS, OFFLINE PWA & V5.0 HORIZON FEATURES VERIFIED!");

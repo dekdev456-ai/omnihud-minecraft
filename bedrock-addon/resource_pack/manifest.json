@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "OmniHUD Studio (1.20-26.x)",
-    "description": "6 Full-Game UI Themes, Custom HUD Layout & Music Support (1.20.0 - 26.x). Tap Gear icon to switch Theme & Layout.",
-    "uuid": "9b2a8f40-4d8e-4c11-9a10-202600000001",
+    "name": "OmniHUD Studio v5.0 (Horizon)",
+    "description": "Horizon 100+ FPS In-Game Dark-Mode UI, Vanilla Main Menu & Blender 3D Snowball Weapon (1.20 - 26.x).",
+    "uuid": "f69a5e30-ac74-4b20-d530-202605000001",
     "version": [
-      2,
-      2,
+      5,
+      0,
       0
     ],
     "min_engine_version": [
@@ -18,10 +18,10 @@
   "modules": [
     {
       "type": "resources",
-      "uuid": "9b2a8f40-4d8e-4c11-9a10-202600000002",
+      "uuid": "f69a5e30-ac74-4b20-d530-202605000002",
       "version": [
-        2,
-        2,
+        5,
+        0,
         0
       ]
     }
@@ -34,37 +34,37 @@
     },
     {
       "folder_name": "sakura_pastel",
-      "name": "Sakura Blossom + Balanced HUD",
+      "name": "Sakura Night + Balanced HUD",
       "memory_tier": 0
     },
     {
       "folder_name": "royal_gold",
-      "name": "Royal Fantasy + Balanced HUD",
+      "name": "Nordic Gold + Balanced HUD",
       "memory_tier": 0
     },
     {
       "folder_name": "crimson_fire",
-      "name": "Crimson Blaze + Mobile Pro HUD",
+      "name": "Crimson Velvet + Mobile HUD",
       "memory_tier": 0
     },
     {
       "folder_name": "dark_glass",
-      "name": "Obsidian Glass + Balanced HUD",
+      "name": "Obsidian Dark + Balanced HUD",
       "memory_tier": 0
     },
     {
       "folder_name": "cyber_neon_pc",
-      "name": "Neon Strike + PC Clean HUD",
+      "name": "Midnight Slate + PC HUD",
       "memory_tier": 0
     },
     {
       "folder_name": "cyber_neon_claw",
-      "name": "Neon Strike + 3-4 Finger Claw HUD",
+      "name": "Midnight Slate + 3-4 Finger Claw",
       "memory_tier": 0
     },
     {
       "folder_name": "cyber_neon_mobile",
-      "name": "Neon Strike + Mobile Pro HUD",
+      "name": "Midnight Slate + Mobile HUD",
       "memory_tier": 0
     }
   ]

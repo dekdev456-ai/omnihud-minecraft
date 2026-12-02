@@ -17,15 +17,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class KeyboardMouseMixin {
     @Shadow @Final public Gui gui;
     @Unique private static boolean omnihud$wasHDown = false;
+    @Unique private static boolean omnihud$wasGDown = false;
 
     @Inject(method = "handleKeybinds", at = @At("TAIL"))
     private void omnihud$checkOpenKeybind(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
-        boolean down = InputConstants.isKeyDown(InputConstants.KEY_H);
-        if (down && !omnihud$wasHDown && this.gui.screen() == null) {
+        boolean downH = InputConstants.isKeyDown(InputConstants.KEY_H);
+        if (downH && !omnihud$wasHDown && this.gui.screen() == null) {
             VirtualButtonManager.releaseAll(mc);
             this.gui.setScreen(new OmniHudMainScreen(null));
         }
-        omnihud$wasHDown = down;
+        omnihud$wasHDown = downH;
+
+        boolean downG = InputConstants.isKeyDown(InputConstants.KEY_G);
+        if (downG && !omnihud$wasGDown && this.gui.screen() == null) {
+            VirtualButtonManager.releaseAll(mc);
+            this.gui.setScreen(new OmniHudMainScreen(null, OmniHudMainScreen.TAB_COMMANDS));
+        }
+        omnihud$wasGDown = downG;
     }
 }

@@ -12,6 +12,8 @@ import java.util.Map;
  * Zero-allocation O(1) texture path remapper for 1.20.1 containers, recipe book, and widgets hotbar.
  */
 public final class ThemeTextureRemapper {
+    public static boolean inContainerScreen = false;
+
     @SuppressWarnings("unchecked")
     private static final Map<ResourceLocation, ResourceLocation>[] CONTAINER_MAPS = new Map[UiTheme.values().length];
     private static final ResourceLocation WIDGETS_VANILLA = new ResourceLocation("minecraft", "textures/gui/widgets.png");
@@ -70,13 +72,14 @@ public final class ThemeTextureRemapper {
 
     public static ResourceLocation remapTexture(ResourceLocation loc) {
         if (loc == null) return null;
+        if (!inContainerScreen && !loc.equals(WIDGETS_VANILLA)) return loc;
         OmniHudConfig cfg = OmniHudConfig.get();
         if (!cfg.theme.isCustom()) return loc;
         int idx = cfg.theme.ordinal();
         if (cfg.themeHotbar && loc.equals(WIDGETS_VANILLA)) {
             return WIDGETS_THEMES[idx];
         }
-        if (cfg.themeContainers) {
+        if (inContainerScreen && cfg.themeContainers) {
             Map<ResourceLocation, ResourceLocation> map = CONTAINER_MAPS[idx];
             if (map != null) {
                 ResourceLocation mapped = map.get(loc);
@@ -87,17 +90,13 @@ public final class ThemeTextureRemapper {
     }
 
     public static int remapContainerLabelColor(int color) {
-        if ((color & 0x00FFFFFF) != 0x404040) {
+        if (!inContainerScreen || (color & 0x00FFFFFF) != 0x404040) {
             return color;
         }
         OmniHudConfig cfg = OmniHudConfig.get();
         if (!cfg.themeContainers || !cfg.theme.isCustom()) {
             return color;
         }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.screen instanceof AbstractContainerScreen<?>) {
-            return 0xFFF4F8FF;
-        }
-        return color;
+        return 0xFFF4F8FF;
     }
 }

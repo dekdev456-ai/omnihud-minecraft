@@ -21,7 +21,8 @@ import java.util.Map;
 @Mod(value = OmniHudMod.MOD_ID, dist = Dist.CLIENT)
 public class OmniHudNeoForgeClient {
     private static final Map<ResourceLocation, HudElementId> LAYER_MAP = new HashMap<>();
-    private final ThreadLocal<HudElementId> activeLayer = new ThreadLocal<>();
+    // Minecraft GUI rendering runs strictly on the client render thread
+    private HudElementId activeLayer;
 
     static {
         LAYER_MAP.put(VanillaGuiLayers.HOTBAR, HudElementId.HOTBAR);
@@ -48,21 +49,21 @@ public class OmniHudNeoForgeClient {
             event.setCanceled(true);
             return;
         }
-        activeLayer.set(id);
+        activeLayer = id;
         if (id == HudElementId.CROSSHAIR && HudTransformHelper.shouldHideVanillaCrosshair()) {
             // Cancel vanilla crosshair sprite draw while still drawing custom crosshair in Post
             event.setCanceled(true);
-            HudTransformHelper.endElement(event.getGuiGraphics(), id);
-            activeLayer.remove();
+            HudTransformHelper.endIfActive(event.getGuiGraphics(), id);
+            activeLayer = null;
         }
     }
 
     @SubscribeEvent
     public void onPostLayer(RenderGuiLayerEvent.Post event) {
-        HudElementId id = activeLayer.get();
+        HudElementId id = activeLayer;
         if (id != null && id == LAYER_MAP.get(event.getName())) {
-            HudTransformHelper.endElement(event.getGuiGraphics(), id);
-            activeLayer.remove();
+            HudTransformHelper.endIfActive(event.getGuiGraphics(), id);
+            activeLayer = null;
         }
     }
 

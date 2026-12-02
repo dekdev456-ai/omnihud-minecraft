@@ -3,7 +3,7 @@ package com.omnihud.mixin;
 import com.omnihud.config.OmniHudConfig;
 import com.omnihud.screen.OmniHudMainScreen;
 import com.omnihud.theme.ThemeRenderer;
-import com.omnihud.theme.UiTheme;
+import com.omnihud.theme.ThemeTextureRemapper;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -20,7 +20,6 @@ public abstract class AbstractContainerScreenMixin extends Screen {
     @Shadow protected int leftPos;
     @Shadow protected int topPos;
     @Shadow protected int imageWidth;
-    @Shadow protected int imageHeight;
 
     protected AbstractContainerScreenMixin(Component title) {
         super(title);
@@ -31,31 +30,25 @@ public abstract class AbstractContainerScreenMixin extends Screen {
         OmniHudConfig cfg = OmniHudConfig.get();
         if (!cfg.showContainerGearButton) return;
 
-        int gx = this.leftPos + this.imageWidth - 32;
-        int gy = Math.max(2, this.topPos - 15);
+        int gx = this.leftPos + this.imageWidth - 28;
+        int gy = Math.max(2, this.topPos - 14);
         this.addRenderableWidget(
             Button.builder(Component.literal("HUD"), b -> {
                 if (this.minecraft != null) {
                     this.minecraft.setScreen(new OmniHudMainScreen(this));
                 }
-            }).bounds(gx, gy, 32, 14).build()
+            }).bounds(gx, gy, 28, 12).build()
         );
     }
 
-    @Inject(
-        method = "renderBackground",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderBg(Lnet/minecraft/client/gui/GuiGraphics;FII)V",
-            shift = At.Shift.AFTER
-        )
-    )
-    private void omnihud$afterRenderBg(GuiGraphics gg, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        OmniHudConfig cfg = OmniHudConfig.get();
-        if (cfg.glowEffects && cfg.themeContainers && cfg.theme.isCustom()) {
-            UiTheme t = cfg.theme;
-            ThemeRenderer.drawRectOutline(gg, leftPos - 1, topPos - 1, imageWidth + 2, imageHeight + 2, ThemeRenderer.replaceAlpha(t.borderPrimary, 80));
-        }
+    @Inject(method = "render", at = @At("HEAD"))
+    private void omnihud$enterContainer(GuiGraphics gg, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        ThemeTextureRemapper.inContainerScreen = true;
+    }
+
+    @Inject(method = "render", at = @At("RETURN"))
+    private void omnihud$exitContainer(GuiGraphics gg, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        ThemeTextureRemapper.inContainerScreen = false;
     }
 
     @Inject(method = "renderSlotHighlight", at = @At("HEAD"), cancellable = true)

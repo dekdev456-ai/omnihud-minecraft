@@ -14,12 +14,20 @@ const JAVA_120_RES = path.join(ROOT, "java-mod-1.20.1", "common", "src", "main",
 const JAR_263 = "C:/Users/dekde/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar";
 const JAR_120 = "C:/Users/dekde/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.20.1-loom.mappings.1_20_1.layered+hash.2198-v2/minecraft-merged-1.20.1-loom.mappings.1_20_1.layered+hash.2198-v2.jar";
 
-// Deterministic UUIDs so RP <-> BP dependencies match cleanly across rebuilds
-const RP_HEADER_UUID = "9b2a8f40-4d8e-4c11-9a10-202600000001";
-const RP_MODULE_UUID = "9b2a8f40-4d8e-4c11-9a10-202600000002";
-const BP_HEADER_UUID = "9b2a8f40-4d8e-4c11-9a10-202600000003";
-const BP_DATA_UUID   = "9b2a8f40-4d8e-4c11-9a10-202600000004";
-const BP_SCRIPT_UUID = "9b2a8f40-4d8e-4c11-9a10-202600000005";
+// Fresh v5.0.0 deterministic UUIDs (Horizon 100+ FPS + Blender 3D Snowball Weapon)
+export const RP_HEADER_UUID = "f69a5e30-ac74-4b20-d530-202605000001";
+const RP_MODULE_UUID = "f69a5e30-ac74-4b20-d530-202605000002";
+export const BP_HEADER_UUID = "f69a5e30-ac74-4b20-d530-202605000003";
+const BP_DATA_UUID   = "f69a5e30-ac74-4b20-d530-202605000004";
+const BP_SCRIPT_UUID = "f69a5e30-ac74-4b20-d530-202605000005";
+
+// Standalone Snowball Weapon UUIDs
+const SB_RP_HEADER_UUID = "a19b6f40-bd85-4c30-e640-202605000011";
+const SB_RP_MODULE_UUID = "a19b6f40-bd85-4c30-e640-202605000012";
+const SB_BP_HEADER_UUID = "a19b6f40-bd85-4c30-e640-202605000013";
+const SB_BP_DATA_UUID   = "a19b6f40-bd85-4c30-e640-202605000014";
+const SB_BP_SCRIPT_UUID = "a19b6f40-bd85-4c30-e640-202605000015";
+const BLENDER_SNOWBALL_DIR = path.join(ROOT, "assets-3d", "snowball");
 
 // ============================================================================
 // 1. CRC32, ZIP Reader/Writer, & PNG RGBA Encoder/Decoder
@@ -59,8 +67,8 @@ function encodePngRGBA(width, height, rgba) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
+  ihdr[8] = 8;
+  ihdr[9] = 6;
   ihdr[10] = 0;
   ihdr[11] = 0;
   ihdr[12] = 0;
@@ -69,16 +77,11 @@ function encodePngRGBA(width, height, rgba) {
   const raw = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y++) {
     const rowStart = y * (stride + 1);
-    raw[rowStart] = 0; // filter None
+    raw[rowStart] = 0;
     rgba.copy(raw, rowStart + 1, y * stride, y * stride + stride);
   }
   const idat = zlib.deflateSync(raw, { level: 9 });
-  return Buffer.concat([
-    signature,
-    pngChunk("IHDR", ihdr),
-    pngChunk("IDAT", idat),
-    pngChunk("IEND", Buffer.alloc(0))
-  ]);
+  return Buffer.concat([signature, pngChunk("IHDR", ihdr), pngChunk("IDAT", idat), pngChunk("IEND", Buffer.alloc(0))]);
 }
 
 function paethPredictor(a, b, c) {
@@ -98,20 +101,11 @@ function decodePngRGBA(buf) {
     const len = buf.readUInt32BE(pos);
     const type = buf.toString("ascii", pos + 4, pos + 8);
     const data = buf.subarray(pos + 8, pos + 8 + len);
-    if (type === "IHDR") {
-      w = data.readUInt32BE(0);
-      h = data.readUInt32BE(4);
-      bd = data[8];
-      ct = data[9];
-    } else if (type === "PLTE") {
-      plte = data;
-    } else if (type === "tRNS") {
-      trns = data;
-    } else if (type === "IDAT") {
-      idats.push(data);
-    } else if (type === "IEND") {
-      break;
-    }
+    if (type === "IHDR") { w = data.readUInt32BE(0); h = data.readUInt32BE(4); bd = data[8]; ct = data[9]; }
+    else if (type === "PLTE") plte = data;
+    else if (type === "tRNS") trns = data;
+    else if (type === "IDAT") idats.push(data);
+    else if (type === "IEND") break;
     pos += 12 + len;
   }
 
@@ -151,9 +145,7 @@ function decodePngRGBA(buf) {
         else if (bd === 4) idx = (unfilt[rowStart + (x >> 1)] >> ((1 - (x & 1)) * 4)) & 0xf;
         else if (bd === 2) idx = (unfilt[rowStart + (x >> 2)] >> ((3 - (x & 3)) * 2)) & 0x3;
         else if (bd === 1) idx = (unfilt[rowStart + (x >> 3)] >> (7 - (x & 7))) & 0x1;
-        r = plte[idx * 3];
-        g = plte[idx * 3 + 1];
-        b = plte[idx * 3 + 2];
+        r = plte[idx * 3]; g = plte[idx * 3 + 1]; b = plte[idx * 3 + 2];
         a = (trns && idx < trns.length) ? trns[idx] : 255;
       } else if (ct === 6 && bd === 8) {
         const o = rowStart + x * 4;
@@ -174,7 +166,7 @@ function decodePngRGBA(buf) {
   return { w, h, data: rgba };
 }
 
-function readZipEntriesFromFile(zipPath, prefixFilter = "") {
+export function readZipEntriesFromFile(zipPath, prefixFilter = "") {
   const b = fs.readFileSync(zipPath);
   let e = b.length - 22;
   while (e >= Math.max(0, b.length - 65558) && b.readUInt32LE(e) !== 0x06054b50) e--;
@@ -216,34 +208,13 @@ function hexToRgba(hex, alphaOverride = null) {
   return [r, g, b, a];
 }
 
-function mixRgba(c1, c2, t, alphaOverride = null) {
-  const k = Math.max(0, Math.min(1, t));
-  return [
-    Math.round(c1[0] + (c2[0] - c1[0]) * k),
-    Math.round(c1[1] + (c2[1] - c1[1]) * k),
-    Math.round(c1[2] + (c2[2] - c1[2]) * k),
-    alphaOverride !== null ? alphaOverride : Math.round(c1[3] + (c2[3] - c1[3]) * k)
-  ];
-}
-
 function setPixel(c, x, y, rgba) {
   if (x < 0 || y < 0 || x >= c.w || y >= c.h) return;
   const i = (y * c.w + x) * 4;
-  const srcA = rgba[3] / 255;
-  if (srcA <= 0) return;
-  if (srcA >= 0.999 || c.data[i + 3] === 0) {
-    c.data[i] = rgba[0];
-    c.data[i + 1] = rgba[1];
-    c.data[i + 2] = rgba[2];
-    c.data[i + 3] = rgba[3];
-    return;
-  }
-  const dstA = c.data[i + 3] / 255;
-  const outA = srcA + dstA * (1 - srcA);
-  c.data[i] = Math.round((rgba[0] * srcA + c.data[i] * dstA * (1 - srcA)) / outA);
-  c.data[i + 1] = Math.round((rgba[1] * srcA + c.data[i + 1] * dstA * (1 - srcA)) / outA);
-  c.data[i + 2] = Math.round((rgba[2] * srcA + c.data[i + 2] * dstA * (1 - srcA)) / outA);
-  c.data[i + 3] = Math.round(outA * 255);
+  c.data[i] = rgba[0];
+  c.data[i + 1] = rgba[1];
+  c.data[i + 2] = rgba[2];
+  c.data[i + 3] = rgba[3];
 }
 
 function fillRect(c, x, y, w, h, rgba) {
@@ -265,8 +236,7 @@ function fillCircle(c, cx, cy, r, rgba) {
   const r2 = r * r;
   for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
     for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
-      const dx = x - cx;
-      const dy = y - cy;
+      const dx = x - cx, dy = y - cy;
       if (dx * dx + dy * dy <= r2) setPixel(c, x, y, rgba);
     }
   }
@@ -278,8 +248,7 @@ function strokeCircle(c, cx, cy, r, thickness, rgba) {
   const rInner2 = rInner * rInner;
   for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
     for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
-      const dx = x - cx;
-      const dy = y - cy;
+      const dx = x - cx, dy = y - cy;
       const d2 = dx * dx + dy * dy;
       if (d2 <= rOuter2 && d2 >= rInner2) setPixel(c, x, y, rgba);
     }
@@ -302,7 +271,7 @@ function blitRegion(dst, src, dx, dy, sx = 0, sy = 0, sw = src.w, sh = src.h) {
   }
 }
 
-function writeZipFromFiles(entries, outZipPath) {
+export function writeZipFromFiles(entries, outZipPath) {
   fs.mkdirSync(path.dirname(outZipPath), { recursive: true });
   const localParts = [];
   const centralParts = [];
@@ -373,7 +342,7 @@ function writeZipFromFiles(entries, outZipPath) {
   fs.writeFileSync(outZipPath, Buffer.concat([...localParts, centralDirBuf, eocd]));
 }
 
-function collectFilesFromDir(baseDir, prefix = "") {
+export function collectFilesFromDir(baseDir, prefix = "") {
   const entries = [];
   for (const item of fs.readdirSync(baseDir, { withFileTypes: true })) {
     const full = path.join(baseDir, item.name);
@@ -398,350 +367,347 @@ function writePng(filePath, canvas) {
 }
 
 // ============================================================================
-// 2. Shared 6 Theme Definitions
+// 2. Designer-Grade 6 Palettes (Mandala's GUI / Default Dark Mode / Catppuccin)
 // ============================================================================
 const THEMES = {
   CYBER_NEON: {
     id: "CYBER_NEON",
-    packSlug: "CyberNeon",
-    label: "Neon Strike",
-    panelBg: "#0E1528",
-    panelInner: "#141F38",
-    borderPrimary: "#00F0FF",
-    borderSecondary: "#FFB800",
-    slotBg: "#0A1020",
-    slotBorder: "#2D5E8C",
-    slotHover: "#00F0FF66",
-    activeSlot: "#FFB800",
-    buttonBg: "#152342",
-    buttonHover: "#1D3663",
-    buttonPressed: "#0B1326",
-    textPrimary: [0.92, 0.97, 1.0],
-    textAccent: [0.0, 0.94, 1.0],
-    textTitle: [1.0, 0.72, 0.0],
-    accentRgb: [0.0, 0.94, 1.0],
-    bgRgb: [0.055, 0.082, 0.157],
-    corners: "esports"
+    label: "Midnight Slate",
+    outline: "#0B0D12",
+    panelBg: "#1E222A",
+    bevelLight: "#333A48",
+    bevelDark: "#12151B",
+    slotBg: "#14171D",
+    slotShadow: "#0C0E13",
+    slotHighlight: "#2D3442",
+    slotHover: "#38BDF844",
+    accent: "#38BDF8",
+    buttonBg: "#252A34",
+    buttonHover: "#2F3746",
+    buttonPressed: "#171A21",
+    textAccent: [0.22, 0.74, 0.97]
   },
   DARK_GLASS: {
     id: "DARK_GLASS",
-    packSlug: "DarkGlass",
-    label: "Obsidian Glass Minimal",
-    panelBg: "#12151C",
-    panelInner: "#1A1F2B",
-    borderPrimary: "#D8E2F0",
-    borderSecondary: "#7A8CA8",
-    slotBg: "#0B0E14",
-    slotBorder: "#4A566B",
-    slotHover: "#B5D8FF55",
-    activeSlot: "#E6F0FF",
-    buttonBg: "#1B202B",
-    buttonHover: "#283042",
-    buttonPressed: "#0F1218",
-    textPrimary: [0.93, 0.95, 0.98],
-    textAccent: [0.72, 0.85, 1.0],
-    textTitle: [0.95, 0.97, 1.0],
-    accentRgb: [0.85, 0.89, 0.94],
-    bgRgb: [0.07, 0.08, 0.11],
-    corners: "minimal"
+    label: "Obsidian Dark",
+    outline: "#0A0A0A",
+    panelBg: "#242424",
+    bevelLight: "#3A3A3A",
+    bevelDark: "#141414",
+    slotBg: "#181818",
+    slotShadow: "#0F0F0F",
+    slotHighlight: "#323232",
+    slotHover: "#FFFFFF38",
+    accent: "#E2E8F0",
+    buttonBg: "#2C2C2C",
+    buttonHover: "#383838",
+    buttonPressed: "#1B1B1B",
+    textAccent: [0.89, 0.91, 0.94]
   },
   CRIMSON_FIRE: {
     id: "CRIMSON_FIRE",
-    packSlug: "CrimsonFire",
-    label: "Crimson Blaze",
-    panelBg: "#1C0C10",
-    panelInner: "#291117",
-    borderPrimary: "#FF3B30",
-    borderSecondary: "#FF9500",
-    slotBg: "#12070A",
-    slotBorder: "#8A242D",
-    slotHover: "#FF6A3366",
-    activeSlot: "#FF9500",
-    buttonBg: "#2E1218",
-    buttonHover: "#4D1B24",
-    buttonPressed: "#17080B",
-    textPrimary: [1.0, 0.94, 0.92],
-    textAccent: [1.0, 0.58, 0.0],
-    textTitle: [1.0, 0.35, 0.25],
-    accentRgb: [1.0, 0.23, 0.19],
-    bgRgb: [0.11, 0.047, 0.063],
-    corners: "esports"
+    label: "Crimson Velvet",
+    outline: "#10090B",
+    panelBg: "#26191D",
+    bevelLight: "#402A31",
+    bevelDark: "#160E11",
+    slotBg: "#1A1014",
+    slotShadow: "#0F090B",
+    slotHighlight: "#38242A",
+    slotHover: "#FB718544",
+    accent: "#FB7185",
+    buttonBg: "#301F24",
+    buttonHover: "#3E282F",
+    buttonPressed: "#1D1216",
+    textAccent: [0.98, 0.44, 0.52]
   },
   ROYAL_GOLD: {
     id: "ROYAL_GOLD",
-    packSlug: "RoyalGold",
-    label: "Royal Fantasy RPG",
-    panelBg: "#1E1610",
-    panelInner: "#2B1F16",
-    borderPrimary: "#F5C542",
-    borderSecondary: "#A87825",
-    slotBg: "#120C08",
-    slotBorder: "#8C6426",
-    slotHover: "#F5C54255",
-    activeSlot: "#FFE066",
-    buttonBg: "#2E2116",
-    buttonHover: "#453220",
-    buttonPressed: "#17100A",
-    textPrimary: [0.98, 0.94, 0.85],
-    textAccent: [0.96, 0.77, 0.26],
-    textTitle: [1.0, 0.86, 0.42],
-    accentRgb: [0.96, 0.77, 0.26],
-    bgRgb: [0.118, 0.086, 0.063],
-    corners: "gems"
+    label: "Nordic Gold",
+    outline: "#100E0B",
+    panelBg: "#241F1A",
+    bevelLight: "#3D342B",
+    bevelDark: "#14110E",
+    slotBg: "#191511",
+    slotShadow: "#0E0C09",
+    slotHighlight: "#362D24",
+    slotHover: "#FBBF2444",
+    accent: "#FBBF24",
+    buttonBg: "#2E2720",
+    buttonHover: "#3B3229",
+    buttonPressed: "#1B1713",
+    textAccent: [0.98, 0.75, 0.14]
   },
   SAKURA_PASTEL: {
     id: "SAKURA_PASTEL",
-    packSlug: "SakuraPastel",
-    label: "Sakura Blossom",
-    panelBg: "#2A1826",
-    panelInner: "#382133",
-    borderPrimary: "#FF85B3",
-    borderSecondary: "#FFF0F6",
-    slotBg: "#1C0F1A",
-    slotBorder: "#9E527B",
-    slotHover: "#FF9EC466",
-    activeSlot: "#FFB8D5",
-    buttonBg: "#3D2237",
-    buttonHover: "#57304F",
-    buttonPressed: "#21111E",
-    textPrimary: [1.0, 0.95, 0.97],
-    textAccent: [1.0, 0.52, 0.70],
-    textTitle: [1.0, 0.78, 0.88],
-    accentRgb: [1.0, 0.52, 0.70],
-    bgRgb: [0.165, 0.094, 0.149],
-    corners: "sakura"
+    label: "Sakura Night",
+    outline: "#110B13",
+    panelBg: "#251D29",
+    bevelLight: "#3D3044",
+    bevelDark: "#151018",
+    slotBg: "#1A141D",
+    slotShadow: "#0F0B11",
+    slotHighlight: "#362A3C",
+    slotHover: "#F472B644",
+    accent: "#F472B6",
+    buttonBg: "#2F2434",
+    buttonHover: "#3C2E43",
+    buttonPressed: "#1C151F",
+    textAccent: [0.96, 0.45, 0.71]
   },
   VANILLA_CLASSIC: {
     id: "VANILLA_CLASSIC",
-    packSlug: "VanillaClassic",
     label: "Vanilla Classic",
+    outline: "#000000",
     panelBg: "#C6C6C6",
-    panelInner: "#C6C6C6",
-    borderPrimary: "#FFFFFF",
-    borderSecondary: "#555555",
+    bevelLight: "#FFFFFF",
+    bevelDark: "#555555",
     slotBg: "#8B8B8B",
-    slotBorder: "#373737",
-    slotHover: "#FFFFFF66",
-    activeSlot: "#FFFFFF",
+    slotShadow: "#373737",
+    slotHighlight: "#FFFFFF",
+    slotHover: "#FFFFFF55",
+    accent: "#FFFFFF",
     buttonBg: "#7E7E7E",
-    buttonHover: "#959EE3",
+    buttonHover: "#949EE3",
     buttonPressed: "#555555",
-    textPrimary: [0.25, 0.25, 0.25],
-    textAccent: [1.0, 1.0, 0.65],
-    textTitle: [0.25, 0.25, 0.25],
-    accentRgb: [1.0, 1.0, 1.0],
-    bgRgb: [0.77, 0.77, 0.77],
-    corners: "vanilla"
+    textAccent: [1.0, 1.0, 0.65]
   }
 };
 
 // ============================================================================
-// 3. Procedural & Pixel-Exact Texture Generators
+// 3. Authentic Minecraft 3D Bevel Pixel-Art Texture Generators
 // ============================================================================
 function generateModIcon(size = 256) {
   const c = createCanvas(size, size);
-  const bg = hexToRgba("#0B1120");
-  const inner = hexToRgba("#141F38");
-  const cyan = hexToRgba("#00F0FF");
-  const gold = hexToRgba("#FFB800");
-  const white = hexToRgba("#F2F7FF");
-  const darkRing = hexToRgba("#080D18");
+  const bg = hexToRgba("#161922");
+  const panel = hexToRgba("#222733");
+  const bevel = hexToRgba("#353D4F");
+  const sky = hexToRgba("#38BDF8");
+  const slate = hexToRgba("#94A3B8");
 
   fillRect(c, 0, 0, size, size, bg);
-  fillRect(c, 12, 12, size - 24, size - 24, inner);
-  strokeRect(c, 12, 12, size - 24, size - 24, 6, cyan);
-
-  const b = 38;
-  const t = 8;
-  fillRect(c, 8, 8, b, t, gold);
-  fillRect(c, 8, 8, t, b, gold);
-  fillRect(c, size - 8 - b, 8, b, t, gold);
-  fillRect(c, size - 8 - t, 8, t, b, gold);
-  fillRect(c, 8, size - 8 - t, b, t, gold);
-  fillRect(c, 8, size - 8 - b, t, b, gold);
-  fillRect(c, size - 8 - b, size - 8 - t, b, t, gold);
-  fillRect(c, size - 8 - t, size - 8 - b, t, b, gold);
+  fillRect(c, 16, 16, size - 32, size - 32, panel);
+  strokeRect(c, 16, 16, size - 32, size - 32, 4, bevel);
 
   const cx = size / 2;
   const cy = size / 2 - 14;
-  fillCircle(c, cx, cy, 56, darkRing);
-  strokeCircle(c, cx, cy, 56, 7, cyan);
-  strokeCircle(c, cx, cy, 38, 4, gold);
-  fillCircle(c, cx, cy, 10, gold);
+  strokeCircle(c, cx, cy, 48, 8, sky);
+  fillCircle(c, cx, cy, 12, slate);
 
-  fillRect(c, cx - 3, cy - 72, 6, 22, white);
-  fillRect(c, cx - 3, cy + 50, 6, 22, white);
-  fillRect(c, cx - 72, cy - 3, 22, 6, white);
-  fillRect(c, cx + 50, cy - 3, 22, 6, white);
-
-  const barW = 168;
-  const barX = (size - barW) / 2;
-  const barY = size - 54;
-  fillRect(c, barX, barY, barW, 24, darkRing);
-  strokeRect(c, barX, barY, barW, 24, 3, cyan);
-  for (let i = 0; i < 6; i++) {
-    const sx = barX + 6 + i * 26;
-    strokeRect(c, sx, barY + 4, 22, 16, 2, i === 2 ? gold : hexToRgba("#2D4F7A"));
+  // Clean slider bars below reticle
+  for (let i = 0; i < 3; i++) {
+    const sy = size - 68 + i * 16;
+    fillRect(c, 52, sy, size - 104, 6, hexToRgba("#11141B"));
+    const knobX = i === 1 ? 156 : (i === 0 ? 110 : 88);
+    fillRect(c, knobX, sy - 3, 18, 12, sky);
   }
   return c;
 }
 
-function drawPanelNineSlice(theme, w = 16, h = 16, opaque = true, thin = false) {
-  const c = createCanvas(w, h);
-  const bgAlpha = opaque ? 245 : 210;
-  const bg = hexToRgba(theme.panelBg, bgAlpha);
-  const inner = hexToRgba(theme.panelInner, bgAlpha);
-  const b1 = hexToRgba(theme.borderPrimary);
-  const b2 = hexToRgba(theme.borderSecondary);
+// Transparent 16x16 item sprite (never a black square in Hotbar!)
+function generateTunerItemIcon16() {
+  const c = createCanvas(16, 16);
+  const dark = hexToRgba("#0D0F14");
+  const body = hexToRgba("#252B36");
+  const light = hexToRgba("#475569");
+  const cyan = hexToRgba("#38BDF8");
+  const white = hexToRgba("#E2E8F0");
 
-  if (theme.id === "VANILLA_CLASSIC") {
-    fillRect(c, 0, 0, w, h, hexToRgba("#C6C6C6", opaque ? 255 : 230));
-    fillRect(c, 0, 0, w - 1, 2, hexToRgba("#FFFFFF"));
-    fillRect(c, 0, 0, 2, h - 1, hexToRgba("#FFFFFF"));
-    fillRect(c, 2, h - 2, w - 2, 2, hexToRgba("#555555"));
-    fillRect(c, w - 2, 2, 2, h - 2, hexToRgba("#555555"));
-    strokeRect(c, 0, 0, w, h, 1, hexToRgba("#000000"));
-    return c;
-  }
+  // Compact tablet/tuner silhouette (x: 3..12, y: 2..13)
+  fillRect(c, 4, 2, 8, 12, dark);
+  fillRect(c, 3, 3, 10, 10, dark);
+  fillRect(c, 4, 3, 8, 10, body);
+  fillRect(c, 4, 3, 8, 1, light);
+  // Screen sliders inside
+  fillRect(c, 5, 5, 6, 6, hexToRgba("#11141A"));
+  fillRect(c, 6, 6, 4, 1, cyan);
+  fillRect(c, 9, 6, 1, 1, white);
+  fillRect(c, 6, 8, 4, 1, cyan);
+  fillRect(c, 7, 8, 1, 1, white);
+  fillRect(c, 6, 10, 4, 1, light);
+  return c;
+}
+
+// 16x16 authentic Minecraft container panel (nineslice_size: 4) with rounded-pixel corners
+function drawBeveledPanel16(theme, opaque = true) {
+  const w = 16, h = 16;
+  const c = createCanvas(w, h);
+  const alpha = opaque ? 255 : 220;
+  const out = hexToRgba(theme.outline, alpha);
+  const bg = hexToRgba(theme.panelBg, alpha);
+  const hi = hexToRgba(theme.bevelLight, alpha);
+  const sh = hexToRgba(theme.bevelDark, alpha);
 
   fillRect(c, 1, 1, w - 2, h - 2, bg);
-  if (w > 8 && h > 8) {
-    fillRect(c, 3, 3, w - 6, h - 6, inner);
+
+  // Outer 1px frame
+  fillRect(c, 2, 0, w - 4, 1, out);
+  fillRect(c, 2, h - 1, w - 4, 1, out);
+  fillRect(c, 0, 2, 1, h - 4, out);
+  fillRect(c, w - 1, 2, 1, h - 4, out);
+  // 4 rounded-pixel step corners (transparent extreme 1px pixels, dark inner step)
+  for (const [cx, cy] of [[1, 1], [w - 2, 1], [1, h - 2], [w - 2, h - 2]]) {
+    setPixel(c, cx, cy, out);
   }
-  strokeRect(c, 0, 0, w, h, 1, hexToRgba("#04070D", 235));
-  strokeRect(c, 1, 1, w - 2, h - 2, 1, b1);
-  if (!thin && w >= 12 && h >= 12) {
-    strokeRect(c, 2, 2, w - 4, h - 4, 1, hexToRgba(theme.borderSecondary, 150));
-    const cs = w >= 24 ? 3 : 2;
-    fillRect(c, 1, 1, cs, cs, b2);
-    fillRect(c, w - 1 - cs, 1, cs, cs, b2);
-    fillRect(c, 1, h - 1 - cs, cs, cs, b2);
-    fillRect(c, w - 1 - cs, h - 1 - cs, cs, cs, b2);
+  for (const [cx, cy] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [1, 0], [0, 1], [w - 2, 0], [w - 1, 1], [0, h - 2], [1, h - 1], [w - 1, h - 2], [w - 2, h - 1]]) {
+    setPixel(c, cx, cy, [0, 0, 0, 0]);
+  }
+  // Re-place exact rounded corner outline step pixels
+  setPixel(c, 1, 1, out); setPixel(c, w - 2, 1, out); setPixel(c, 1, h - 2, out); setPixel(c, w - 2, h - 2, out);
+  setPixel(c, 1, 2, out); setPixel(c, 2, 1, out);
+  setPixel(c, w - 2, 2, out); setPixel(c, w - 3, 1, out);
+  setPixel(c, 1, h - 3, out); setPixel(c, 2, h - 2, out);
+  setPixel(c, w - 2, h - 3, out); setPixel(c, w - 3, h - 2, out);
+
+  // Authentic 2px 3D inner bevel (top-left light, bottom-right shadow)
+  fillRect(c, 2, 1, w - 5, 2, hi);
+  fillRect(c, 1, 2, 2, h - 5, hi);
+  fillRect(c, 3, h - 3, w - 5, 2, sh);
+  fillRect(c, w - 3, 3, 2, h - 5, sh);
+
+  // Diagonal transition pixels at top-right & bottom-left bevel joints
+  fillRect(c, w - 3, 1, 1, 2, bg);
+  fillRect(c, 1, h - 3, 2, 1, bg);
+  return c;
+}
+
+// 5x5 authentic recessed Minecraft slot (matching Mojang & Offroaders123/Dark-Mode)
+function drawRecessedSlot5(theme, variant = "normal") {
+  const c = createCanvas(5, 5);
+  let centerHex = theme.slotBg;
+  let shHex = theme.slotShadow;
+  let hiHex = theme.slotHighlight;
+
+  if (variant === "invert") centerHex = theme.panelBg;
+  else if (variant === "dark") centerHex = theme.bevelDark;
+  else if (variant === "light_btn") { centerHex = theme.buttonBg; shHex = theme.bevelLight; hiHex = theme.bevelDark; }
+  else if (variant === "dark_btn") { centerHex = theme.bevelDark; shHex = theme.slotShadow; hiHex = theme.bevelLight; }
+  else if (variant === "red") { shHex = "#7F1D1D"; hiHex = "#991B1B"; centerHex = "#2A1215"; }
+  else if (variant === "selected") { centerHex = theme.buttonHover; shHex = theme.accent; hiHex = theme.accent; }
+
+  fillRect(c, 0, 0, 5, 5, hexToRgba(centerHex, 240));
+  // 1px top & left shadow
+  fillRect(c, 0, 0, 4, 1, hexToRgba(shHex, 255));
+  fillRect(c, 0, 0, 1, 4, hexToRgba(shHex, 255));
+  // 1px bottom & right highlight
+  fillRect(c, 1, 4, 4, 1, hexToRgba(hiHex, 255));
+  fillRect(c, 4, 1, 1, 4, hexToRgba(hiHex, 255));
+  setPixel(c, 4, 0, hexToRgba(centerHex, 240));
+  setPixel(c, 0, 4, hexToRgba(centerHex, 240));
+  return c;
+}
+
+function drawHighlightSlot5(theme) {
+  const c = createCanvas(5, 5);
+  fillRect(c, 0, 0, 5, 5, hexToRgba(theme.slotHover));
+  strokeRect(c, 0, 0, 5, 5, 1, hexToRgba(theme.accent, 210));
+  return c;
+}
+
+// 8x8 clean beveled button (subtle flat matte, subtle accent on hover)
+function drawCleanButton8(theme, state = "normal", w = 8, h = 8) {
+  const c = createCanvas(w, h);
+  const bg = hexToRgba(state === "hover" ? theme.buttonHover : (state === "pressed" ? theme.buttonPressed : theme.buttonBg), 245);
+  const out = hexToRgba(theme.outline, 245);
+  const rim = hexToRgba(state === "hover" ? theme.accent : (state === "disabled" ? theme.bevelDark : theme.bevelLight), state === "hover" ? 235 : 220);
+
+  fillRect(c, 0, 0, w, h, bg);
+  strokeRect(c, 0, 0, w, h, 1, out);
+  if (w > 4 && h > 4) {
+    fillRect(c, 1, 1, w - 2, 1, rim);
+    fillRect(c, 1, 1, 1, h - 2, rim);
+    fillRect(c, 1, h - 2, w - 2, 1, hexToRgba(theme.bevelDark, 220));
+    fillRect(c, w - 2, 1, 1, h - 2, hexToRgba(theme.bevelDark, 220));
+    if (state === "hover") {
+      strokeRect(c, 1, 1, w - 2, h - 2, 1, rim);
+    }
   }
   return c;
 }
 
-function drawSlotTexture(theme, variant = "normal") {
-  const c = createCanvas(18, 18);
-  let bgHex = theme.slotBg;
-  let borderHex = theme.slotBorder;
-  if (variant === "invert") bgHex = theme.panelInner;
-  else if (variant === "dark") bgHex = theme.panelBg;
-  else if (variant === "red") borderHex = "#FF3B30";
-  else if (variant === "light_btn") {
-    bgHex = theme.buttonBg;
-    borderHex = theme.borderPrimary;
-  } else if (variant === "dark_btn") {
-    bgHex = theme.panelBg;
-    borderHex = theme.slotBorder;
-  } else if (variant === "selected") {
-    bgHex = theme.buttonHover;
-    borderHex = theme.borderSecondary;
-  }
+// Seamless classic tab chrome (12x11 Top, 11x12 Side) matching Offroaders123/Dark-Mode
+function drawSeamlessTab(theme, dir, front, hover) {
+  const w = dir === "top" ? 12 : 11;
+  const h = dir === "top" ? 11 : 12;
+  const c = createCanvas(w, h);
+  const out = hexToRgba(theme.outline, 255);
+  const bg = hexToRgba(front ? theme.panelBg : (hover ? theme.buttonHover : theme.bevelDark), 255);
+  const hi = hexToRgba(front ? theme.bevelLight : theme.slotHighlight, 255);
+  const sh = hexToRgba(theme.bevelDark, 255);
 
-  const bg = hexToRgba(bgHex, 240);
-  const border = hexToRgba(borderHex);
-  const accent = hexToRgba(theme.borderPrimary, 175);
-  fillRect(c, 0, 0, 18, 18, bg);
-  strokeRect(c, 0, 0, 18, 18, 1, border);
-  fillRect(c, 1, 1, 16, 1, hexToRgba("#000000", 125));
-  fillRect(c, 1, 1, 1, 16, hexToRgba("#000000", 125));
-  fillRect(c, 1, 16, 16, 1, hexToRgba(theme.borderPrimary, 75));
-  fillRect(c, 16, 1, 1, 16, hexToRgba(theme.borderPrimary, 75));
-  if (theme.id !== "VANILLA_CLASSIC") {
-    setPixel(c, 1, 1, accent);
-    setPixel(c, 16, 1, accent);
-    setPixel(c, 1, 16, accent);
-    setPixel(c, 16, 16, accent);
+  fillRect(c, 0, 0, w, h, bg);
+  if (dir === "top") {
+    fillRect(c, 1, 0, w - 2, 1, out);
+    fillRect(c, 0, 1, 1, h - 1, out);
+    fillRect(c, w - 1, 1, 1, h - 1, out);
+    fillRect(c, 1, 1, w - 2, 1, hi);
+    fillRect(c, 1, 1, 1, h - 1, hi);
+    fillRect(c, w - 2, 2, 1, h - 2, sh);
+    if (!front) fillRect(c, 0, h - 1, w, 1, out);
+  } else if (dir === "left") {
+    fillRect(c, 0, 1, 1, h - 2, out);
+    fillRect(c, 1, 0, w - 1, 1, out);
+    fillRect(c, 1, h - 1, w - 1, 1, out);
+    fillRect(c, 1, 1, w - 1, 1, hi);
+    fillRect(c, 1, 1, 1, h - 2, hi);
+    if (!front) fillRect(c, w - 1, 0, 1, h, out);
+  } else {
+    fillRect(c, w - 1, 1, 1, h - 2, out);
+    fillRect(c, 0, 0, w - 1, 1, out);
+    fillRect(c, 0, h - 1, w - 1, 1, out);
+    fillRect(c, 0, 1, w - 1, 1, hi);
+    fillRect(c, w - 2, 1, 1, h - 2, sh);
+    if (!front) fillRect(c, 0, 0, 1, h, out);
   }
-  return c;
-}
-
-function drawHighlightSlot(theme) {
-  const c = createCanvas(18, 18);
-  fillRect(c, 1, 1, 16, 16, hexToRgba(theme.slotHover));
-  strokeRect(c, 0, 0, 18, 18, 1, hexToRgba(theme.borderPrimary));
-  strokeRect(c, 1, 1, 16, 16, 1, hexToRgba(theme.borderSecondary, 180));
   return c;
 }
 
 function drawHotbarSlot(theme) {
   const c = createCanvas(20, 22);
-  fillRect(c, 0, 0, 20, 22, hexToRgba(theme.panelBg, 228));
-  fillRect(c, 0, 0, 20, 1, hexToRgba("#04070D", 230));
-  fillRect(c, 0, 21, 20, 1, hexToRgba("#04070D", 230));
-  fillRect(c, 0, 1, 20, 1, hexToRgba(theme.borderPrimary, 235));
-  fillRect(c, 0, 20, 20, 1, hexToRgba(theme.borderSecondary, 215));
-  strokeRect(c, 1, 2, 18, 18, 1, hexToRgba(theme.slotBorder, 195));
-  fillRect(c, 2, 3, 16, 16, hexToRgba(theme.slotBg, 185));
+  const alphaBg = 200;
+  fillRect(c, 0, 0, 20, 22, hexToRgba(theme.panelBg, alphaBg));
+  fillRect(c, 0, 0, 20, 1, hexToRgba(theme.outline, 235));
+  fillRect(c, 0, 21, 20, 1, hexToRgba(theme.outline, 235));
+  fillRect(c, 0, 1, 20, 1, hexToRgba(theme.bevelLight, 210));
+  fillRect(c, 0, 20, 20, 1, hexToRgba(theme.bevelDark, 220));
+  fillRect(c, 1, 2, 18, 18, hexToRgba(theme.slotBg, 195));
+  fillRect(c, 1, 2, 18, 1, hexToRgba(theme.slotShadow, 210));
+  fillRect(c, 1, 2, 1, 18, hexToRgba(theme.slotShadow, 210));
   return c;
 }
 
-function drawHotbarCap(theme, left) {
+function drawHotbarCap(theme) {
   const c = createCanvas(1, 22);
-  fillRect(c, 0, 0, 1, 22, hexToRgba("#04070D", 240));
-  fillRect(c, 0, 1, 1, 20, hexToRgba(theme.borderPrimary, 255));
-  if (!left) {
-    setPixel(c, 0, 20, hexToRgba(theme.borderSecondary, 240));
-  }
+  fillRect(c, 0, 0, 1, 22, hexToRgba(theme.outline, 240));
   return c;
 }
 
 function drawSelectedHotbarSlot(theme, height = 24) {
   const c = createCanvas(24, height);
-  const col = hexToRgba(theme.activeSlot);
-  const glow = hexToRgba(theme.borderPrimary, 190);
-  fillRect(c, 2, 2, 20, height - 4, hexToRgba(theme.borderPrimary, 45));
-  strokeRect(c, 0, 0, 24, height, 1, glow);
-  strokeRect(c, 1, 1, 22, height - 2, 2, col);
-  fillRect(c, 0, 0, 4, 4, col);
-  fillRect(c, 20, 0, 4, 4, col);
-  fillRect(c, 0, height - 4, 4, 4, col);
-  fillRect(c, 20, height - 4, 4, 4, col);
+  const outer = hexToRgba(theme.outline, 245);
+  const bright = hexToRgba(theme.accent, 255);
+  const mid = hexToRgba(theme.bevelLight, 230);
+
+  strokeRect(c, 0, 0, 24, height, 1, outer);
+  strokeRect(c, 1, 1, 22, height - 2, 1, bright);
+  strokeRect(c, 2, 2, 20, height - 4, 1, mid);
   return c;
 }
 
 function drawHotbarOffhand(theme) {
   const c = createCanvas(29, 24);
-  const slot = drawPanelNineSlice(theme, 22, 22, true, true);
-  blitRegion(c, slot, 0, 1);
-  return c;
-}
-
-function drawButtonTexture(theme, state = "normal", w = 32, h = 20) {
-  const c = createCanvas(w, h);
-  const bgHex = state === "hover" ? theme.buttonHover : (state === "pressed" ? theme.buttonPressed : theme.buttonBg);
-  const borderHex = state === "hover" ? theme.borderSecondary : theme.borderPrimary;
-  fillRect(c, 0, 0, w, h, hexToRgba(bgHex, 242));
-  strokeRect(c, 0, 0, w, h, 1, hexToRgba("#04070D", 235));
-  strokeRect(c, 1, 1, w - 2, h - 2, 1, hexToRgba(borderHex, state === "disabled" ? 105 : 245));
-  if (state === "hover" && theme.id !== "VANILLA_CLASSIC") {
-    fillRect(c, 2, 2, w - 4, 1, hexToRgba("#FFFFFF", 70));
-  }
-  return c;
-}
-
-function drawTabTexture(theme, front, hover, w = 16, h = 16) {
-  const c = createCanvas(w, h);
-  const bg = hexToRgba(front ? (hover ? theme.buttonHover : theme.panelBg) : (hover ? theme.buttonBg : theme.slotBg), 242);
-  const border = hexToRgba(front ? theme.borderPrimary : (hover ? theme.borderSecondary : theme.slotBorder), 240);
-  fillRect(c, 0, 0, w, h, bg);
-  strokeRect(c, 0, 0, w, h, 1, hexToRgba("#04070D", 235));
-  strokeRect(c, 1, 1, w - 2, h - 2, 1, border);
-  if (front) {
-    fillRect(c, 2, 2, w - 4, 1, hexToRgba(theme.borderSecondary, 210));
-  }
+  const box = createCanvas(22, 22);
+  const slot = drawHotbarSlot(theme);
+  blitRegion(box, slot, 1, 0);
+  fillRect(box, 0, 0, 1, 22, hexToRgba(theme.outline, 240));
+  fillRect(box, 21, 0, 1, 22, hexToRgba(theme.outline, 240));
+  blitRegion(c, box, 0, 1);
   return c;
 }
 
 function drawTiledBackdrop(theme, size = 32) {
   const c = createCanvas(size, size);
-  const bg = hexToRgba(theme.panelBg, 255);
-  const alt = hexToRgba(theme.panelInner, 255);
-  const dot = hexToRgba(theme.borderPrimary, 36);
-  fillRect(c, 0, 0, size, size, bg);
-  fillRect(c, 0, 0, size, 1, dot);
-  fillRect(c, 0, size / 2, size, 1, alt);
+  fillRect(c, 0, 0, size, size, hexToRgba(theme.panelBg, 255));
   return c;
 }
 
@@ -750,36 +716,21 @@ function drawTiledBackdrop(theme, size = 32) {
 // ============================================================================
 function writeThemeTexturesToDir(texDir, theme) {
   const ns4_16 = { nineslice_size: 4, base_size: [16, 16] };
-  const ns6_32 = { nineslice_size: 6, base_size: [32, 32] };
-  const ns3_18 = { nineslice_size: 3, base_size: [18, 18] };
-  const ns4_btn = { nineslice_size: 4, base_size: [32, 20] };
+  const ns1_5  = { nineslice_size: 1, base_size: [5, 5] };
+  const ns2_8  = { nineslice_size: 2, base_size: [8, 8] };
+  const ns4_top = { nineslice_size: 4, base_size: [12, 11] };
+  const ns4_side = { nineslice_size: 4, base_size: [11, 12] };
 
-  const opaquePanel16 = drawPanelNineSlice(theme, 16, 16, true, false);
-  const opaquePanel32 = drawPanelNineSlice(theme, 32, 32, true, false);
-  const hollowPanel16 = drawPanelNineSlice(theme, 16, 16, false, false);
-  const thinPanel16 = drawPanelNineSlice(theme, 16, 16, false, true);
+  const opaquePanel16 = drawBeveledPanel16(theme, true);
+  const hollowPanel16 = drawBeveledPanel16(theme, false);
 
   for (const name of [
     "dialog_background_opaque",
     "dialog_background_opaque_overlap_bottom",
-    "recipe_back_panel",
-    "toolbar_background",
-    "StoreTopBar"
+    "recipe_back_panel"
   ]) {
     writePng(path.join(texDir, `${name}.png`), opaquePanel16);
     writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_16);
-  }
-
-  for (const name of [
-    "recipe_book_pane_bg",
-    "tooltip_default_background",
-    "tooltip_notification_default_background",
-    "hud_tip_text_background",
-    "effect_background",
-    "text_label_box"
-  ]) {
-    writePng(path.join(texDir, `${name}.png`), opaquePanel32);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns6_32);
   }
 
   for (const name of [
@@ -787,135 +738,100 @@ function writeThemeTexturesToDir(texDir, theme) {
     "dialog_background_hollow_2",
     "dialog_background_hollow_3",
     "dialog_background_hollow_4",
+    "dialog_background_hollow_4_thin",
     "dialog_background_hollow_5",
     "dialog_background_hollow_6",
     "dialog_background_hollow_7",
-    "dialog_background_hollow_8"
+    "dialog_background_hollow_8",
+    "tooltip_default_background",
+    "effect_background",
+    "recipe_book_pane_bg"
   ]) {
     writePng(path.join(texDir, `${name}.png`), hollowPanel16);
     writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_16);
   }
 
-  writePng(path.join(texDir, "dialog_background_hollow_4_thin.png"), thinPanel16);
-  writeUtf8NoBom(path.join(texDir, "dialog_background_hollow_4_thin.json"), ns4_16);
-
-  // Pocket inventory & container tiled background (non-nineslice)
+  // Pocket UI background tile (no grid dots)
   writePng(path.join(texDir, "bg32.png"), drawTiledBackdrop(theme, 32));
 
-  // Indents / edit boxes / player preview / enchanting panels
-  const slotNormal = drawSlotTexture(theme, "normal");
-  const slotInvert = drawSlotTexture(theme, "invert");
-  const slotDark = drawSlotTexture(theme, "dark");
-  const slotRed = drawSlotTexture(theme, "red");
-  const slotLightBtn = drawSlotTexture(theme, "light_btn");
-  const slotDarkBtn = drawSlotTexture(theme, "dark_btn");
-  const slotSel = drawSlotTexture(theme, "selected");
-  const slotHover = drawHighlightSlot(theme);
+  // 5x5 Recessed Slots & Indents (exact native dimensions)
+  const slotNorm = drawRecessedSlot5(theme, "normal");
+  const slotInv  = drawRecessedSlot5(theme, "invert");
+  const slotDark = drawRecessedSlot5(theme, "dark");
+  const slotLBtn = drawRecessedSlot5(theme, "light_btn");
+  const slotDBtn = drawRecessedSlot5(theme, "dark_btn");
+  const slotRed  = drawRecessedSlot5(theme, "red");
+  const slotSel  = drawRecessedSlot5(theme, "selected");
+  const slotHi   = drawHighlightSlot5(theme);
 
   for (const name of [
-    "item_cell",
-    "cell_image",
-    "cell_image_normal",
-    "recipe_book_item_bg",
-    "slot_enabled",
-    "player_preview_border",
-    "default_indent",
-    "edit_box_indent"
+    "item_cell", "cell_image", "cell_image_normal", "recipe_book_item_bg",
+    "slot_enabled", "player_preview_border", "default_indent", "edit_box_indent"
   ]) {
-    writePng(path.join(texDir, `${name}.png`), slotNormal);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns3_18);
+    writePng(path.join(texDir, `${name}.png`), slotNorm);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
   }
   for (const name of ["cell_image_invert", "recipe_book_light_button"]) {
-    writePng(path.join(texDir, `${name}.png`), slotLightBtn);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns3_18);
+    writePng(path.join(texDir, `${name}.png`), slotLBtn);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
   }
   for (const name of ["cell_image_darkgrey", "cell_image_lock", "slot_disabled", "recipe_book_dark_button", "enchanting_dark_background"]) {
-    writePng(path.join(texDir, `${name}.png`), slotDarkBtn);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns3_18);
+    writePng(path.join(texDir, `${name}.png`), slotDBtn);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
   }
   writePng(path.join(texDir, "cell_image_red.png"), slotRed);
-  writeUtf8NoBom(path.join(texDir, "cell_image_red.json"), ns3_18);
+  writeUtf8NoBom(path.join(texDir, "cell_image_red.json"), ns1_5);
+  writePng(path.join(texDir, "bg_slot_dark.png"), slotDark);
+  writeUtf8NoBom(path.join(texDir, "bg_slot_dark.json"), ns1_5);
+  writePng(path.join(texDir, "slot_invert.png"), slotInv);
+  writeUtf8NoBom(path.join(texDir, "slot_invert.json"), ns1_5);
 
   for (const name of [
-    "highlight_slot",
-    "focus_border_selected",
-    "pocket_ui_highlight_slot",
-    "pocket_ui_highlight_selected_slot",
-    "recipe_book_touch_cell_selected",
-    "recipe_book_dark_button_pressed",
-    "slot_enabled_hover",
-    "edit_box_indent_hover",
-    "enchanting_active_background"
+    "highlight_slot", "focus_border_selected", "pocket_ui_highlight_slot",
+    "pocket_ui_highlight_selected_slot", "recipe_book_touch_cell_selected",
+    "recipe_book_dark_button_pressed", "slot_enabled_hover", "edit_box_indent_hover", "enchanting_active_background"
   ]) {
-    writePng(path.join(texDir, `${name}.png`), name.includes("highlight") ? slotHover : slotSel);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns3_18);
+    writePng(path.join(texDir, `${name}.png`), name.includes("highlight") ? slotHi : slotSel);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
   }
 
-  // Classic Tab chrome (Inventory / Crafting / Recipe Book tabs)
-  const tabFront = drawTabTexture(theme, true, false, 16, 16);
-  const tabFrontHover = drawTabTexture(theme, true, true, 16, 16);
-  const tabBack = drawTabTexture(theme, false, false, 16, 16);
-  const tabBackHover = drawTabTexture(theme, false, true, 16, 16);
-  const tabNames = [
-    "TabTopFront", "TabTopFrontLeftMost", "TabTopFrontRightMost",
-    "TabLeftFront", "TabLeftFrontTopMost", "TabLeftFrontBottomMost",
-    "TabRightFront", "TabRightFrontTopMost", "TabRightFrontBottomMost"
-  ];
-  for (const tn of tabNames) {
-    const backName = tn.replace("Front", "Back");
-    writePng(path.join(texDir, `${tn}.png`), tabFront);
-    writeUtf8NoBom(path.join(texDir, `${tn}.json`), ns4_16);
-    writePng(path.join(texDir, `${tn}Hover.png`), tabFrontHover);
-    writeUtf8NoBom(path.join(texDir, `${tn}Hover.json`), ns4_16);
-    writePng(path.join(texDir, `${backName}.png`), tabBack);
-    writeUtf8NoBom(path.join(texDir, `${backName}.json`), ns4_16);
-    writePng(path.join(texDir, `${backName}Hover.png`), tabBackHover);
-    writeUtf8NoBom(path.join(texDir, `${backName}Hover.json`), ns4_16);
+  // Seamless Tabs matching Offroaders123/Dark-Mode
+  for (const pos of ["", "LeftMost", "RightMost"]) {
+    const tf = `TabTopFront${pos}`;
+    const tb = `TabTopBack${pos}`;
+    writePng(path.join(texDir, `${tf}.png`), drawSeamlessTab(theme, "top", true, false));
+    writeUtf8NoBom(path.join(texDir, `${tf}.json`), ns4_top);
+    writePng(path.join(texDir, `${tf}Hover.png`), drawSeamlessTab(theme, "top", true, true));
+    writeUtf8NoBom(path.join(texDir, `${tf}Hover.json`), ns4_top);
+    writePng(path.join(texDir, `${tb}.png`), drawSeamlessTab(theme, "top", false, false));
+    writeUtf8NoBom(path.join(texDir, `${tb}.json`), ns4_top);
+    writePng(path.join(texDir, `${tb}Hover.png`), drawSeamlessTab(theme, "top", false, true));
+    writeUtf8NoBom(path.join(texDir, `${tb}Hover.json`), ns4_top);
+  }
+  for (const side of ["Left", "Right"]) {
+    const dir = side.toLowerCase();
+    for (const pos of ["", "TopMost", "BottomMost"]) {
+      const tf = `Tab${side}Front${pos}`;
+      const tb = `Tab${side}Back${pos}`;
+      writePng(path.join(texDir, `${tf}.png`), drawSeamlessTab(theme, dir, true, false));
+      writeUtf8NoBom(path.join(texDir, `${tf}.json`), ns4_side);
+      writePng(path.join(texDir, `${tf}Hover.png`), drawSeamlessTab(theme, dir, true, true));
+      writeUtf8NoBom(path.join(texDir, `${tf}Hover.json`), ns4_side);
+      writePng(path.join(texDir, `${tb}.png`), drawSeamlessTab(theme, dir, false, false));
+      writeUtf8NoBom(path.join(texDir, `${tb}.json`), ns4_side);
+      writePng(path.join(texDir, `${tb}Hover.png`), drawSeamlessTab(theme, dir, false, true));
+      writeUtf8NoBom(path.join(texDir, `${tb}Hover.json`), ns4_side);
+    }
   }
 
-  // Hotbar (exact vanilla Bedrock dims: 20x22 slots, 1x22 caps, 24x24 selection)
+  // Hotbar (in-game HUD only; main menu buttons remain crisp fast Vanilla!)
   const hbSlot = drawHotbarSlot(theme);
   for (let i = 0; i <= 8; i++) {
     writePng(path.join(texDir, `hotbar_${i}.png`), hbSlot);
   }
-  writePng(path.join(texDir, "hotbar_start_cap.png"), drawHotbarCap(theme, true));
-  writePng(path.join(texDir, "hotbar_end_cap.png"), drawHotbarCap(theme, false));
+  writePng(path.join(texDir, "hotbar_start_cap.png"), drawHotbarCap(theme));
+  writePng(path.join(texDir, "hotbar_end_cap.png"), drawHotbarCap(theme));
   writePng(path.join(texDir, "selected_hotbar_slot.png"), drawSelectedHotbarSlot(theme, 24));
-
-  // Buttons across Settings, Inventory, Pause, Recipe Book
-  const btnNorm = drawButtonTexture(theme, "normal");
-  const btnHover = drawButtonTexture(theme, "hover");
-  const btnPress = drawButtonTexture(theme, "pressed");
-  const btnDis = drawButtonTexture(theme, "disabled");
-  for (const name of [
-    "button_borderless_light",
-    "button_borderless_dark",
-    "recipe_book_button_borderless_light",
-    "NormalButtonStroke",
-    "NormalButtonNoStroke"
-  ]) {
-    writePng(path.join(texDir, `${name}.png`), btnNorm);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_btn);
-  }
-  for (const name of [
-    "button_borderless_lighthover",
-    "button_borderless_darkhover",
-    "recipe_book_button_borderless_lighthover"
-  ]) {
-    writePng(path.join(texDir, `${name}.png`), btnHover);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_btn);
-  }
-  for (const name of [
-    "button_borderless_lightpressed",
-    "button_borderless_darkpressed",
-    "recipe_book_button_borderless_lightpressed",
-    "recipe_book_button_borderless_lightpressednohover"
-  ]) {
-    writePng(path.join(texDir, `${name}.png`), btnPress);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_btn);
-  }
-  writePng(path.join(texDir, "disabledButtonNoBorder.png"), btnDis);
-  writeUtf8NoBom(path.join(texDir, "disabledButtonNoBorder.json"), ns4_btn);
 }
 
 function buildGlobalVariables(theme, hotbarOffset, paperdollOffset) {
@@ -925,34 +841,35 @@ function buildGlobalVariables(theme, hotbarOffset, paperdollOffset) {
       "$omnihud_paperdoll_offset": paperdollOffset
     };
   }
-  const brightText = [0.96, 0.98, 1.0];
-  const subtleBright = [0.88, 0.91, 0.96];
+  const brightText = [0.92, 0.94, 0.97];
+  const mutedText = [0.76, 0.80, 0.86];
   return {
     "$title_text_color": brightText,
     "$pocket_title_text_color": brightText,
-    "$body_text_color": [0.95, 0.97, 1.0],
+    "$body_text_color": [0.95, 0.96, 0.98],
+    "$dark_body_text_color": mutedText,
     "$main_header_text_color": [1.0, 1.0, 1.0],
-    "$sub_header_text_color": [0.95, 0.97, 1.0],
-    "$generic_button_text_color": brightText,
+    "$sub_header_text_color": [0.95, 0.96, 0.98],
+    "$generic_button_text_color": [0.96, 0.97, 0.99],
     "$light_button_default_text_color": brightText,
-    "$light_button_hover_text_color": theme.textAccent,
+    "$light_button_hover_text_color": [1.0, 1.0, 1.0],
     "$light_button_pressed_text_color": theme.textAccent,
-    "$light_button_locked_text_color": [0.68, 0.72, 0.78],
+    "$light_button_locked_text_color": [0.60, 0.64, 0.70],
     "$dark_button_default_text_color": brightText,
-    "$dark_button_hover_text_color": theme.textAccent,
+    "$dark_button_hover_text_color": [1.0, 1.0, 1.0],
     "$dark_button_pressed_text_color": theme.textAccent,
-    "$dark_button_locked_text_color": [0.68, 0.72, 0.78],
+    "$dark_button_locked_text_color": [0.60, 0.64, 0.70],
     "$light_toggle_default_text_color": brightText,
-    "$light_toggle_hover_text_color": theme.textAccent,
+    "$light_toggle_hover_text_color": [1.0, 1.0, 1.0],
     "$light_toggle_checked_default_text_color": theme.textAccent,
     "$light_toggle_checked_hover_text_color": [1.0, 1.0, 1.0],
     "$dark_toggle_default_text_color": brightText,
-    "$dark_toggle_hover_text_color": theme.textAccent,
+    "$dark_toggle_hover_text_color": [1.0, 1.0, 1.0],
     "$dark_toggle_checked_default_text_color": theme.textAccent,
     "$dark_toggle_checked_hover_text_color": [1.0, 1.0, 1.0],
     "$tab_checked_text_color": theme.textAccent,
     "$tab_checked_hover_text_color": [1.0, 1.0, 1.0],
-    "$tab_unchecked_text_color": subtleBright,
+    "$tab_unchecked_text_color": mutedText,
     "$tab_unchecked_hover_text_color": [1.0, 1.0, 1.0],
     "$omnihud_hotbar_offset": hotbarOffset,
     "$omnihud_paperdoll_offset": paperdollOffset
@@ -968,34 +885,32 @@ function generateBedrockPacks() {
   writePng(path.join(RP_DIR, "pack_icon.png"), iconCanvas);
   writePng(path.join(BP_DIR, "pack_icon.png"), iconCanvas);
 
-  // IMPORTANT: When multiple subpacks share the same memory_tier (0),
-  // Bedrock automatically selects the LAST subpack in this list by default.
-  // So we place Vanilla first (index 0) and Neon Strike Mobile Pro LAST so it activates immediately!
+  // Order subpacks with same memory_tier (0) so Bedrock auto-selects the LAST one (Midnight Slate Mobile HUD)
   const subpacks = [
     { folder_name: "vanilla_mobile",    name: "Vanilla Classic + Mobile HUD",      theme: THEMES.VANILLA_CLASSIC, hotbarOffset: [0, -18], paperdollOffset: [16, 18] },
-    { folder_name: "sakura_pastel",     name: "Sakura Blossom + Balanced HUD",     theme: THEMES.SAKURA_PASTEL,   hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
-    { folder_name: "royal_gold",        name: "Royal Fantasy + Balanced HUD",      theme: THEMES.ROYAL_GOLD,      hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
-    { folder_name: "crimson_fire",      name: "Crimson Blaze + Mobile Pro HUD",    theme: THEMES.CRIMSON_FIRE,    hotbarOffset: [0, -18], paperdollOffset: [16, 18] },
-    { folder_name: "dark_glass",        name: "Obsidian Glass + Balanced HUD",     theme: THEMES.DARK_GLASS,      hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
-    { folder_name: "cyber_neon_pc",     name: "Neon Strike + PC Clean HUD",        theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -4],  paperdollOffset: [15, 15] },
-    { folder_name: "cyber_neon_claw",   name: "Neon Strike + 3-4 Finger Claw HUD", theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -28], paperdollOffset: [18, 22] },
-    { folder_name: "cyber_neon_mobile", name: "Neon Strike + Mobile Pro HUD",      theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -18], paperdollOffset: [16, 18] }
+    { folder_name: "sakura_pastel",     name: "Sakura Night + Balanced HUD",       theme: THEMES.SAKURA_PASTEL,   hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
+    { folder_name: "royal_gold",        name: "Nordic Gold + Balanced HUD",        theme: THEMES.ROYAL_GOLD,      hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
+    { folder_name: "crimson_fire",      name: "Crimson Velvet + Mobile HUD",       theme: THEMES.CRIMSON_FIRE,    hotbarOffset: [0, -18], paperdollOffset: [16, 18] },
+    { folder_name: "dark_glass",        name: "Obsidian Dark + Balanced HUD",      theme: THEMES.DARK_GLASS,      hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
+    { folder_name: "cyber_neon_pc",     name: "Midnight Slate + PC HUD",           theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -4],  paperdollOffset: [15, 15] },
+    { folder_name: "cyber_neon_claw",   name: "Midnight Slate + 3-4 Finger Claw",  theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -28], paperdollOffset: [18, 22] },
+    { folder_name: "cyber_neon_mobile", name: "Midnight Slate + Mobile HUD",       theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -18], paperdollOffset: [16, 18] }
   ];
 
   const rpManifest = {
     format_version: 2,
     header: {
-      name: "OmniHUD Studio (1.20-26.x)",
-      description: "6 Full-Game UI Themes, Custom HUD Layout & Music Support (1.20.0 - 26.x). Tap Gear icon to switch Theme & Layout.",
+      name: "OmniHUD Studio v5.0 (Horizon)",
+      description: "Horizon 100+ FPS In-Game Dark-Mode UI, Vanilla Main Menu & Blender 3D Snowball Weapon (1.20 - 26.x).",
       uuid: RP_HEADER_UUID,
-      version: [2, 2, 0],
+      version: [5, 0, 0],
       min_engine_version: [1, 20, 0]
     },
     modules: [
       {
         type: "resources",
         uuid: RP_MODULE_UUID,
-        version: [2, 2, 0]
+        version: [5, 0, 0]
       }
     ],
     subpacks: subpacks.map((sp) => ({
@@ -1006,14 +921,12 @@ function generateBedrockPacks() {
   };
   writeUtf8NoBom(path.join(RP_DIR, "manifest.json"), rpManifest);
 
-  // Root fallback textures & global variables (Neon Strike Mobile Pro)
   writeThemeTexturesToDir(path.join(RP_DIR, "textures", "ui"), THEMES.CYBER_NEON);
   writeUtf8NoBom(
     path.join(RP_DIR, "ui", "_global_variables.json"),
     buildGlobalVariables(THEMES.CYBER_NEON, [0, -18], [16, 18])
   );
 
-  // Subpacks
   for (const sp of subpacks) {
     const spDir = path.join(RP_DIR, "subpacks", sp.folder_name);
     writeThemeTexturesToDir(path.join(spDir, "textures", "ui"), sp.theme);
@@ -1023,11 +936,10 @@ function generateBedrockPacks() {
     );
   }
 
+  // Clean HUD offset only (no overlays, no actionbar boxes, no pause hijack)
   writeUtf8NoBom(path.join(RP_DIR, "ui", "_ui_defs.json"), {
     ui_defs: ["ui/hud_screen.json"]
   });
-
-  // Clean ui/hud_screen.json: only shifts Hotbar & Paperdoll cleanly without overlays or pause edits
   writeUtf8NoBom(path.join(RP_DIR, "ui", "hud_screen.json"), {
     namespace: "hud",
     centered_gui_elements_at_bottom_middle: {
@@ -1038,18 +950,42 @@ function generateBedrockPacks() {
     }
   });
 
-  writePng(path.join(RP_DIR, "textures", "items", "omnihud_tuner.png"), generateModIcon(32));
+  // Bundle Blender 5.3 3D Snowball Model + 2D Icon Sprite (keeps item looking like Snowball)
+  const sbTex3d = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "snowball_3d_tex.png"));
+  const sbIcon = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "snowball_icon_16.png"));
+  const sbGeo = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "bedrock_snowball.geo.json"));
+  const sbAttach = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "bedrock_snowball.attachable.json"));
+  const sbAnim = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "bedrock_snowball.animation.json"));
+
+  const writeSnowballAssetsToRp = (rpRoot) => {
+    fs.mkdirSync(path.join(rpRoot, "textures", "entity"), { recursive: true });
+    fs.mkdirSync(path.join(rpRoot, "textures", "items"), { recursive: true });
+    fs.mkdirSync(path.join(rpRoot, "models", "entity"), { recursive: true });
+    fs.mkdirSync(path.join(rpRoot, "attachables"), { recursive: true });
+    fs.mkdirSync(path.join(rpRoot, "animations"), { recursive: true });
+    fs.writeFileSync(path.join(rpRoot, "textures", "entity", "snowball_3d.png"), sbTex3d);
+    fs.writeFileSync(path.join(rpRoot, "textures", "items", "snowball.png"), sbIcon);
+    fs.writeFileSync(path.join(rpRoot, "models", "entity", "snowball_hand.geo.json"), sbGeo);
+    fs.writeFileSync(path.join(rpRoot, "attachables", "snowball.entity.json"), sbAttach);
+    fs.writeFileSync(path.join(rpRoot, "animations", "snowball_hand.animation.json"), sbAnim);
+  };
+  writeSnowballAssetsToRp(RP_DIR);
+
+  writePng(path.join(RP_DIR, "textures", "items", "omnihud_tuner.png"), generateTunerItemIcon16());
   writeUtf8NoBom(path.join(RP_DIR, "textures", "item_texture.json"), {
     resource_pack_name: "omnihud",
     texture_name: "atlas.items",
     texture_data: {
       omnihud_tuner: {
         textures: "textures/items/omnihud_tuner"
+      },
+      snowball: {
+        textures: "textures/items/snowball"
       }
     }
   });
-  writeUtf8NoBom(path.join(RP_DIR, "texts", "en_US.lang"), "item.omnihud:tuner=OmniHUD Studio Tuner\n");
-  writeUtf8NoBom(path.join(RP_DIR, "texts", "th_TH.lang"), "item.omnihud:tuner=ตั้งค่า OmniHUD Studio\n");
+  writeUtf8NoBom(path.join(RP_DIR, "texts", "en_US.lang"), "item.omnihud:tuner=OmniHUD Command & Studio Menu\nitem.snowball.name=Snowball\n");
+  writeUtf8NoBom(path.join(RP_DIR, "texts", "th_TH.lang"), "item.omnihud:tuner=เมนูคำสั่งและตั้งค่า OmniHUD\nitem.snowball.name=Snowball\n");
 
   writeUtf8NoBom(path.join(RP_DIR, "sounds", "sound_definitions.json"), {
     format_version: "1.14.0",
@@ -1063,35 +999,25 @@ function generateBedrockPacks() {
   });
 
   // ==========================================================================
-  // Behavior Pack (Zero-Lag Cached Script API 2.0.0 + Custom Item)
+  // Behavior Pack (Zero-Tick-Overhead Script API 2.0.0)
   // ==========================================================================
   const bpManifest = {
     format_version: 2,
     header: {
-      name: "OmniHUD Studio - Behavior Controller",
-      description: "Custom HUD Layout, Theme & Music Controller via @minecraft/server-ui.",
+      name: "OmniHUD Studio v5.0 - Command, PvP Kit & Snowball 3D",
+      description: "Horizon 100+ FPS Controller, Auto Crystal PvP Kit + 1-Hit Snowball Weapon (Slow + Fire + Lightning + 3s Kill).",
       uuid: BP_HEADER_UUID,
-      version: [2, 2, 0],
+      version: [5, 0, 0],
       min_engine_version: [1, 21, 90]
     },
     modules: [
-      {
-        type: "data",
-        uuid: BP_DATA_UUID,
-        version: [1, 0, 0]
-      },
-      {
-        type: "script",
-        language: "javascript",
-        uuid: BP_SCRIPT_UUID,
-        version: [1, 0, 0],
-        entry: "scripts/main.js"
-      }
+      { type: "data", uuid: BP_DATA_UUID, version: [1, 0, 0] },
+      { type: "script", language: "javascript", uuid: BP_SCRIPT_UUID, version: [1, 0, 0], entry: "scripts/main.js" }
     ],
     dependencies: [
       { module_name: "@minecraft/server", version: "2.0.0" },
       { module_name: "@minecraft/server-ui", version: "2.0.0" },
-      { uuid: RP_HEADER_UUID, version: [2, 2, 0] }
+      { uuid: RP_HEADER_UUID, version: [5, 0, 0] }
     ]
   };
   writeUtf8NoBom(path.join(BP_DIR, "manifest.json"), bpManifest);
@@ -1107,7 +1033,7 @@ function generateBedrockPacks() {
         "minecraft:icon": "omnihud_tuner",
         "minecraft:max_stack_size": 1,
         "minecraft:display_name": {
-          value: "§b[OmniHUD] ตั้งค่า HUD & ธีม"
+          value: "§bเมนูคำสั่ง & ตั้งค่า OmniHUD"
         }
       }
     }
@@ -1126,63 +1052,242 @@ function generateBedrockPacks() {
     }
   });
 
-  const bpMainJs = `import { world, system, ItemStack } from "@minecraft/server";
-import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+  writeUtf8NoBom(path.join(BP_DIR, "scripts", "main.js"), buildBpMainJs(false));
 
-const CONFIG_PROP = "omnihud:config";
-const RECEIVED_PROP = "omnihud:received_tuner";
-const PLAYLIST_PROP = "omnihud:playlist";
+  const rpEntries = collectFilesFromDir(RP_DIR);
+  writeZipFromFiles(rpEntries, path.join(DIST_BEDROCK, "OmniHUD-Bedrock-GlobalPack.mcpack"));
 
-const THEMES = [
-  { id: "CYBER_NEON",     label: "§bNeon Strike" },
-  { id: "DARK_GLASS",     label: "§fObsidian Glass" },
-  { id: "CRIMSON_FIRE",   label: "§cCrimson Blaze" },
-  { id: "ROYAL_GOLD",     label: "§6Royal Gold" },
-  { id: "SAKURA_PASTEL",  label: "§dSakura Blossom" },
-  { id: "VANILLA_CLASSIC",label: "§7Vanilla Classic" }
-];
+  const addonEntries = [
+    ...collectFilesFromDir(RP_DIR, "OmniHUD_RP"),
+    ...collectFilesFromDir(BP_DIR, "OmniHUD_BP")
+  ];
+  writeZipFromFiles(addonEntries, path.join(DIST_BEDROCK, "OmniHUD-Bedrock-AllInOne.mcaddon"));
 
-const PRESETS = [
-  { id: "MOBILE_2",    label: "มือถือ 2 นิ้ว",      hotbarY: -18, scale: 100 },
-  { id: "MOBILE_CLAW", label: "มือถือ 3 นิ้ว (Claw)", hotbarY: -26, scale: 95 },
-  { id: "MOBILE_PRO",  label: "มือถือ 4 นิ้ว (Pro)",  hotbarY: -32, scale: 90 },
-  { id: "PC_CLEAN",    label: "คอมพิวเตอร์ (PC)",    hotbarY: -4,  scale: 100 }
-];
+  // ==========================================================================
+  // Standalone Snowball Weapon Add-On (.mcaddon) — 3D Blender Model + 1-Hit Combo Only
+  // ==========================================================================
+  const SB_TMP = path.join(ROOT, ".tools", "sb_standalone_bedrock");
+  fs.rmSync(SB_TMP, { recursive: true, force: true });
+  const sbRp = path.join(SB_TMP, "Snowball_RP");
+  const sbBp = path.join(SB_TMP, "Snowball_BP");
+  fs.mkdirSync(sbRp, { recursive: true });
+  fs.mkdirSync(sbBp, { recursive: true });
+  writePng(path.join(sbRp, "pack_icon.png"), iconCanvas);
+  writePng(path.join(sbBp, "pack_icon.png"), iconCanvas);
+  writeSnowballAssetsToRp(sbRp);
+  writeUtf8NoBom(path.join(sbRp, "texts", "en_US.lang"), "item.snowball.name=Snowball\n");
+  writeUtf8NoBom(path.join(sbRp, "texts", "th_TH.lang"), "item.snowball.name=Snowball\n");
+  writeUtf8NoBom(path.join(sbRp, "manifest.json"), {
+    format_version: 2,
+    header: {
+      name: "Snowball Weapon 3D (Blender Edition)",
+      description: "Standalone Blender 3D Snowball Weapon: 1 hit applies Slowness + Fire + Lightning + Death in 3s.",
+      uuid: SB_RP_HEADER_UUID,
+      version: [5, 0, 0],
+      min_engine_version: [1, 20, 0]
+    },
+    modules: [{ type: "resources", uuid: SB_RP_MODULE_UUID, version: [5, 0, 0] }]
+  });
+  writeUtf8NoBom(path.join(sbBp, "manifest.json"), {
+    format_version: 2,
+    header: {
+      name: "Snowball Weapon 3D - Behavior",
+      description: "Standalone Snowball 1-Hit Lethal Combo (Zero Tick Loop).",
+      uuid: SB_BP_HEADER_UUID,
+      version: [5, 0, 0],
+      min_engine_version: [1, 21, 90]
+    },
+    modules: [
+      { type: "data", uuid: SB_BP_DATA_UUID, version: [1, 0, 0] },
+      { type: "script", language: "javascript", uuid: SB_BP_SCRIPT_UUID, version: [1, 0, 0], entry: "scripts/main.js" }
+    ],
+    dependencies: [
+      { module_name: "@minecraft/server", version: "2.0.0" },
+      { uuid: SB_RP_HEADER_UUID, version: [5, 0, 0] }
+    ]
+  });
+  writeUtf8NoBom(path.join(sbBp, "scripts", "main.js"), `import { world, system, EquipmentSlot, ItemStack } from "@minecraft/server";
 
-const CROSSHAIRS = ["ปกติ", "Red Dot", "Cyber Circle", "Tactical Cross"];
-const configCache = new Map();
+const MARKED_TARGETS = new Set();
 
-function defaultConfig() {
-  return {
-    themeIndex: 0,
-    presetIndex: 0,
-    hotbarOffsetY: -18,
-    hudScale: 100,
-    crosshairIndex: 0,
-    showLiveBar: false,
-    showCoords: false,
-    showSpeed: false,
-    nowPlaying: ""
-  };
-}
-
-function loadConfig(player) {
-  const cached = configCache.get(player.id);
-  if (cached) return cached;
-  let cfg = defaultConfig();
+function triggerSnowballCombo(target, attacker) {
+  if (!target) return;
   try {
-    const raw = player.getDynamicProperty(CONFIG_PROP);
-    if (typeof raw === "string") {
-      cfg = { ...cfg, ...JSON.parse(raw) };
+    const valid = typeof target.isValid === "function" ? target.isValid() : target.isValid;
+    if (!valid) return;
+  } catch { return; }
+
+  const tid = target.id;
+  if (tid && MARKED_TARGETS.has(tid)) return;
+  if (tid) MARKED_TARGETS.add(tid);
+
+  try { target.addEffect("slowness", 80, { amplifier: 3, showParticles: true }); } catch {}
+  try { target.setOnFire(5, true); } catch {}
+  try { target.dimension.spawnEntity("minecraft:lightning_bolt", target.location); } catch {}
+  try {
+    if (attacker && attacker.typeId === "minecraft:player") {
+      attacker.playSound("random.orb", { pitch: 1.6, volume: 0.65 });
     }
   } catch {}
-  configCache.set(player.id, cfg);
-  return cfg;
+
+  system.runTimeout(() => {
+    if (tid) MARKED_TARGETS.delete(tid);
+    try {
+      const ok = typeof target.isValid === "function" ? target.isValid() : target.isValid;
+      if (ok) target.kill();
+    } catch {}
+  }, 60);
 }
 
-function saveConfig(player, cfg) {
-  configCache.set(player.id, cfg);
-  player.setDynamicProperty(CONFIG_PROP, JSON.stringify(cfg));
+world.afterEvents.playerSpawn.subscribe((ev) => {
+  if (!ev.initialSpawn || !ev.player) return;
+  system.runTimeout(() => {
+    try {
+      const inv = ev.player.getComponent("minecraft:inventory")?.container;
+      if (inv) inv.addItem(new ItemStack("minecraft:snowball", 64));
+    } catch {}
+  }, 10);
+});
+
+world.afterEvents.entityHurt.subscribe((ev) => {
+  const src = ev.damageSource;
+  const attacker = src?.damagingEntity;
+  if (!attacker || src?.cause !== "entityAttack" || ev.hurtEntity?.id === attacker.id) return;
+  try {
+    const eq = attacker.getComponent("minecraft:equippable");
+    const held = eq?.getEquipment(EquipmentSlot.Mainhand);
+    if (held?.typeId === "minecraft:snowball") {
+      triggerSnowballCombo(ev.hurtEntity, attacker);
+    }
+  } catch {}
+});
+
+world.afterEvents.projectileHitEntity.subscribe((ev) => {
+  if (ev.projectile?.typeId !== "minecraft:snowball") return;
+  const target = ev.getEntityHit()?.entity;
+  if (target) triggerSnowballCombo(target, ev.source);
+});
+`);
+  const sbEntries = [
+    ...collectFilesFromDir(sbRp, "Snowball_RP"),
+    ...collectFilesFromDir(sbBp, "Snowball_BP")
+  ];
+  writeZipFromFiles(sbEntries, path.join(DIST_BEDROCK, "Snowball-Weapon-Bedrock.mcaddon"));
+  fs.rmSync(SB_TMP, { recursive: true, force: true });
+
+  console.log("Generated Bedrock GlobalPack.mcpack, AllInOne.mcaddon & Snowball-Weapon-Bedrock.mcaddon (v5.0.0)");
+}
+
+export function buildBpMainJs(isPrebuiltCreativeWorld = false) {
+  return `import { world, system, ItemStack, EquipmentSlot, GameMode, EnchantmentTypes } from "@minecraft/server";
+import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+
+const IS_PREBUILT_CREATIVE_WORLD = ${isPrebuiltCreativeWorld ? "true" : "false"};
+const PLAYLIST_PROP = "omnihud:playlist_v4";
+const NOW_PLAYING_PROP = "omnihud:now_playing_v4";
+const AUTO_KIT_WORLD_PROP = "omnihud:auto_pvp_kit_v4";
+const AUTO_RULES_WORLD_PROP = "omnihud:auto_rules_v4";
+
+function getBoolWorldProp(key, fallback) {
+  try {
+    const val = world.getDynamicProperty(key);
+    if (typeof val === "boolean") return val;
+  } catch {}
+  return fallback;
+}
+
+function makeEnchantedItem(itemId, count, enchants) {
+  const stack = new ItemStack(itemId, count);
+  try {
+    const comp = stack.getComponent("minecraft:enchantable");
+    if (comp) {
+      for (const [id, level] of enchants) {
+        try {
+          const type = EnchantmentTypes.get(id);
+          if (type) comp.addEnchantment({ type, level });
+        } catch {}
+      }
+    }
+  } catch {}
+  return stack;
+}
+
+function giveCrystalPvpKit(player) {
+  try {
+    const eq = player.getComponent("minecraft:equippable");
+    if (eq) {
+      eq.setEquipment(EquipmentSlot.Head, makeEnchantedItem("minecraft:netherite_helmet", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]]));
+      eq.setEquipment(EquipmentSlot.Chest, makeEnchantedItem("minecraft:netherite_chestplate", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]]));
+      eq.setEquipment(EquipmentSlot.Legs, makeEnchantedItem("minecraft:netherite_leggings", 1, [["blast_protection", 4], ["unbreaking", 3], ["mending", 1]]));
+      eq.setEquipment(EquipmentSlot.Feet, makeEnchantedItem("minecraft:netherite_boots", 1, [["protection", 4], ["feather_falling", 4], ["unbreaking", 3], ["mending", 1]]));
+      eq.setEquipment(EquipmentSlot.Offhand, new ItemStack("minecraft:totem_of_undying", 1));
+    }
+    const inv = player.getComponent("minecraft:inventory")?.container;
+    if (inv) {
+      inv.setItem(0, makeEnchantedItem("minecraft:netherite_sword", 1, [["sharpness", 5], ["unbreaking", 3], ["mending", 1], ["fire_aspect", 2]]));
+      inv.setItem(1, new ItemStack("minecraft:snowball", 64));
+      inv.setItem(2, new ItemStack("minecraft:end_crystal", 64));
+      inv.setItem(3, new ItemStack("minecraft:obsidian", 64));
+      inv.setItem(4, new ItemStack("minecraft:respawn_anchor", 64));
+      inv.setItem(5, new ItemStack("minecraft:glowstone", 64));
+      inv.setItem(6, new ItemStack("minecraft:enchanted_golden_apple", 64));
+      inv.setItem(7, new ItemStack("minecraft:ender_pearl", 16));
+      inv.setItem(8, new ItemStack("omnihud:tuner", 1));
+      inv.addItem(makeEnchantedItem("minecraft:netherite_pickaxe", 1, [["efficiency", 5], ["unbreaking", 3], ["mending", 1]]));
+      inv.addItem(makeEnchantedItem("minecraft:bow", 1, [["power", 5], ["unbreaking", 3], ["infinity", 1]]));
+      inv.addItem(new ItemStack("minecraft:arrow", 64));
+      inv.addItem(new ItemStack("minecraft:totem_of_undying", 2));
+    }
+  } catch {}
+}
+
+const SNOWBALL_COOLDOWN = new Set();
+
+function applySnowballLethalCombo(target, attacker) {
+  if (!target) return;
+  try {
+    const valid = typeof target.isValid === "function" ? target.isValid() : target.isValid;
+    if (!valid) return;
+  } catch { return; }
+
+  const tid = target.id;
+  if (tid && SNOWBALL_COOLDOWN.has(tid)) return;
+  if (tid) SNOWBALL_COOLDOWN.add(tid);
+
+  try { target.addEffect("slowness", 80, { amplifier: 3, showParticles: true }); } catch {}
+  try { target.setOnFire(5, true); } catch {}
+  try { target.dimension.spawnEntity("minecraft:lightning_bolt", target.location); } catch {}
+  try {
+    if (attacker && attacker.typeId === "minecraft:player") {
+      attacker.playSound("random.orb", { pitch: 1.6, volume: 0.65 });
+    }
+  } catch {}
+
+  system.runTimeout(() => {
+    if (tid) SNOWBALL_COOLDOWN.delete(tid);
+    try {
+      const ok = typeof target.isValid === "function" ? target.isValid() : target.isValid;
+      if (ok) target.kill();
+    } catch {}
+  }, 60);
+}
+
+function applySafeWorldRules() {
+  if (!getBoolWorldProp(AUTO_RULES_WORLD_PROP, true)) return;
+  try { world.gameRules.keepInventory = true; } catch {}
+  try { world.gameRules.doDayLightCycle = false; } catch {}
+  try { world.setTimeOfDay(6000); } catch {}
+}
+
+function runCmd(player, raw) {
+  const clean = String(raw || "").trim().replace(/^\\/+/, "");
+  if (!clean) return;
+  try {
+    player.runCommand(clean);
+    player.sendMessage(\`§a[OK] รันคำสั่ง: /\${clean}\`);
+  } catch (e) {
+    player.sendMessage(\`§c[Error] /\${clean} -> \${e}\`);
+  }
 }
 
 function loadPlaylist(player) {
@@ -1204,151 +1309,267 @@ function savePlaylist(player, list) {
 }
 
 async function openMainMenu(player) {
-  const cfg = loadConfig(player);
-  const theme = THEMES[cfg.themeIndex] || THEMES[0];
-  const preset = PRESETS[cfg.presetIndex] || PRESETS[0];
-
+  const nowPlaying = String(player.getDynamicProperty(NOW_PLAYING_PROP) || "");
   const form = new ActionFormData()
-    .title("§b§l[OmniHUD Studio]")
-    .body(\`§fTheme: \${theme.label} §7| §fHUD: §e\${preset.label}\`)
-    .button("§b» 1. ธีม UI ทั้งเกม (Themes)")
-    .button("§e» 2. ปรับตำแหน่ง HUD (Layout)")
-    .button("§d» 3. เพลง YouTube (Music)")
-    .button("§a» 4. ย้ายปุ่มบนมือถือ (Touch)");
+    .title("OmniHUD v4.0 - เมนูคำสั่ง & ตั้งค่า")
+    .body(nowPlaying ? \`เพลงที่เลือก: \${nowPlaying}\` : "เลือกหมวดเมนูที่ต้องการใช้งาน:")
+    .button("1. เวลา / อากาศ / โหมดเกม / กฎเกม")
+    .button("2. เสกม็อบ (/summon ทุกตัว)")
+    .button("3. ชุด Crystal PvP / เสกของ / Enchant")
+    .button("4. วาร์ป / บัฟยา / จัดการโลก")
+    .button("5. พิมพ์คำสั่งอิสระ (ใช้ได้ทุกคำสั่ง)")
+    .button("6. วางลิงก์เพลง YouTube & เพลงในเกม")
+    .button("7. สลับธีม UI (6 แบบ) & ปุ่มมือถือ");
 
   const res = await form.show(player);
   if (res.canceled) return;
-
-  if (res.selection === 0) await openThemeGuide(player);
-  else if (res.selection === 1) await openHudCustomizer(player);
-  else if (res.selection === 2) await openMusicMenu(player);
-  else if (res.selection === 3) await openTouchGuide(player);
+  if (res.selection === 0) await openTimeAndModeMenu(player);
+  else if (res.selection === 1) await openSummonMenu(player);
+  else if (res.selection === 2) await openGearMenu(player);
+  else if (res.selection === 3) await openWorldUtilityMenu(player);
+  else if (res.selection === 4) await openCustomCommandMenu(player);
+  else if (res.selection === 5) await openMusicUrlModal(player);
+  else if (res.selection === 6) await openThemeGuide(player);
 }
 
-async function openMusicMenu(player) {
-  const cfg = loadConfig(player);
-  const list = loadPlaylist(player);
-  const nowStr = cfg.nowPlaying ? \`§a\${cfg.nowPlaying}\` : "§7ไม่มีเพลง";
-
-  const form = new ActionFormData()
-    .title("§d[OmniHUD Music] YouTube & Track")
-    .body(\`§fกำลังเล่น: \${nowStr}\`)
-    .button("+ เพิ่มลิงก์ YouTube (Add URL)")
-    .button("> เล่น Track 1 (Play)")
-    .button("> เล่น Track 2 (Play)")
-    .button("■ หยุดเพลง (Stop)");
-
-  for (const item of list.slice(0, 5)) {
-    form.button(\`[♪] \${item.name}\`);
-  }
-
+async function openTimeAndModeMenu(player) {
+  const actions = [
+    ["เวลา: เช้า (Sunrise)", "time set sunrise"],
+    ["เวลา: กลางวัน (Day)", "time set day"],
+    ["เวลา: เที่ยงตรง (Noon)", "time set noon"],
+    ["เวลา: เย็น (Sunset)", "time set sunset"],
+    ["เวลา: กลางคืน (Night)", "time set night"],
+    ["เวลา: เที่ยงคืน (Midnight)", "time set midnight"],
+    ["ล็อกกลางวันตลอด (Always Day ON)", "gamerule dodaylightcycle false"],
+    ["ปลดล็อกเวลาเดินปกติ", "gamerule dodaylightcycle true"],
+    ["โหมด Creative (อมตะ/บินได้)", "gamemode creative @s"],
+    ["โหมด Survival (เอาชีวิตรอด)", "gamemode survival @s"],
+    ["โหมด Adventure", "gamemode adventure @s"],
+    ["โหมด Spectator (ทะลุกำแพง)", "gamemode spectator @s"],
+    ["เปิดของไม่ตก (Keep Inventory ON)", "gamerule keepinventory true"],
+    ["อากาศแจ่มใส (Weather Clear)", "weather clear"],
+    ["ฝนตก (Weather Rain)", "weather rain"],
+    ["พายุฟ้าผ่า (Weather Thunder)", "weather thunder"]
+  ];
+  const form = new ActionFormData().title("เวลา / โหมดเกม / กฎเกม").body("กดปุ่มเพื่อรันคำสั่งทันที:");
+  for (const [label] of actions) form.button(label);
   const res = await form.show(player);
   if (res.canceled) return;
+  const cmd = actions[res.selection]?.[1];
+  if (cmd) runCmd(player, cmd);
+}
 
+async function openSummonMenu(player) {
+  const mobs = [
+    ["พิมพ์ชื่อม็อบ / จำนวนเอง...", null],
+    ["End Crystal (คริสตัลระเบิด)", "end_crystal"],
+    ["Lightning Bolt (ฟ้าผ่า)", "lightning_bolt"],
+    ["Iron Golem", "iron_golem"],
+    ["Warden", "warden"],
+    ["Wither", "wither"],
+    ["Ender Dragon", "ender_dragon"],
+    ["Villager", "villager"],
+    ["Zombie", "zombie"],
+    ["Skeleton", "skeleton"],
+    ["Creeper", "creeper"],
+    ["Blaze", "blaze"],
+    ["Allay", "allay"],
+    ["Horse", "horse"],
+    ["TNT (จุดระเบิด)", "tnt"]
+  ];
+  const form = new ActionFormData().title("เสกม็อบ /summon").body("เลือกม็อบที่ต้องการเสกตรงหน้า:");
+  for (const [label] of mobs) form.button(label);
+  const res = await form.show(player);
+  if (res.canceled) return;
   if (res.selection === 0) {
-    const addForm = new ModalFormData()
-      .title("+ เพิ่มลิงก์ YouTube")
-      .textField("ชื่อเพลง (Song Title)", "ชื่อเพลง", "")
-      .textField("ลิงก์ YouTube (URL)", "https://www.youtube.com/watch?v=...", "");
-    const addRes = await addForm.show(player);
-    if (!addRes.canceled) {
-      const [nameVal, urlVal] = addRes.formValues;
-      const url = String(urlVal || "").trim();
-      const name = String(nameVal || "").trim() || url || "YouTube Track";
-      if (url) {
-        list.unshift({ name, url });
-        savePlaylist(player, list);
-        cfg.nowPlaying = name;
-        saveConfig(player, cfg);
-      }
+    const customForm = new ModalFormData()
+      .title("กำหนด /summon เอง")
+      .textField("ชื่อม็อบ / Entity ID (เช่น iron_golem, warden, end_crystal)", "iron_golem")
+      .slider("จำนวนที่เสก", 1, 20, { defaultValue: 1, valueStep: 1 })
+      .textField("พิกัด X Y Z (เว้นว่าง = ตรงหน้าผู้เล่น)", "~ ~ ~2");
+    const cRes = await customForm.show(player);
+    if (cRes.canceled) return;
+    const entityId = String(cRes.formValues[0] || "").trim() || "iron_golem";
+    const count = Math.max(1, Math.min(20, Number(cRes.formValues[1] || 1)));
+    const coords = String(cRes.formValues[2] || "").trim() || "~ ~ ~2";
+    for (let i = 0; i < count; i++) {
+      runCmd(player, \`summon \${entityId} \${coords}\`);
     }
     return;
   }
-
-  if (res.selection === 1 || res.selection === 2) {
-    const trackNo = res.selection;
-    try {
-      player.runCommand("stopsound @s");
-      player.playSound(\`omnihud.music.track\${trackNo}\`, { volume: 1.0, pitch: 1.0 });
-      cfg.nowPlaying = \`Track #\${trackNo}\`;
-      saveConfig(player, cfg);
-    } catch {}
-    return;
-  }
-
-  if (res.selection === 3) {
-    try { player.runCommand("stopsound @s"); } catch {}
-    cfg.nowPlaying = "";
-    saveConfig(player, cfg);
-    return;
-  }
-
-  const picked = list[res.selection - 4];
-  if (picked) {
-    cfg.nowPlaying = picked.name;
-    saveConfig(player, cfg);
-  }
+  const picked = mobs[res.selection]?.[1];
+  if (picked) runCmd(player, \`summon \${picked} ~ ~ ~2\`);
 }
 
-async function openHudCustomizer(player) {
-  const cfg = loadConfig(player);
-  const form = new ModalFormData()
-    .title("§e[OmniHUD Layout] ปรับแต่ง HUD")
-    .dropdown("รูปแบบ Layout Preset", PRESETS.map((p) => p.label), cfg.presetIndex)
-    .slider("ความสูง Hotbar (Y-Offset)", -40, 20, 2, cfg.hotbarOffsetY)
-    .slider("ขนาด HUD Scale (%)", 60, 140, 5, cfg.hudScale)
-    .dropdown("เป้าเล็ง Crosshair", CROSSHAIRS, cfg.crosshairIndex)
-    .toggle("แสดงแถบข้อมูลบนจอ (Info Bar)", cfg.showLiveBar)
-    .toggle("แสดงพิกัด X Y Z", cfg.showCoords)
-    .toggle("แสดงความเร็ว (Speed)", cfg.showSpeed);
+async function openGearMenu(player) {
+  const autoKit = getBoolWorldProp(AUTO_KIT_WORLD_PROP, true);
+  const form = new ActionFormData()
+    .title("อาวุธ PvP / เสกของ / Enchant")
+    .body(\`แจกชุด PvP อัตโนมัติตอนเข้าเกม: \${autoKit ? "เปิดอยู่" : "ปิดอยู่"}\`)
+    .button("รับชุดเต็ม Crystal PvP + Enchant ทันที")
+    .button(autoKit ? "ปิดแจกชุด PvP ตอนเข้าเกม" : "เปิดแจกชุด PvP ตอนเข้าเกม")
+    .button("เสกไอเทมตามชื่อ (/give)")
+    .button("Enchant ไอเทมในมือ: Sharpness 5")
+    .button("Enchant ไอเทมในมือ: Protection 4")
+    .button("Enchant ไอเทมในมือ: Blast Protection 4")
+    .button("Enchant ไอเทมในมือ: Unbreaking 3")
+    .button("Enchant ไอเทมในมือ: Mending 1")
+    .button("Enchant ไอเทมในมือ: Efficiency 5");
 
   const res = await form.show(player);
   if (res.canceled) return;
+  if (res.selection === 0) {
+    giveCrystalPvpKit(player);
+  } else if (res.selection === 1) {
+    const next = !autoKit;
+    world.setDynamicProperty(AUTO_KIT_WORLD_PROP, next);
+    player.sendMessage(\`§e[OmniHUD] แจกชุด PvP ตอนเข้าเกม: \${next ? "§aเปิด" : "§7ปิด"}\`);
+  } else if (res.selection === 2) {
+    const items = ["end_crystal", "obsidian", "respawn_anchor", "glowstone", "enchanted_golden_apple", "totem_of_undying", "netherite_sword", "ender_pearl", "command_block", "barrier", "elytra"];
+    const gf = new ModalFormData()
+      .title("เสกไอเทม (/give)")
+      .dropdown("เลือกไอเทมยอดนิยม:", items, { defaultValueIndex: 0 })
+      .textField("หรือพิมพ์ Item ID เอง (ถ้าไม่ใช้ช่องบน):", "netherite_sword")
+      .slider("จำนวนที่เสก:", 1, 64, { defaultValue: 16, valueStep: 1 });
+    const gRes = await gf.show(player);
+    if (gRes.canceled) return;
+    const picked = items[Number(gRes.formValues[0] || 0)];
+    const customId = String(gRes.formValues[1] || "").trim();
+    const finalItem = customId || picked;
+    const amt = Math.max(1, Math.min(64, Number(gRes.formValues[2] || 1)));
+    runCmd(player, \`give @s \${finalItem} \${amt}\`);
+  } else {
+    const enchCmds = [
+      null, null, null,
+      "enchant @s sharpness 5",
+      "enchant @s protection 4",
+      "enchant @s blast_protection 4",
+      "enchant @s unbreaking 3",
+      "enchant @s mending 1",
+      "enchant @s efficiency 5"
+    ];
+    runCmd(player, enchCmds[res.selection]);
+  }
+}
 
-  const [presetIdx, offsetY, scale, crosshairIdx, showLive, showCoords, showSpeed] = res.formValues;
-  const presetChanged = presetIdx !== cfg.presetIndex;
-  cfg.presetIndex = presetIdx;
-  cfg.hotbarOffsetY = presetChanged ? PRESETS[presetIdx].hotbarY : offsetY;
-  cfg.hudScale = presetChanged ? PRESETS[presetIdx].scale : scale;
-  cfg.crosshairIndex = crosshairIdx;
-  cfg.showLiveBar = Boolean(showLive);
-  cfg.showCoords = Boolean(showCoords);
-  cfg.showSpeed = Boolean(showSpeed);
+async function openWorldUtilityMenu(player) {
+  const cmds = [
+    ["บัฟ: Speed II + Strength II", ["effect @s speed 300 1", "effect @s strength 300 1"]],
+    ["บัฟ: Regeneration III + Resistance IV", ["effect @s regeneration 120 2", "effect @s resistance 300 3"]],
+    ["บัฟ: Night Vision + Fire Resistance", ["effect @s night_vision 600 0", "effect @s fire_resistance 600 0"]],
+    ["ล้างบัฟยาทั้งหมด (/effect clear)", ["effect @s clear"]],
+    ["เพิ่มเลเวล +100 Level (/xp 100L)", ["xp 100L @s"]],
+    ["ตั้งจุดเกิดโลกตรงนี้ (/setworldspawn)", ["setworldspawn ~ ~ ~"]],
+    ["ปูพื้นสนามประลอง Obsidian 11x11", ["fill ~-5 ~-1 ~-5 ~5 ~-1 ~5 obsidian"]],
+    ["ลบม็อบรอบตัวทั้งหมด (/kill @e[type=!player])", ["kill @e[type=!player]"]],
+    ["หาหมู่บ้านใกล้ที่สุด (/locate structure village)", ["locate structure village"]],
+    ["หา Ancient City (/locate structure ancient_city)", ["locate structure ancient_city"]],
+    ["วาร์ปไปพิกัด 0 100 0", ["tp @s 0 100 0"]]
+  ];
+  const form = new ActionFormData().title("วาร์ป / บัฟยา / จัดการโลก").body("เลือกคำสั่งที่ต้องการ:");
+  for (const [label] of cmds) form.button(label);
+  const res = await form.show(player);
+  if (res.canceled) return;
+  const list = cmds[res.selection]?.[1];
+  if (list) for (const c of list) runCmd(player, c);
+}
 
-  saveConfig(player, cfg);
+async function openCustomCommandMenu(player) {
+  const templates = [
+    "(พิมพ์คำสั่งเองในช่องล่าง)",
+    "gamemode creative @s",
+    "gamemode survival @s",
+    "time set day",
+    "gamerule dodaylightcycle false",
+    "gamerule keepinventory true",
+    "summon end_crystal ~ ~ ~2",
+    "summon lightning_bolt ~ ~ ~4",
+    "summon warden ~ ~ ~5",
+    "give @s command_block 1",
+    "give @s barrier 64",
+    "effect @s speed 300 2",
+    "tp @s ~ ~20 ~",
+    "fill ~-5 ~-1 ~-5 ~5 ~-1 ~5 obsidian",
+    "locate structure village",
+    "kill @e[type=!player]",
+    "weather clear",
+    "xp 100L @s"
+  ];
+  const form = new ModalFormData()
+    .title("รันคำสั่ง Minecraft ทุกคำสั่ง")
+    .dropdown("แม่แบบคำสั่งด่วน (หรือพิมพ์เองช่องล่าง):", templates, { defaultValueIndex: 0 })
+    .textField("พิมพ์คำสั่ง (ไม่ต้องใส่ / ก็ได้):", "เช่น /summon wither ~ ~ ~5 หรือ /time set noon");
+  const res = await form.show(player);
+  if (res.canceled) return;
+  const tmpl = res.formValues[0] > 0 ? templates[res.formValues[0]] : "";
+  const typed = String(res.formValues[1] || "").trim();
+  const cmd = typed || tmpl;
+  if (cmd) runCmd(player, cmd);
+}
+
+async function openMusicUrlModal(player) {
+  const list = loadPlaylist(player);
+  const curUrl = list[0]?.url || "https://www.youtube.com/watch?v=K4DyBUG242c";
+  const form = new ModalFormData()
+    .title("OmniHUD - ใส่ลิงก์เพลง YouTube")
+    .textField("ช่องวางลิงก์ YouTube (วาง URL ตรงนี้):", "https://www.youtube.com/watch?v=...", { defaultValue: curUrl })
+    .textField("ชื่อเพลง (เว้นว่างได้):", "My Music Track")
+    .dropdown("การเล่นเพลง:", [
+      "บันทึกลิงก์เพลงนี้ (เปิดฟังต่อเนื่องผ่านเว็บ Companion)",
+      "เล่นเพลง Track 1 ในเกม (จาก .mcpack เพลง)",
+      "เล่นเพลง Track 2 ในเกม",
+      "หยุดเพลงทั้งหมด (Stop Sound)"
+    ], { defaultValueIndex: 0 });
+
+  const res = await form.show(player);
+  if (res.canceled) return;
+  const url = String(res.formValues[0] || "").trim();
+  const title = String(res.formValues[1] || "").trim() || url || "YouTube Track";
+  const mode = Number(res.formValues[2] || 0);
+
+  if (url) {
+    list.unshift({ name: title, url });
+    savePlaylist(player, list);
+    player.setDynamicProperty(NOW_PLAYING_PROP, title);
+    player.sendMessage(\`§b[OmniHUD Music] บันทึกลิงก์เพลงแล้ว: \${title}\`);
+  }
+  if (mode === 1 || mode === 2) {
+    try {
+      player.runCommand("stopsound @s");
+      player.playSound(\`omnihud.music.track\${mode}\`, { volume: 1.0, pitch: 1.0 });
+      player.sendMessage(\`§a[OmniHUD Music] กำลังเล่น Track \${mode}\`);
+    } catch {}
+  } else if (mode === 3) {
+    try { player.runCommand("stopsound @s"); } catch {}
+    player.setDynamicProperty(NOW_PLAYING_PROP, "");
+  }
 }
 
 async function openThemeGuide(player) {
   const form = new ActionFormData()
-    .title("§b[OmniHUD Themes] 6 ธีมทั้งเกม")
-    .body("วิธีสลับธีม: ไปที่ Settings -> Global Resources -> กด OmniHUD Studio -> กดไอคอนตั้งค่า (รูปเฟือง) แล้วเลื่อนแถบเลือก 1 ใน 6 ธีมได้ทันที");
-  form.button("ปิด (Close)");
-  await form.show(player);
-}
-
-async function openTouchGuide(player) {
-  const form = new ActionFormData()
-    .title("§a[Touch Controls] ย้ายปุ่มบนมือถือ")
-    .body("ไปที่ Settings -> Touch -> Customize Controls เพื่อลากย้ายตำแหน่งและปรับขนาดปุ่มบนหน้าจอได้อิสระ");
-  form.button("ปิด (Close)");
+    .title("สลับธีม UI (6 แบบ) & ปุ่มมือถือ")
+    .body("1) สลับ 6 ธีมทั้งเกม: ออกไปหน้า Settings -> Global Resources -> กด OmniHUD Studio v4.0 -> กดรูปฟันเฟือง\\n2) ย้าย/ปรับขนาดปุ่มมือถือ: Settings -> Touch -> Customize Controls");
+  form.button("ปิด");
   await form.show(player);
 }
 
 world.afterEvents.playerSpawn.subscribe((ev) => {
-  const { player, initialSpawn } = ev;
-  if (!initialSpawn) return;
-  loadConfig(player);
-  if (!player.getDynamicProperty(RECEIVED_PROP)) {
-    const inv = player.getComponent("minecraft:inventory")?.container;
-    if (inv) {
-      inv.addItem(new ItemStack("omnihud:tuner", 1));
-      player.setDynamicProperty(RECEIVED_PROP, true);
+  if (!ev.initialSpawn || !ev.player) return;
+  const player = ev.player;
+  system.runTimeout(() => {
+    applySafeWorldRules();
+    if (IS_PREBUILT_CREATIVE_WORLD) {
+      try { player.setGameMode(GameMode.creative); } catch {}
+      try {
+        if (Math.abs(player.location.x - (-3)) < 30 && Math.abs(player.location.z - 4) < 30) {
+          player.teleport({ x: 256.5, y: 4, z: 256.5 });
+        }
+      } catch {}
     }
-  }
-});
-
-world.afterEvents.playerLeave.subscribe((ev) => {
-  configCache.delete(ev.playerId);
+    if (getBoolWorldProp(AUTO_KIT_WORLD_PROP, true)) {
+      giveCrystalPvpKit(player);
+    }
+  }, 12);
 });
 
 world.afterEvents.itemUse.subscribe((ev) => {
@@ -1360,64 +1581,48 @@ world.afterEvents.itemUse.subscribe((ev) => {
   }
 });
 
+world.afterEvents.entityHurt.subscribe((ev) => {
+  const src = ev.damageSource;
+  const attacker = src?.damagingEntity;
+  if (!attacker || src?.cause !== "entityAttack" || ev.hurtEntity?.id === attacker.id) return;
+  try {
+    const eq = attacker.getComponent("minecraft:equippable");
+    const held = eq?.getEquipment(EquipmentSlot.Mainhand);
+    if (held?.typeId === "minecraft:snowball") {
+      applySnowballLethalCombo(ev.hurtEntity, attacker);
+    }
+  } catch {}
+});
+
+world.afterEvents.projectileHitEntity.subscribe((ev) => {
+  if (ev.projectile?.typeId !== "minecraft:snowball") return;
+  const target = ev.getEntityHit()?.entity;
+  if (target) applySnowballLethalCombo(target, ev.source);
+});
+
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
   if (ev.id === "omnihud:menu" && ev.sourceEntity?.typeId === "minecraft:player") {
     const player = ev.sourceEntity;
     system.run(() => openMainMenu(player));
+  } else if (ev.id === "omnihud:kit" && ev.sourceEntity?.typeId === "minecraft:player") {
+    const player = ev.sourceEntity;
+    system.run(() => giveCrystalPvpKit(player));
   }
 });
-
-// Zero-overhead background tick: only touches HUD if at least one player enabled showLiveBar
-system.runInterval(() => {
-  if (configCache.size === 0) return;
-  for (const player of world.getAllPlayers()) {
-    const cfg = loadConfig(player);
-    if (!cfg.showLiveBar) continue;
-    const theme = THEMES[cfg.themeIndex] || THEMES[0];
-    const parts = [theme.label];
-    if (cfg.showCoords) {
-      const loc = player.location;
-      parts.push(\`§7XYZ: §f\${Math.floor(loc.x)} \${Math.floor(loc.y)} \${Math.floor(loc.z)}\`);
-    }
-    if (cfg.showSpeed) {
-      const vel = player.getVelocity();
-      const bps = Math.hypot(vel.x, vel.z) * 20;
-      parts.push(\`§7SPD: §b\${bps.toFixed(1)}\`);
-    }
-    if (cfg.nowPlaying) {
-      parts.push(\`§d[♪] \${cfg.nowPlaying}\`);
-    }
-    player.onScreenDisplay.setActionBar(parts.join(" §8| "));
-  }
-}, 20);
 `;
-  writeUtf8NoBom(path.join(BP_DIR, "scripts", "main.js"), bpMainJs);
-
-  const rpEntries = collectFilesFromDir(RP_DIR);
-  writeZipFromFiles(rpEntries, path.join(DIST_BEDROCK, "OmniHUD-Bedrock-GlobalPack.mcpack"));
-
-  const addonEntries = [
-    ...collectFilesFromDir(RP_DIR, "OmniHUD_RP"),
-    ...collectFilesFromDir(BP_DIR, "OmniHUD_BP")
-  ];
-  writeZipFromFiles(addonEntries, path.join(DIST_BEDROCK, "OmniHUD-Bedrock-AllInOne.mcaddon"));
-  console.log("Generated Bedrock GlobalPack.mcpack & AllInOne.mcaddon (v2.2.0)");
 }
 
 // ============================================================================
-// 5. Pixel-Exact Vanilla Recolorer for Java Edition Containers, Recipe Book & Hotbar
+// 5. Authentic Dark-Mode Container Recolorer for Java Edition
 // ============================================================================
 function recolorVanillaGuiPng(vanillaImg, theme) {
   const out = createCanvas(vanillaImg.w, vanillaImg.h);
+  const cOutline = hexToRgba(theme.outline);
+  const cSlotShadow = hexToRgba(theme.slotShadow);
+  const cBevelDark = hexToRgba(theme.bevelDark);
+  const cSlotBg = hexToRgba(theme.slotBg);
   const cPanel = hexToRgba(theme.panelBg);
-  const cInner = hexToRgba(theme.panelInner);
-  const cSlot = hexToRgba(theme.slotBg);
-  const cSlotShadow = mixRgba(cSlot, [4, 7, 13, 255], 0.55);
-  const cSlotBorder = hexToRgba(theme.slotBorder);
-  const cPrimary = hexToRgba(theme.borderPrimary);
-  const cSecondary = hexToRgba(theme.borderSecondary);
-  const cHighlight = mixRgba(cInner, cPrimary, 0.72);
-  const cOutline = [4, 7, 13, 255];
+  const cBevelLight = hexToRgba(theme.bevelLight);
   const src = vanillaImg.data;
   const dst = out.data;
 
@@ -1431,32 +1636,27 @@ function recolorVanillaGuiPng(vanillaImg, theme) {
       let mapped;
       if (r <= 12) {
         mapped = cOutline;
-      } else if (r >= 40 && r <= 72) {
+      } else if (r <= 72) {
         mapped = cSlotShadow;
-      } else if (r > 72 && r <= 112) {
-        mapped = cSlotBorder;
-      } else if (r > 112 && r <= 165) {
-        mapped = cSlot;
-      } else if (r > 165 && r <= 220) {
+      } else if (r <= 112) {
+        mapped = cBevelDark;
+      } else if (r <= 165) {
+        mapped = cSlotBg;
+      } else if (r <= 220) {
         mapped = cPanel;
-      } else if (r > 220) {
-        mapped = cHighlight;
       } else {
-        mapped = mixRgba(cSlotShadow, cPrimary, r / 255);
+        mapped = cBevelLight;
       }
       dst[i] = mapped[0];
       dst[i + 1] = mapped[1];
       dst[i + 2] = mapped[2];
       dst[i + 3] = a;
     } else {
-      // Preserve colored sprites (lapis slot, emerald, enchanting glyphs, flame/potion colors)
-      // Gently warm/cool non-gray UI parchment only if needed, or preserve exact artwork
       dst[i] = r;
       dst[i + 1] = g;
       dst[i + 2] = b;
       dst[i + 3] = a;
     }
-    void cSecondary;
   }
   return out;
 }
@@ -1465,7 +1665,6 @@ function generateJavaPacksAndModAssets() {
   const targets = [JAVA_COMMON_RES, JAVA_263_RES, JAVA_120_RES];
   const iconCanvas = generateModIcon(256);
 
-  // Extract vanilla GUI sheets from cached Minecraft jars
   const vanilla26Entries = readZipEntriesFromFile(JAR_263, "assets/minecraft/textures/gui/");
   const vanilla120Entries = readZipEntriesFromFile(JAR_120, "assets/minecraft/textures/gui/");
 
@@ -1475,7 +1674,6 @@ function generateJavaPacksAndModAssets() {
       containerKeys.push(k.slice("assets/minecraft/textures/gui/".length));
     }
   }
-  // Include 1.20.1 villager2.png / legacy_smithing.png if not in 26.3
   for (const extra of ["container/villager2.png", "container/legacy_smithing.png", "container/creative_inventory/tabs.png", "container/bundle.png"]) {
     if (vanilla120Entries.has(`assets/minecraft/textures/gui/${extra}`) && !containerKeys.includes(extra)) {
       containerKeys.push(extra);
@@ -1489,45 +1687,67 @@ function generateJavaPacksAndModAssets() {
     if (raw) decodedTemplates.set(rel, decodePngRGBA(raw));
   }
   const vanillaWidgets120 = decodePngRGBA(vanilla120Entries.get("assets/minecraft/textures/gui/widgets.png"));
+  const sbTex3d = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "snowball_3d_tex.png"));
+  const sbIcon = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "snowball_icon_16.png"));
+  const sbJavaModel = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "java_snowball_3d.json"));
 
   for (const resDir of targets) {
-    // Clean old theme textures before regenerating
     const themesRoot = path.join(resDir, "assets", "omnihud", "textures", "themes");
     fs.rmSync(themesRoot, { recursive: true, force: true });
     writePng(path.join(resDir, "omnihud.png"), iconCanvas);
+
+    // Bundle Blender 3D Snowball model & Snowball sprite into each Java mod
+    fs.mkdirSync(path.join(resDir, "assets", "omnihud", "textures", "item"), { recursive: true });
+    fs.mkdirSync(path.join(resDir, "assets", "minecraft", "textures", "item"), { recursive: true });
+    fs.mkdirSync(path.join(resDir, "assets", "minecraft", "models", "item"), { recursive: true });
+    fs.writeFileSync(path.join(resDir, "assets", "omnihud", "textures", "item", "snowball_3d.png"), sbTex3d);
+    fs.writeFileSync(path.join(resDir, "assets", "minecraft", "textures", "item", "snowball.png"), sbIcon);
+    if (resDir === JAVA_263_RES) {
+      fs.mkdirSync(path.join(resDir, "assets", "omnihud", "models", "item"), { recursive: true });
+      fs.mkdirSync(path.join(resDir, "assets", "minecraft", "items"), { recursive: true });
+      fs.writeFileSync(path.join(resDir, "assets", "omnihud", "models", "item", "snowball_3d.json"), sbJavaModel);
+      writeUtf8NoBom(path.join(resDir, "assets", "minecraft", "items", "snowball.json"), {
+        model: {
+          type: "minecraft:select",
+          property: "minecraft:display_context",
+          cases: [
+            { when: ["gui"], model: { type: "minecraft:model", model: "minecraft:item/snowball" } }
+          ],
+          fallback: { type: "minecraft:model", model: "omnihud:item/snowball_3d" }
+        }
+      });
+    } else {
+      fs.writeFileSync(path.join(resDir, "assets", "minecraft", "models", "item", "snowball.json"), sbJavaModel);
+    }
 
     for (const theme of Object.values(THEMES)) {
       if (theme.id === "VANILLA_CLASSIC") continue;
       const slug = theme.id.toLowerCase();
       const base = path.join(themesRoot, slug);
 
-      // Hotbar, selector & offhand sprites
       const hb = createCanvas(182, 22);
       const hbSlot = drawHotbarSlot(theme);
       for (let s = 0; s < 9; s++) {
         blitRegion(hb, hbSlot, 1 + s * 20, 0);
       }
-      fillRect(hb, 0, 0, 1, 22, hexToRgba(theme.borderPrimary));
-      fillRect(hb, 181, 0, 1, 22, hexToRgba(theme.borderPrimary));
+      fillRect(hb, 0, 0, 1, 22, hexToRgba(theme.outline));
+      fillRect(hb, 181, 0, 1, 22, hexToRgba(theme.outline));
       writePng(path.join(base, "hotbar.png"), hb);
       writePng(path.join(base, "hotbar_selection.png"), drawSelectedHotbarSlot(theme, 23));
       writePng(path.join(base, "hotbar_offhand_left.png"), drawHotbarOffhand(theme));
       writePng(path.join(base, "hotbar_offhand_right.png"), drawHotbarOffhand(theme));
 
-      writePng(path.join(base, "button_normal.png"), drawButtonTexture(theme, "normal", 200, 20));
-      writePng(path.join(base, "button_hover.png"), drawButtonTexture(theme, "hover", 200, 20));
-      writePng(path.join(base, "panel.png"), drawPanelNineSlice(theme, 32, 32, true, false));
-      writePng(path.join(base, "slot.png"), drawSlotTexture(theme, "normal"));
+      writePng(path.join(base, "button_normal.png"), drawCleanButton8(theme, "normal", 200, 20));
+      writePng(path.join(base, "button_hover.png"), drawCleanButton8(theme, "hover", 200, 20));
+      writePng(path.join(base, "panel.png"), drawBeveledPanel16(theme, true));
+      writePng(path.join(base, "slot.png"), drawRecessedSlot5(theme, "normal"));
 
-      // Pixel-exact recolored vanilla container sheets & recipe_book.png
       for (const [rel, tmpl] of decodedTemplates.entries()) {
         writePng(path.join(base, rel), recolorVanillaGuiPng(tmpl, theme));
       }
 
-      // 1.20.1 widgets.png: preserve full sheet and replace hotbar/selection/offhand areas crisply
       if (resDir === JAVA_120_RES && vanillaWidgets120) {
         const widgets = recolorVanillaGuiPng(vanillaWidgets120, theme);
-        // Clear and paint crisp themed hotbar at (0,0 182x22), selection at (0,22 24x24), offhand at (24,22) & (53,22)
         fillRect(widgets, 0, 0, 182, 22, [0, 0, 0, 0]);
         blitRegion(widgets, hb, 0, 0);
         const sel24 = drawSelectedHotbarSlot(theme, 24);
@@ -1538,6 +1758,22 @@ function generateJavaPacksAndModAssets() {
         blitRegion(widgets, off, 24, 22);
         blitRegion(widgets, off, 53, 22);
         writePng(path.join(base, "widgets.png"), widgets);
+
+        // Also update native widgets.png top hotbar ONLY (keeps vanilla menu buttons y>=46 intact for 100+ FPS)
+        if (theme.id === "CYBER_NEON") {
+          const hybridWidgets = createCanvas(vanillaWidgets120.w, vanillaWidgets120.h);
+          vanillaWidgets120.data.copy(hybridWidgets.data);
+          fillRect(hybridWidgets, 0, 0, 182, 46, [0, 0, 0, 0]);
+          blitRegion(hybridWidgets, widgets, 0, 0, 0, 0, 182, 46);
+          writePng(path.join(resDir, "assets", "minecraft", "textures", "gui", "widgets.png"), hybridWidgets);
+        }
+      } else if (theme.id === "CYBER_NEON") {
+        // Native GUI Sprite Atlas hotbar (1.21.1 & 26.3 -> ZERO per-frame blitSprite mixin overhead!)
+        const hudDir = path.join(resDir, "assets", "minecraft", "textures", "gui", "sprites", "hud");
+        writePng(path.join(hudDir, "hotbar.png"), hb);
+        writePng(path.join(hudDir, "hotbar_selection.png"), drawSelectedHotbarSlot(theme, 23));
+        writePng(path.join(hudDir, "hotbar_offhand_left.png"), drawHotbarOffhand(theme));
+        writePng(path.join(hudDir, "hotbar_offhand_right.png"), drawHotbarOffhand(theme));
       }
     }
 
@@ -1552,8 +1788,10 @@ function generateJavaPacksAndModAssets() {
       "omnihud.category": "OmniHUD Studio"
     });
   }
-  console.log(`Generated ${decodedTemplates.size} pixel-exact container textures x 5 themes across all 3 Java resource trees.`);
+  console.log(`Generated ${decodedTemplates.size} clean beveled container textures x 5 themes across all 3 Java resource trees.`);
 }
 
-generateBedrockPacks();
-generateJavaPacksAndModAssets();
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"))) {
+  generateBedrockPacks();
+  generateJavaPacksAndModAssets();
+}

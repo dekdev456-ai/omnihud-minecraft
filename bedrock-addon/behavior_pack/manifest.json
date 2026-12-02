@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "OmniHUD Studio - Behavior Controller",
-    "description": "Custom HUD Layout, Theme & Music Controller via @minecraft/server-ui.",
-    "uuid": "9b2a8f40-4d8e-4c11-9a10-202600000003",
+    "name": "OmniHUD Studio v5.0 - Command, PvP Kit & Snowball 3D",
+    "description": "Horizon 100+ FPS Controller, Auto Crystal PvP Kit + 1-Hit Snowball Weapon (Slow + Fire + Lightning + 3s Kill).",
+    "uuid": "f69a5e30-ac74-4b20-d530-202605000003",
     "version": [
-      2,
-      2,
+      5,
+      0,
       0
     ],
     "min_engine_version": [
@@ -18,7 +18,7 @@
   "modules": [
     {
       "type": "data",
-      "uuid": "9b2a8f40-4d8e-4c11-9a10-202600000004",
+      "uuid": "f69a5e30-ac74-4b20-d530-202605000004",
       "version": [
         1,
         0,
@@ -28,7 +28,7 @@
     {
       "type": "script",
       "language": "javascript",
-      "uuid": "9b2a8f40-4d8e-4c11-9a10-202600000005",
+      "uuid": "f69a5e30-ac74-4b20-d530-202605000005",
       "version": [
         1,
         0,
@@ -47,10 +47,10 @@
       "version": "2.0.0"
     },
     {
-      "uuid": "9b2a8f40-4d8e-4c11-9a10-202600000001",
+      "uuid": "f69a5e30-ac74-4b20-d530-202605000001",
       "version": [
-        2,
-        2,
+        5,
+        0,
         0
       ]
     }

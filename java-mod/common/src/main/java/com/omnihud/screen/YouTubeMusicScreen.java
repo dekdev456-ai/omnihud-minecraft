@@ -38,16 +38,19 @@ public class YouTubeMusicScreen extends Screen {
 
         int ix = panelX + 14;
         int iw = panelW - 28;
-        int y = panelY + 34;
+        int y = panelY + 38;
 
         String prevText = this.urlBox != null ? this.urlBox.getValue() : player.getCurrentUrl();
         this.urlBox = new EditBox(this.font, ix, y, iw - 114, 20, Component.literal("YouTube URL"));
         this.urlBox.setMaxLength(512);
+        this.urlBox.setBordered(true);
+        this.urlBox.setTextColor(0xFFFFFFFF);
         this.urlBox.setHint(Component.literal("https://youtu.be/..."));
         if (prevText != null && !prevText.isEmpty()) {
             this.urlBox.setValue(prevText);
         }
         this.addRenderableWidget(this.urlBox);
+        this.setInitialFocus(this.urlBox);
 
         this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("วางลิงก์", "Paste")), b -> {
             if (this.minecraft != null) {
@@ -129,16 +132,22 @@ public class YouTubeMusicScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {}
+
+    @Override
     public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(gg, mouseX, mouseY, partialTick);
+        gg.fill(0, 0, this.width, this.height, 0xCC0D1017);
         UiTheme t = cfg.theme;
 
         ThemeRenderer.drawThemedPanel(gg, panelX, panelY, panelW, panelH, t, cfg.panelOpacity, cfg.glowEffects);
-        gg.drawString(this.font, cfg.tr("OmniHUD YouTube Player - เล่นเต็มเพลงในเกม", "OmniHUD YouTube Player"), panelX + 14, panelY + 11, t.textAccent, true);
+        gg.drawString(this.font, cfg.tr("OmniHUD YouTube Player - เล่นเต็มเพลงในเกม", "OmniHUD YouTube Player"), panelX + 14, panelY + 10, t.textAccent, true);
 
         int ix = panelX + 14;
         int iw = panelW - 28;
-        int stY = panelY + 104;
+        gg.drawString(this.font, cfg.tr("ช่องวางลิงก์ YouTube (คลิกแล้ว Ctrl+V หรือกด 'วางลิงก์'):", "Paste YouTube URL:"), ix, panelY + 26, 0xFF38BDF8, true);
+        ThemeRenderer.drawRectOutline(gg, ix - 1, panelY + 37, iw - 112, 22, 0xFF38BDF8);
+
+        int stY = panelY + 108;
         ThemeRenderer.drawThemedPanel(gg, ix, stY, iw, 34, t, 0.88f, false);
 
         String title = player.getCurrentTitle().isEmpty() ? cfg.tr("ยังไม่ได้เลือกเพลง", "No track playing") : trimTitle(player.getCurrentTitle(), 48);

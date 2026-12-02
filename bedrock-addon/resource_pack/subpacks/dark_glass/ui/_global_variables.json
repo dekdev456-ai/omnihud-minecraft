@@ -1,18 +1,23 @@
 {
   "$title_text_color": [
-    0.96,
-    0.98,
-    1
+    0.92,
+    0.94,
+    0.97
   ],
   "$pocket_title_text_color": [
-    0.96,
-    0.98,
-    1
+    0.92,
+    0.94,
+    0.97
   ],
   "$body_text_color": [
     0.95,
-    0.97,
-    1
+    0.96,
+    0.98
+  ],
+  "$dark_body_text_color": [
+    0.76,
+    0.8,
+    0.86
   ],
   "$main_header_text_color": [
     1,
@@ -21,68 +26,68 @@
   ],
   "$sub_header_text_color": [
     0.95,
-    0.97,
-    1
+    0.96,
+    0.98
   ],
   "$generic_button_text_color": [
     0.96,
-    0.98,
-    1
+    0.97,
+    0.99
   ],
   "$light_button_default_text_color": [
-    0.96,
-    0.98,
-    1
+    0.92,
+    0.94,
+    0.97
   ],
   "$light_button_hover_text_color": [
-    0.72,
-    0.85,
+    1,
+    1,
     1
   ],
   "$light_button_pressed_text_color": [
-    0.72,
-    0.85,
-    1
+    0.89,
+    0.91,
+    0.94
   ],
   "$light_button_locked_text_color": [
-    0.68,
-    0.72,
-    0.78
+    0.6,
+    0.64,
+    0.7
   ],
   "$dark_button_default_text_color": [
-    0.96,
-    0.98,
-    1
+    0.92,
+    0.94,
+    0.97
   ],
   "$dark_button_hover_text_color": [
-    0.72,
-    0.85,
+    1,
+    1,
     1
   ],
   "$dark_button_pressed_text_color": [
-    0.72,
-    0.85,
-    1
+    0.89,
+    0.91,
+    0.94
   ],
   "$dark_button_locked_text_color": [
-    0.68,
-    0.72,
-    0.78
+    0.6,
+    0.64,
+    0.7
   ],
   "$light_toggle_default_text_color": [
-    0.96,
-    0.98,
-    1
+    0.92,
+    0.94,
+    0.97
   ],
   "$light_toggle_hover_text_color": [
-    0.72,
-    0.85,
+    1,
+    1,
     1
   ],
   "$light_toggle_checked_default_text_color": [
-    0.72,
-    0.85,
-    1
+    0.89,
+    0.91,
+    0.94
   ],
   "$light_toggle_checked_hover_text_color": [
     1,
@@ -90,19 +95,19 @@
     1
   ],
   "$dark_toggle_default_text_color": [
-    0.96,
-    0.98,
-    1
+    0.92,
+    0.94,
+    0.97
   ],
   "$dark_toggle_hover_text_color": [
-    0.72,
-    0.85,
+    1,
+    1,
     1
   ],
   "$dark_toggle_checked_default_text_color": [
-    0.72,
-    0.85,
-    1
+    0.89,
+    0.91,
+    0.94
   ],
   "$dark_toggle_checked_hover_text_color": [
     1,
@@ -110,9 +115,9 @@
     1
   ],
   "$tab_checked_text_color": [
-    0.72,
-    0.85,
-    1
+    0.89,
+    0.91,
+    0.94
   ],
   "$tab_checked_hover_text_color": [
     1,
@@ -120,9 +125,9 @@
     1
   ],
   "$tab_unchecked_text_color": [
-    0.88,
-    0.91,
-    0.96
+    0.76,
+    0.8,
+    0.86
   ],
   "$tab_unchecked_hover_text_color": [
     1,

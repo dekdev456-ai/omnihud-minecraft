@@ -3,165 +3,302 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniHUD Studio — ม็อดจัดปุ่มและ HUD + ธีมทั้งเกม + เพลง YouTube</title>
+  <title>OmniHUD Studio v5.0 — Horizon 100+ FPS, อาวุธ Snowball 3D (Blender), เมนูคำสั่ง &amp; เพลง YouTube (Java + Bedrock)</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#22d3ee" />
+  <link rel="icon" href="/assets/snowball-icon.png" type="image/png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div class="container">
     <section class="hero">
       <div class="badge-row">
-        <span class="badge">All-In-One 6 ธีมในไฟล์เดียว</span>
-        <span class="badge gold">Java 1.20.1 – 26.3 Latest</span>
-        <span class="badge">Bedrock 1.20 – 26.x (มือถือ + คอม)</span>
-        <span class="badge gold">🎵 เล่นเพลง YouTube เต็มเพลง</span>
+        <span class="badge green">v5.0 Horizon 100+ FPS Edition (0% FPS Drop)</span>
+        <span class="badge">Java 1.20.1 – 26.3 Latest</span>
+        <span class="badge gold">Bedrock 1.20 – 26.x+ (มือถือ &amp; คอม)</span>
+        <span class="badge">อาวุธ Snowball 3D (Blender 5.3)</span>
+        <span class="badge gold">เว็บ &amp; แพ็กใช้ Offline ได้ 100%</span>
       </div>
-      <h1>⚙ OmniHUD Studio — ปรับตำแหน่งปุ่ม, HUD & ธีมทั้งเกม</h1>
+      <h1>OmniHUD Studio v5.0 — Horizon ลื่น 100+ FPS &amp; อาวุธ Snowball 3D</h1>
       <p>
-        เมนูแบบแท็บสไตล์ Iris Shaders / Sodium เปิดได้จาก <b>Options → Video Settings → OmniHUD...</b>, หน้า Pause, มุมขวาบนของกระเป๋า (<code>[HUD]</code>) หรือกดปุ่ม <code>H</code>
-        ปรับตำแหน่ง ขนาด และความโปร่งใสของปุ่ม/HUD ได้อิสระ พร้อมเปลี่ยนธีมหน้าตาทั้งเกม (Hotbar, กระเป๋า, โต๊ะคราฟต์, กล่อง, เตาเผา, ปุ่มกด) ครบ 6 ธีมในไฟล์เดียว สลับภาษา <b>ไทย / EN</b> ได้ทันที, ไม่มี FPS ตก และรองรับลิงก์ YouTube แบบเต็มเพลง!
+        หน้าเมนูหลักของเกม <b>คงความเรียบหรูแบบ Vanilla เดิม 100%</b> แต่ในโลกและหน้ากระเป๋าใช้
+        <b>Horizon Dark-Mode UI สไตล์โมเดิร์นที่รีด FPS สูง 100+ FPS แม้คอมสเปกต่ำ/มือถือ</b> (Zero-Allocation HUD + Native Sprite Atlas + Motion Sway &amp; Press Micro-Effects),
+        มาพร้อม <b>อาวุธ Snowball โมเดล 3D จาก Blender 5.3</b> (ในช่องดูเหมือน Snowball ปกติ แต่ถือในมือเป็นก้อน 3D <b>ตีหรือปาทีเดียวติด Slowness IV + ไฟไหม้ + ฟ้าผ่า + ตายใน 3 วินาที</b>),
+        <b>ชุด Crystal PvP Enchant อัตโนมัติทุกครั้งที่เข้าเกม</b>, <b>เมนูคำสั่งครบทุกคำสั่ง</b> (กด <code>G</code>/<code>H</code> หรือ <code>OmniHUD Tuner</code>) และ <b>ช่องวางลิงก์เพลง YouTube เต็มเพลง</b>!
       </p>
       <div class="theme-pills">
-        <span class="pill" style="border-color:#00f0ff;color:#00f0ff">1. Neon Strike</span>
-        <span class="pill" style="border-color:#d8e2f0;color:#d8e2f0">2. Obsidian Glass</span>
-        <span class="pill" style="border-color:#ff3b30;color:#ff8a75">3. Crimson Blaze</span>
-        <span class="pill" style="border-color:#f5c542;color:#f5c542">4. Royal Gold</span>
-        <span class="pill" style="border-color:#ff85b3;color:#ff85b3">5. Sakura Blossom</span>
-        <span class="pill" style="border-color:#aaa;color:#ddd">6. Vanilla Classic</span>
+        <span class="pill" style="border-color:#38bdf8;color:#38bdf8">1. Midnight Slate</span>
+        <span class="pill" style="border-color:#d8e2f0;color:#d8e2f0">2. Obsidian Dark</span>
+        <span class="pill" style="border-color:#f87171;color:#fca5a5">3. Crimson Velvet</span>
+        <span class="pill" style="border-color:#fbbf24;color:#fbbf24">4. Nordic Gold</span>
+        <span class="pill" style="border-color:#f472b6;color:#f472b6">5. Sakura Night</span>
+        <span class="pill" style="border-color:#94a3b8;color:#e2e8f0">6. Vanilla Classic</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px">
+        <button id="offlineCacheBtn" class="btn green" type="button">บันทึกเว็บ + แพ็กทั้งหมดลงเครื่อง (ใช้ Offline)</button>
+        <span id="offlineStatus" style="font-size:13px;color:#34d399;font-weight:700">พร้อมใช้งานออนไลน์ &amp; รองรับโหมด Offline PWA</span>
       </div>
     </section>
 
-    <h2 class="section-title">📱💻 Minecraft Bedrock (Android / iOS / Windows 10–11)</h2>
+    <div class="filter-bar" role="tablist" aria-label="Filter downloads by platform">
+      <button class="filter-btn active" data-filter="all">แสดงทั้งหมด (13 ไฟล์)</button>
+      <button class="filter-btn" data-filter="mobile">โหลดบนมือถือ (Mobile)</button>
+      <button class="filter-btn" data-filter="pc">โหลดบนคอม (PC)</button>
+      <button class="filter-btn" data-filter="bedrock">Minecraft Bedrock</button>
+      <button class="filter-btn" data-filter="java">Minecraft Java</button>
+      <button class="filter-btn" data-filter="snowball">แยกเฉพาะอาวุธ Snowball</button>
+    </div>
+
+    <h2 class="section-title" data-section="bedrock">Minecraft Bedrock — รวมทั้งหมดในไฟล์เดียว &amp; แยกอาวุธ (มือถือ Android/iOS &amp; PC | 1.20 – 26.x+)</h2>
+    <div class="notice">
+      <b>สำหรับมือถือ &amp; คอม Bedrock:</b> อยากเข้าเล่นทันทีโดยไม่ต้องตั้งค่าเอง โหลดไฟล์สีเขียว <b>OmniHUD-PvP-Creative-World.mcworld</b> (ตั้ง <b>Cheats ON + Always Day + Keep Inventory + Creative + แพ็ก OmniHUD v5.0 + ชุดดาบ End Crystal Enchant + Snowball 3D</b> พร้อมเล่นใน 1 คลิก!)
+      <br />หากเคยลงแพ็ก v2/v3/v4 เก่า แนะนำลบตัวเก่าใน <code>Settings -&gt; Storage -&gt; Resource / Behavior Packs</code> ก่อนเปิดใช้ v5.0 ครับ
+    </div>
     <div class="grid">
-      <div class="card highlight">
+      <div class="card featured-mobile" data-tags="bedrock mobile pc">
         <div>
+          <div class="tag-row">
+            <span class="tag" style="border-color:#34d399;color:#34d399">แนะนำสำหรับมือถือ &amp; คอม</span>
+            <span class="tag">.mcworld พร้อมเล่น v5.0</span>
+          </div>
+          <h3>OmniHUD-PvP-Creative-World.mcworld</h3>
+          <div class="meta green">Bedrock 1.20.0 – 26.x+ | โลก Creative + Cheats + Always Day + Keep Inventory</div>
+          <p>
+            <b>กดเปิดเข้า Minecraft บนมือถือ/คอมได้ทันที!</b> เปิด <b>Cheats + Always Day + Keep Inventory + Creative</b> ครบ,
+            รวมแพ็ก <b>OmniHUD v5.0 (Horizon UI) + Snowball 3D Blender + ชุด Crystal PvP Enchant เต็มตัว + เมนูคำสั่ง</b> ให้ทุกคนที่เข้าโลก!
+          </p>
+        </div>
+        <a class="btn green" href="/downloads/OmniHUD-PvP-Creative-World.mcworld" download>โหลดโลกพร้อมเล่น (.mcworld v5.0)</a>
+      </div>
+
+      <div class="card highlight" data-tags="bedrock mobile pc">
+        <div>
+          <div class="tag-row">
+            <span class="tag">รวมทั้งหมดในไฟล์เดียว</span>
+            <span class="tag">RP + BP v5.0</span>
+          </div>
           <h3>OmniHUD-Bedrock-AllInOne.mcaddon</h3>
-          <div class="meta">Bedrock 1.20.0 – 26.x+ | ตัวเต็ม (RP + BP)</div>
+          <div class="meta">Bedrock 1.20.0 – 26.x+ | ใส่ในโลกของคุณเอง (v5.0)</div>
           <p>
-            รวม <b>Resource Pack + Behavior Pack</b> ในไฟล์เดียว มีครบ 6 ธีม, เมนูปรับตำแหน่ง HUD,
-            ไอเทม <code>⚙ ตั้งค่า OmniHUD</code> และเมนูเพลง YouTube / เพลงในเกม
-            (เหมาะสำหรับเล่นคนเดียว / World / Realms)
+            รวม <b>Horizon UI + Smooth Sway/Hit SFX + อาวุธ Snowball 3D (1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตายใน 3 วิ) + ชุด Crystal PvP Enchant + เมนูคำสั่ง + YouTube</b> ครบในไฟล์เดียว!
           </p>
         </div>
-        <a class="btn gold" href="/downloads/OmniHUD-Bedrock-AllInOne.mcaddon" download>⬇ ดาวน์โหลด .mcaddon (ตัวเต็ม)</a>
+        <a class="btn gold" href="/downloads/OmniHUD-Bedrock-AllInOne.mcaddon" download>โหลด Add-On ตัวเต็ม (.mcaddon v5.0)</a>
       </div>
 
-      <div class="card">
+      <div class="card" data-tags="bedrock mobile pc">
         <div>
+          <div class="tag-row">
+            <span class="tag">มือถือ + คอม</span>
+            <span class="tag">เข้าเล่นเซิร์ฟเวอร์</span>
+          </div>
           <h3>OmniHUD-Bedrock-GlobalPack.mcpack</h3>
-          <div class="meta">Bedrock 1.20.0 – 26.x+ | Global Resource Pack</div>
+          <div class="meta">Bedrock 1.20.0 – 26.x+ | Global Resource Pack (v5.0)</div>
           <p>
-            แพ็กเดียวจบสำหรับ<b>เข้าเล่นเซิร์ฟเวอร์ภายนอก</b> ใส่ใน
-            <code>Global Resources</code> แล้วกดปุ่ม ⚙ เพื่อสลับ 6 ธีม + เลือกระดับความสูง HUD
+            สำหรับ<b>เข้าเล่นเซิร์ฟเวอร์ภายนอก</b> หน้าเมนูหลักคง Vanilla เดิม 100% แต่ในเกมได้ Horizon Dark-Mode UI + โมเดล Snowball 3D ลื่นไม่กินสเปก (เลือก 6 ธีมได้ใน Settings &rarr; Global Resources)
           </p>
         </div>
-        <a class="btn" href="/downloads/OmniHUD-Bedrock-GlobalPack.mcpack" download>⬇ ดาวน์โหลด .mcpack (เข้าเซิร์ฟได้)</a>
+        <a class="btn" href="/downloads/OmniHUD-Bedrock-GlobalPack.mcpack" download>โหลด Resource Pack (.mcpack v5.0)</a>
       </div>
     </div>
 
-    <h2 class="section-title">☕📱 Minecraft Java Edition (PC & มือถือ PojavLauncher / Zalith / Fold Craft)</h2>
+    <h2 class="section-title" data-section="java">Minecraft Java Edition — รวมทั้งหมดในไฟล์เดียว (PC &amp; มือถือ PojavLauncher / Zalith | 1.20.1 – 26.3)</h2>
+    <div class="notice">
+      <b>วิธีใช้ฝั่ง Java (PC และ มือถือ PojavLauncher / Zalith / Fold Craft):</b> เลือกโหลด <b>1 ไฟล์</b> ให้ตรงเวอร์ชัน &amp; Loader แล้ววางในโฟลเดอร์ <code>mods</code> (ไม่ต้องลง Fabric API เพิ่ม!)
+      มีครบ <b>Horizon 100+ FPS UI (เมนูหลักคงเดิม) + Effect กด/เคลื่อนไหวลื่นๆ + Snowball 3D (1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตายใน 3 วิ) + ชุด Crystal PvP Enchant + กด <code>G</code> เมนูคำสั่ง + กด <code>H</code> ตั้งค่า/YouTube</b>!
+    </div>
     <div class="grid">
-      <div class="card highlight">
+      <div class="card highlight" data-tags="java pc mobile">
         <div>
+          <div class="tag-row">
+            <span class="tag">PC + มือถือ Pojav/Zalith</span>
+            <span class="tag" style="border-color:#fbbf24;color:#fbbf24">26.3 เวอร์ชันล่าสุด</span>
+          </div>
           <h3>OmniHUD-Fabric-26.x-Latest.jar</h3>
-          <div class="meta">Fabric / Quilt | Minecraft 26.1 – 26.3+ (เวอร์ชันล่าสุด)</div>
+          <div class="meta">Fabric / Quilt | Minecraft 26.1 – 26.3+ (Latest v5.0)</div>
           <p>
-            รองรับ Minecraft เวอร์ชันล่าสุด พร้อม 6 ธีมในตัว, ตัวจัดตำแหน่งปุ่ม & HUD,
-            และ<b>เครื่องเล่นเพลง YouTube เต็มเพลงในตัวม็อด</b> (ไม่ต้องลง Fabric API เพิ่ม)
+            รวมครบทุกฟีเจอร์สำหรับ Minecraft ล่าสุด <b>26.3</b>: Horizon Native Atlas HUD 100+ FPS, Effect ส่าย HUD &amp; กดปุ่มนุ่มๆ, Snowball 3D 1-Hit Kill, ชุด Crystal PvP Enchant, เมนูคำสั่ง (<code>G</code>) และเพลง YouTube เต็มเพลง
           </p>
         </div>
-        <a class="btn gold" href="/downloads/OmniHUD-Fabric-26.x-Latest.jar" download>⬇ โหลด Fabric 26.x (Latest)</a>
+        <a class="btn gold" href="/downloads/OmniHUD-Fabric-26.x-Latest.jar" download>โหลด Fabric 26.3 Latest (.jar)</a>
       </div>
 
-      <div class="card">
+      <div class="card" data-tags="java pc mobile">
         <div>
+          <div class="tag-row">
+            <span class="tag">PC + มือถือ Pojav/Zalith</span>
+            <span class="tag">1.21 – 1.21.4</span>
+          </div>
           <h3>OmniHUD-Fabric-Quilt-1.21.x.jar</h3>
-          <div class="meta">Fabric / Quilt | Minecraft 1.21 – 1.21.4</div>
+          <div class="meta">Fabric / Quilt | Minecraft 1.21 – 1.21.4 (v5.0)</div>
           <p>
-            ตัวเสถียรสำหรับ PC และมือถือ รวม 6 ธีม + ตัวจัดตำแหน่ง HUD +
-            YouTube Music Player เต็มเพลงในไฟล์เดียว ไม่ต้องลง Fabric API
+            ตัวเสถียรสำหรับ 1.21.x ทั้งบนคอมและมือถือ รวม Horizon UI, Smooth Motion Effects, อาวุธ Snowball 3D, ชุด Crystal PvP, เมนูคำสั่ง และเพลง YouTube ครบในไฟล์เดียว (ไม่ต้องลง Fabric API)
           </p>
         </div>
-        <a class="btn" href="/downloads/OmniHUD-Fabric-Quilt-1.21.x.jar" download>⬇ โหลด Fabric / Quilt 1.21.x</a>
+        <a class="btn" href="/downloads/OmniHUD-Fabric-Quilt-1.21.x.jar" download>โหลด Fabric / Quilt 1.21.x (.jar)</a>
       </div>
 
-      <div class="card">
+      <div class="card" data-tags="java pc">
         <div>
+          <div class="tag-row">
+            <span class="tag">PC</span>
+            <span class="tag">Forge 1.21.1</span>
+          </div>
           <h3>OmniHUD-Forge-1.21.x.jar</h3>
-          <div class="meta">Forge | Minecraft 1.21.1</div>
+          <div class="meta">Forge | Minecraft 1.21.1 (v5.0)</div>
           <p>
-            สำหรับ Forge 1.21.1 ครบทั้ง 6 ธีมทั้งเกม, ตัวจัดตำแหน่งปุ่ม & HUD
-            และเปิดเพลงจากลิงก์ YouTube เต็มเพลง
+            สำหรับ Forge 1.21.1 รวมครบ Horizon UI 100+ FPS, Effect เคลื่อนไหว/ตีติดเป้า, Snowball 3D 1-Hit Combo, เมนูคำสั่ง, ชุด Crystal PvP และเพลง YouTube เต็มเพลง
           </p>
         </div>
-        <a class="btn" href="/downloads/OmniHUD-Forge-1.21.x.jar" download>⬇ โหลด Forge 1.21.x</a>
+        <a class="btn" href="/downloads/OmniHUD-Forge-1.21.x.jar" download>โหลด Forge 1.21.x (.jar)</a>
       </div>
 
-      <div class="card">
+      <div class="card" data-tags="java pc">
         <div>
+          <div class="tag-row">
+            <span class="tag">PC</span>
+            <span class="tag">NeoForge 1.21.1</span>
+          </div>
           <h3>OmniHUD-NeoForge-1.21.x.jar</h3>
-          <div class="meta">NeoForge | Minecraft 1.21.1</div>
+          <div class="meta">NeoForge | Minecraft 1.21.1 (v5.0)</div>
           <p>
-            สำหรับ NeoForge 21.1.x เชื่อมต่อ GUI Layers พร้อมระบบ 6 ธีม, จัดตำแหน่ง HUD
-            และเล่นเพลง YouTube เต็มเพลง
+            สำหรับ NeoForge 21.1.x ประสิทธิภาพ 0-Allocation รีด FPS สูงสุด รวมครบ 6 ธีม, Smooth HUD Effects, Snowball 3D, เมนูคำสั่ง, ชุด Crystal PvP และเพลง YouTube เต็มเพลง
           </p>
         </div>
-        <a class="btn" href="/downloads/OmniHUD-NeoForge-1.21.x.jar" download>⬇ โหลด NeoForge 1.21.x</a>
+        <a class="btn" href="/downloads/OmniHUD-NeoForge-1.21.x.jar" download>โหลด NeoForge 1.21.x (.jar)</a>
       </div>
 
-      <div class="card">
+      <div class="card" data-tags="java pc mobile">
         <div>
+          <div class="tag-row">
+            <span class="tag">PC + มือถือ Pojav/Zalith</span>
+            <span class="tag">1.20.1 – 1.20.4</span>
+          </div>
           <h3>OmniHUD-Fabric-Quilt-1.20.x.jar</h3>
-          <div class="meta">Fabric / Quilt | Minecraft 1.20.1 – 1.20.4</div>
+          <div class="meta">Fabric / Quilt | Minecraft 1.20.1 – 1.20.4 (v5.0)</div>
           <p>
-            รองรับ 1.20.x บน PC และมือถือ ครบทั้ง 6 ธีม, ตัวจัดตำแหน่ง HUD
-            และ YouTube Music Player เต็มเพลง
+            สำหรับ 1.20.1–1.20.4 ทั้งคอมและมือถือ รวม Horizon UI, Smooth Effects, Snowball 3D, เมนูคำสั่ง, ชุด Crystal PvP Enchant และเพลง YouTube ครบในไฟล์เดียว
           </p>
         </div>
-        <a class="btn" href="/downloads/OmniHUD-Fabric-Quilt-1.20.x.jar" download>⬇ โหลด Fabric / Quilt 1.20.x</a>
+        <a class="btn" href="/downloads/OmniHUD-Fabric-Quilt-1.20.x.jar" download>โหลด Fabric / Quilt 1.20.x (.jar)</a>
       </div>
 
-      <div class="card">
+      <div class="card" data-tags="java pc">
         <div>
+          <div class="tag-row">
+            <span class="tag">PC</span>
+            <span class="tag">Forge 1.20.1</span>
+          </div>
           <h3>OmniHUD-Forge-1.20.1.jar</h3>
-          <div class="meta">Forge | Minecraft 1.20.1</div>
+          <div class="meta">Forge | Minecraft 1.20.1 (v5.0)</div>
           <p>
-            สำหรับ Forge 1.20.1 มีครบ 6 ธีมทั้งเกม, ตัวจัดตำแหน่งปุ่ม & HUD
-            และเปิดเพลง YouTube เต็มเพลงในเกม
+            สำหรับ Forge 1.20.1 ครบทุกฟีเจอร์ v5.0: Horizon UI เมนูหลักคงเดิม 100%, Effect HUD, Snowball 3D, เมนูคำสั่ง, ชุด Crystal PvP และเพลง YouTube
           </p>
         </div>
-        <a class="btn" href="/downloads/OmniHUD-Forge-1.20.1.jar" download>⬇ โหลด Forge 1.20.1</a>
+        <a class="btn" href="/downloads/OmniHUD-Forge-1.20.1.jar" download>โหลด Forge 1.20.1 (.jar)</a>
       </div>
     </div>
 
-    <h2 class="section-title">🎵 เครื่องเล่นเพลง YouTube เต็มเพลง</h2>
-    <section class="panel-box">
-      <div class="input-row">
-        <input id="ytUrlInput" type="text" placeholder="วางลิงก์ YouTube เช่น https://www.youtube.com/watch?v=K4DyBUG242c" />
-        <button id="ytPlayBtn" class="btn gold">▶ เล่นเต็มเพลง</button>
-        <button id="ytSaveBtn" class="btn">➕ บันทึก</button>
+    <h2 class="section-title" data-section="snowball">ไฟล์แยกเฉพาะอาวุธ Snowball 3D (สร้างด้วย Blender 5.3 — แยกค่าย Bedrock &amp; Java)</h2>
+    <div class="notice">
+      <b>สำหรับคนที่อยากลงเฉพาะอาวุธ Snowball อย่างเดียว (ไม่แก้ UI อื่น):</b> ชื่อไอเทม <b>Snowball</b>, รูปในกระเป๋าเหมือน Snowball เดิม, ถือในมือเป็นก้อนทรงกลม Voxel 3D จาก <b>Blender 5.3</b>!
+      ใช้ปาหรือตีระยะประชิดแค่ <b>1 ฮิต</b> ศัตรูจะติด <b>Slowness IV + ไฟไหม้ 5 วินาที + ฟ้าผ่า + ตายใน 3.0 วินาที</b>! (รวมอยู่ในแพ็ก All-In-One ด้านบนเรียบร้อยแล้ว หรือโหลดแยกเฉพาะอาวุธด้านล่างได้เลย)
+    </div>
+    <div class="grid">
+      <div class="card featured-mobile" data-tags="bedrock mobile pc snowball">
+        <div>
+          <div class="tag-row">
+            <span class="tag" style="border-color:#34d399;color:#34d399">Bedrock แยกเฉพาะอาวุธ</span>
+            <span class="tag">มือถือ + คอม</span>
+          </div>
+          <h3>Snowball-Weapon-Bedrock.mcaddon</h3>
+          <div class="meta green">Bedrock 1.20.0 – 26.x+ | Blender 3D Attachable + Script</div>
+          <p>
+            ไฟล์แยกเฉพาะอาวุธ <b>Snowball 3D</b> สำหรับ Bedrock บนมือถือ &amp; PC (ตี/ปาทีเดียว Slow + ไฟไหม้ + ฟ้าผ่า + ตายใน 3 วิ)
+          </p>
+        </div>
+        <a class="btn green" href="/downloads/Snowball-Weapon-Bedrock.mcaddon" download>โหลด Snowball Bedrock (.mcaddon)</a>
       </div>
-      <div id="ytStatus" style="font-size:13px;color:var(--cyan)">พร้อมเปิดเพลง YouTube เต็มเพลง</div>
-      <div class="player-frame">
-        <div id="ytPlayerContainer" style="width:100%;height:100%"></div>
+
+      <div class="card highlight" data-tags="java pc mobile snowball">
+        <div>
+          <div class="tag-row">
+            <span class="tag">Java แยกเฉพาะอาวุธ</span>
+            <span class="tag" style="border-color:#fbbf24;color:#fbbf24">26.3 Latest</span>
+          </div>
+          <h3>Snowball-Weapon-Java-26.x-Latest.jar</h3>
+          <div class="meta">Fabric / Quilt 26.1 – 26.3+ | แยกเฉพาะอาวุธ (ไม่แก้ UI)</div>
+          <p>
+            ม็อดแยกเฉพาะ <b>Snowball 3D</b> (Blender) สำหรับ Java 26.3 บนคอมและมือถือ (ไม่ต้องลง Fabric API เพิ่ม ใช้เดี่ยวหรือใช้ร่วมกับม็อดอื่นได้)
+          </p>
+        </div>
+        <a class="btn gold" href="/downloads/Snowball-Weapon-Java-26.x-Latest.jar" download>โหลด Snowball Java 26.3 (.jar)</a>
+      </div>
+
+      <div class="card" data-tags="java pc mobile snowball">
+        <div>
+          <div class="tag-row">
+            <span class="tag">Java แยกเฉพาะอาวุธ</span>
+            <span class="tag">1.21 – 1.21.x</span>
+          </div>
+          <h3>Snowball-Weapon-Java-1.21.x.jar</h3>
+          <div class="meta">Fabric / Quilt 1.21.x | แยกเฉพาะอาวุธ (ไม่แก้ UI)</div>
+          <p>
+            ม็อดแยกเฉพาะ <b>Snowball 3D</b> (Blender) สำหรับ Java 1.21.x ตีหรือปาทีเดียว Slow + ไฟ + ฟ้าผ่า + ตายใน 3 วินาที
+          </p>
+        </div>
+        <a class="btn" href="/downloads/Snowball-Weapon-Java-1.21.x.jar" download>โหลด Snowball Java 1.21.x (.jar)</a>
+      </div>
+
+      <div class="card" data-tags="java pc mobile snowball">
+        <div>
+          <div class="tag-row">
+            <span class="tag">Java แยกเฉพาะอาวุธ</span>
+            <span class="tag">1.20 – 1.20.x</span>
+          </div>
+          <h3>Snowball-Weapon-Java-1.20.x.jar</h3>
+          <div class="meta">Fabric / Quilt 1.20.x | แยกเฉพาะอาวุธ (ไม่แก้ UI)</div>
+          <p>
+            ม็อดแยกเฉพาะ <b>Snowball 3D</b> (Blender) สำหรับ Java 1.20.1–1.20.6 ทั้งคอมและมือถือ PojavLauncher / Zalith
+          </p>
+        </div>
+        <a class="btn" href="/downloads/Snowball-Weapon-Java-1.20.x.jar" download>โหลด Snowball Java 1.20.x (.jar)</a>
+      </div>
+    </div>
+
+    <h2 class="section-title">ช่องใส่ลิงก์เพลง YouTube เต็มเพลง (PC &amp; มือถือ)</h2>
+    <section class="panel-box">
+      <label class="input-label" for="ytUrlInput">ช่องวางลิงก์เพลง YouTube (Paste YouTube Link ที่นี่):</label>
+      <div class="input-row">
+        <input id="ytUrlInput" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=K4DyBUG242c" />
+        <button id="ytPasteBtn" class="btn" type="button">วางลิงก์</button>
+        <button id="ytPlayBtn" class="btn gold" type="button">▶ เล่นเต็มเพลง</button>
+        <button id="ytSaveBtn" class="btn" type="button">+ บันทึก</button>
+      </div>
+      <div id="ytStatus" style="font-size:13.5px;color:#38bdf8;font-weight:700">พร้อมวางลิงก์ YouTube และเล่นเต็มเพลง</div>
+      <div class="player-frame" id="ytFrameWrap">
+        <div id="ytPlayerContainer" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;">
+          วางลิงก์ด้านบนแล้วกด <b>▶ เล่นเต็มเพลง</b> (โหลด Player เฉพาะตอนกดเพื่อให้หน้าเว็บลื่น 0 FPS Drop)
+        </div>
       </div>
       <div id="ytPlaylist" class="playlist"></div>
     </section>
 
-    <h2 class="section-title">🎧 สร้างแพ็กเพลงในเกม Bedrock (.mcpack 1 คลิก)</h2>
+    <h2 class="section-title">สร้างแพ็กเพลงในเกม Bedrock (.mcpack 1 คลิก — ทำงาน Offline ได้ 100%)</h2>
     <section class="panel-box">
+      <label class="input-label" for="audioFileInput">เลือกไฟล์เสียง (.ogg / .mp3 / .wav) เพื่อทำเป็น Resource Pack เพลงในเกม:</label>
       <div class="input-row">
         <input id="audioFileInput" type="file" accept=".ogg,.wav,.mp3,audio/*" />
-        <button id="buildMusicPackBtn" class="btn gold">📦 สร้าง .mcpack เพลงเต็ม</button>
+        <button id="buildMusicPackBtn" class="btn gold" type="button">สร้าง .mcpack เพลงเต็ม</button>
       </div>
       <div id="packBuilderStatus" style="font-size:13px;color:var(--muted)"></div>
     </section>
 
     <footer>
-      OmniHUD Studio — PC & Mobile (Java 1.20.1–26.3 & Bedrock 1.20–26.x)
+      OmniHUD Studio v5.0 Horizon 100+ FPS &amp; Blender 3D Snowball — PC &amp; Mobile (Java 1.20.1–26.3 &amp; Bedrock 1.20–26.x+)
     </footer>
   </div>
 
-  <script src="https://www.youtube.com/iframe_api"></script>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -12,6 +12,8 @@ import java.util.Map;
  * Zero-allocation O(1) texture path remapper for 26.3 containers, recipe book, and hotbar sprites.
  */
 public final class ThemeTextureRemapper {
+    public static boolean inContainerScreen = false;
+
     @SuppressWarnings("unchecked")
     private static final Map<Identifier, Identifier>[] CONTAINER_MAPS = new Map[UiTheme.values().length];
     private static final Identifier[] HOTBAR_TEX = new Identifier[UiTheme.values().length];
@@ -78,7 +80,7 @@ public final class ThemeTextureRemapper {
     private ThemeTextureRemapper() {}
 
     public static Identifier remapTexture(Identifier loc) {
-        if (loc == null) return null;
+        if (!inContainerScreen || loc == null) return loc;
         OmniHudConfig cfg = OmniHudConfig.get();
         if (!cfg.themeContainers || !cfg.theme.isCustom()) return loc;
         Map<Identifier, Identifier> map = CONTAINER_MAPS[cfg.theme.ordinal()];
@@ -100,17 +102,13 @@ public final class ThemeTextureRemapper {
     }
 
     public static int remapContainerLabelColor(int color) {
-        if ((color & 0x00FFFFFF) != 0x404040) {
+        if (!inContainerScreen || (color & 0x00FFFFFF) != 0x404040) {
             return color;
         }
         OmniHudConfig cfg = OmniHudConfig.get();
         if (!cfg.themeContainers || !cfg.theme.isCustom()) {
             return color;
         }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.gui.screen() instanceof AbstractContainerScreen<?>) {
-            return 0xFFF4F8FF;
-        }
-        return color;
+        return 0xFFF4F8FF;
     }
 }

@@ -6,7 +6,7 @@ import com.omnihud.config.ElementTransform;
 import com.omnihud.config.HudElementId;
 import com.omnihud.config.OmniHudConfig;
 import com.omnihud.input.VirtualButtonManager;
-import com.omnihud.screen.FreeFireHudEditorScreen;
+import com.omnihud.screen.HudLayoutEditorScreen;
 import com.omnihud.theme.ThemeRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -62,8 +62,15 @@ public final class HudTransformHelper {
         gg.pose().pushMatrix();
         activeMask |= (1 << id.ordinal());
 
-        if (t.offsetX != 0.0f || t.offsetY != 0.0f) {
-            gg.pose().translate(t.offsetX * screenW, t.offsetY * screenH);
+        float tx = t.offsetX * screenW;
+        float ty = t.offsetY * screenH;
+        if (cfg.smoothMotionEffects && id != HudElementId.CROSSHAIR) {
+            if (id == HudElementId.HOTBAR) MotionHudHelper.tickFrame(Minecraft.getInstance());
+            tx += MotionHudHelper.getBobX();
+            ty += MotionHudHelper.getBobY();
+        }
+        if (tx != 0.0f || ty != 0.0f) {
+            gg.pose().translate(tx, ty);
         }
         if (Math.abs(t.scale - 1.0f) > 0.001f) {
             float px = getElementPivotX(id, screenW);
@@ -87,8 +94,22 @@ public final class HudTransformHelper {
         activeMask &= ~(1 << id.ordinal());
         OmniHudConfig cfg = OmniHudConfig.get();
 
-        if (id == HudElementId.CROSSHAIR && cfg.crosshairStyle != CrosshairStyle.VANILLA) {
-            ThemeRenderer.drawCrosshair(gg, gg.guiWidth() / 2, gg.guiHeight() / 2, cfg.crosshairStyle, cfg.theme);
+        if (id == HudElementId.CROSSHAIR) {
+            if (cfg.crosshairStyle != CrosshairStyle.VANILLA) {
+                ThemeRenderer.drawCrosshair(gg, gg.guiWidth() / 2, gg.guiHeight() / 2, cfg.crosshairStyle, cfg.theme);
+            }
+            if (cfg.smoothMotionEffects) {
+                float hitAlpha = MotionHudHelper.getHitConfirmAlpha();
+                if (hitAlpha > 0.02f) {
+                    int cx = gg.guiWidth() / 2;
+                    int cy = gg.guiHeight() / 2;
+                    int col = ThemeRenderer.replaceAlpha(0x38BDF8, Math.round(230 * hitAlpha));
+                    gg.fill(cx - 5, cy - 5, cx - 2, cy - 4, col);
+                    gg.fill(cx + 3, cy - 5, cx + 6, cy - 4, col);
+                    gg.fill(cx - 5, cy + 4, cx - 2, cy + 5, col);
+                    gg.fill(cx + 3, cy + 4, cx + 6, cy + 5, col);
+                }
+            }
         }
 
         gg.pose().popMatrix();
@@ -96,7 +117,7 @@ public final class HudTransformHelper {
 
     public static void renderOverlayButtons(GuiGraphicsExtractor gg) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.hud.isHidden() || mc.gui.screen() instanceof FreeFireHudEditorScreen) {
+        if (mc.gui.hud.isHidden() || mc.gui.screen() instanceof HudLayoutEditorScreen) {
             return;
         }
         if (mc.gui.screen() != null) {
@@ -107,8 +128,7 @@ public final class HudTransformHelper {
         OmniHudConfig cfg = OmniHudConfig.get();
         int screenW = gg.guiWidth();
         int screenH = gg.guiHeight();
-        for (HudElementId id : HudElementId.values()) {
-            if (id.nativeBar) continue;
+        for (HudElementId id : HudElementId.TOUCH_BUTTONS) {
             ElementTransform t = cfg.getTransform(id);
             if (!t.visible) continue;
             float cx = t.offsetX * screenW;

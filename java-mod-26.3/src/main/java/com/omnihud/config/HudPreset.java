@@ -3,10 +3,10 @@ package com.omnihud.config;
 import java.util.Map;
 
 public enum HudPreset {
-    PC_ESPORTS("PC มาตรฐาน", "PC Standard"),
-    FREEFIRE_2_FINGER("มือถือ 2 นิ้ว", "Mobile 2-Finger"),
-    FREEFIRE_3_CLAW("มือถือ 3 นิ้ว", "Mobile 3-Claw"),
-    FREEFIRE_4_CLAW("มือถือ 4 นิ้ว", "Mobile 4-Claw");
+    PC_STANDARD("PC มาตรฐาน", "PC Standard"),
+    MOBILE_2_FINGER("มือถือ 2 นิ้ว", "Mobile 2-Finger"),
+    MOBILE_3_CLAW("มือถือ 3 นิ้ว", "Mobile 3-Claw"),
+    MOBILE_4_CLAW("มือถือ 4 นิ้ว", "Mobile 4-Claw");
 
     public final String label;
     public final String labelEn;
@@ -21,17 +21,17 @@ public enum HudPreset {
     }
 
     public void applyTo(Map<HudElementId, ElementTransform> map) {
-        boolean showTouch = this != PC_ESPORTS;
-        for (HudElementId id : HudElementId.values()) {
+        boolean showTouch = this != PC_STANDARD;
+        for (HudElementId id : HudElementId.ALL) {
             map.put(id, id.createDefaultTransform(showTouch));
         }
 
         switch (this) {
-            case PC_ESPORTS -> {
+            case PC_STANDARD -> {
                 set(map, HudElementId.BTN_SETTINGS, 0.96f, 0.05f, 0.9f, 0.75f, false);
                 set(map, HudElementId.BTN_MUSIC, 0.91f, 0.05f, 0.9f, 0.75f, false);
             }
-            case FREEFIRE_2_FINGER -> {
+            case MOBILE_2_FINGER -> {
                 set(map, HudElementId.HOTBAR, 0f, -0.06f, 1.0f, 0.95f, true);
                 set(map, HudElementId.HEALTH, 0f, -0.06f, 1.0f, 0.95f, true);
                 set(map, HudElementId.ARMOR, 0f, -0.06f, 1.0f, 0.95f, true);
@@ -49,7 +49,7 @@ public enum HudPreset {
                 set(map, HudElementId.BTN_DROP, 0.93f, 0.35f, 0.9f, 0.80f, true);
                 set(map, HudElementId.BTN_SETTINGS, 0.95f, 0.06f, 0.95f, 0.85f, true);
             }
-            case FREEFIRE_3_CLAW -> {
+            case MOBILE_3_CLAW -> {
                 set(map, HudElementId.HOTBAR, 0f, -0.08f, 0.95f, 0.95f, true);
                 set(map, HudElementId.HEALTH, 0f, -0.08f, 0.95f, 0.95f, true);
                 set(map, HudElementId.ARMOR, 0f, -0.08f, 0.95f, 0.95f, true);
@@ -67,7 +67,7 @@ public enum HudPreset {
                 set(map, HudElementId.BTN_DROP, 0.93f, 0.35f, 0.9f, 0.80f, true);
                 set(map, HudElementId.BTN_SETTINGS, 0.95f, 0.06f, 0.95f, 0.85f, true);
             }
-            case FREEFIRE_4_CLAW -> {
+            case MOBILE_4_CLAW -> {
                 set(map, HudElementId.HOTBAR, 0f, -0.10f, 0.92f, 0.95f, true);
                 set(map, HudElementId.HEALTH, 0f, -0.10f, 0.92f, 0.95f, true);
                 set(map, HudElementId.ARMOR, 0f, -0.10f, 0.92f, 0.95f, true);

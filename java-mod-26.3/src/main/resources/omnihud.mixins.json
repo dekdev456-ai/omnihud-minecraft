@@ -3,13 +3,16 @@
   "minVersion": "0.8",
   "package": "com.omnihud.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": [],
+  "mixins": [
+    "PlayerListMixin",
+    "SnowballAttackMixin",
+    "SnowballProjectileMixin",
+    "SnowballServerTickMixin"
+  ],
   "client": [
     "ScreenAddButtonMixin",
     "AbstractContainerScreenMixin",
     "GuiGraphicsThemeMixin",
-    "ScreenBackgroundMixin",
-    "AbstractButtonMixin",
     "KeyboardMouseMixin",
     "MouseHandlerMixin",
     "HudMixin"

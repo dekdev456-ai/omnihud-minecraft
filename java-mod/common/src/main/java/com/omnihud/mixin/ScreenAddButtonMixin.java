@@ -8,8 +8,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Final;
@@ -43,7 +41,7 @@ public abstract class ScreenAddButtonMixin {
     @Unique
     private void omnihud$maybeAddButton() {
         Screen self = (Screen) (Object) this;
-        if (self instanceof VideoSettingsScreen || self instanceof PauseScreen || self instanceof TitleScreen || self instanceof OptionsScreen) {
+        if (self instanceof VideoSettingsScreen || self instanceof PauseScreen) {
             for (GuiEventListener child : this.children) {
                 if (child instanceof Button b && b.getMessage().getString().contains("OmniHUD")) {
                     return;

@@ -22,6 +22,16 @@ public enum HudElementId {
     BTN_DROP("ปุ่มทิ้งของ", "Drop", false, "DRP", 26, 26, 0.93f, 0.36f),
     BTN_DPAD("ปุ่มเดินหน้า", "Move", false, "MOV", 44, 44, 0.14f, 0.76f);
 
+    public static final HudElementId[] ALL = values();
+    public static final HudElementId[] TOUCH_BUTTONS;
+    static {
+        java.util.List<HudElementId> touch = new java.util.ArrayList<>();
+        for (HudElementId id : ALL) {
+            if (!id.nativeBar) touch.add(id);
+        }
+        TOUCH_BUTTONS = touch.toArray(new HudElementId[0]);
+    }
+
     public final String displayName;
     public final String displayNameEn;
     public final boolean nativeBar;

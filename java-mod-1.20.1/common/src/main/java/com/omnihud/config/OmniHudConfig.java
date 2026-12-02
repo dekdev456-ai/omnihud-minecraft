@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.omnihud.OmniHudMod;
 import com.omnihud.audio.YouTubeAudioPlayer;
+import com.omnihud.command.PvpKitHelper;
 import com.omnihud.theme.UiTheme;
 import net.minecraft.client.Minecraft;
 
@@ -33,19 +34,22 @@ public class OmniHudConfig {
     }
 
     public UiTheme theme = UiTheme.CYBER_NEON;
-    public HudPreset activePreset = HudPreset.PC_ESPORTS;
-    public CrosshairStyle crosshairStyle = CrosshairStyle.FF_RED_DOT;
+    public HudPreset activePreset = HudPreset.PC_STANDARD;
+    public CrosshairStyle crosshairStyle = CrosshairStyle.VANILLA;
     public boolean themeContainers = true;
     public boolean themeHotbar = true;
     public boolean themeButtons = true;
     public boolean glowEffects = true;
     public boolean showContainerGearButton = true;
+    public boolean autoGivePvpKit = true;
+    public boolean smoothMotionEffects = true;
     public boolean snapToGrid = true;
     public boolean englishUi = false;
     public float panelOpacity = 0.92f;
     public float musicVolume = 0.85f;
     public boolean musicLoop = false;
     public List<SavedTrack> playlist = new ArrayList<>();
+    public List<String> savedCommands = new ArrayList<>();
     public Map<HudElementId, ElementTransform> elements = new EnumMap<>(HudElementId.class);
 
     private transient ElementTransform[] fastElements;
@@ -87,7 +91,7 @@ public class OmniHudConfig {
 
     public void ensureAllElements() {
         if (theme == null) theme = UiTheme.CYBER_NEON;
-        if (activePreset == null) activePreset = HudPreset.PC_ESPORTS;
+        if (activePreset == null) activePreset = HudPreset.PC_STANDARD;
         if (crosshairStyle == null) crosshairStyle = CrosshairStyle.VANILLA;
         if (elements == null) elements = new EnumMap<>(HudElementId.class);
         if (playlist == null) playlist = new ArrayList<>();
@@ -95,13 +99,21 @@ public class OmniHudConfig {
             playlist.add(new SavedTrack("Cartoon - On & On (NCS)", "https://www.youtube.com/watch?v=K4DyBUG242c"));
             playlist.add(new SavedTrack("Alan Walker - Fade (NCS)", "https://www.youtube.com/watch?v=bM7SZ5SBzyY"));
         }
+        if (savedCommands == null) savedCommands = new ArrayList<>();
+        if (savedCommands.isEmpty()) {
+            savedCommands.add("/time set day");
+            savedCommands.add("/gamerule keepInventory true");
+            savedCommands.add("/gamemode creative @s");
+            savedCommands.add("/summon minecraft:end_crystal ~ ~ ~2");
+        }
+        PvpKitHelper.autoGivePvpKit = this.autoGivePvpKit;
 
-        HudElementId[] vals = HudElementId.values();
+        HudElementId[] vals = HudElementId.ALL;
         if (fastElements == null || fastElements.length != vals.length) {
             fastElements = new ElementTransform[vals.length];
         }
 
-        boolean showTouch = activePreset != HudPreset.PC_ESPORTS;
+        boolean showTouch = activePreset != HudPreset.PC_STANDARD;
         for (HudElementId id : vals) {
             ElementTransform t = elements.get(id);
             if (t == null) {
@@ -130,7 +142,7 @@ public class OmniHudConfig {
     }
 
     public void resetElement(HudElementId id) {
-        ElementTransform def = id.createDefaultTransform(activePreset != HudPreset.PC_ESPORTS);
+        ElementTransform def = id.createDefaultTransform(activePreset != HudPreset.PC_STANDARD);
         elements.put(id, def);
         if (fastElements != null) {
             fastElements[id.ordinal()] = def;

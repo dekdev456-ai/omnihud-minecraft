@@ -1,0 +1,16 @@
+{
+  "name": "OmniHUD Studio v5.0 — Horizon 100+ FPS & Snowball 3D",
+  "short_name": "OmniHUD v5.0",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#22d3ee",
+  "description": "Zero-lag Horizon-style HUD, Enchanted Crystal PvP Kit, All-Commands Menu & Blender 3D Snowball Weapon for Minecraft Java & Bedrock (PC + Mobile).",
+  "icons": [
+    {
+      "src": "/assets/snowball-icon.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    }
+  ]
+}

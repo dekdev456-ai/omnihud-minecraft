@@ -2,9 +2,9 @@ package com.omnihud.config;
 
 public enum CrosshairStyle {
     VANILLA("ปกติ (Vanilla)", "Vanilla Default"),
-    FF_RED_DOT("จุดแดง Red Dot", "Red Dot"),
-    CYBER_CIRCLE("วงกลม Cyber", "Cyber Ring"),
-    PRO_CROSS("กากบาท Pro Cross", "Pro Cross");
+    CLASSIC_PLUS("กากบาทคมชัด (Sharp Plus)", "Sharp Plus"),
+    SMALL_CROSS("กากบาทเล็ก (Small Cross)", "Small Cross"),
+    SQUARE_FRAME("กรอบสี่เหลี่ยม (Square)", "Square Reticle");
 
     public final String label;
     public final String labelEn;

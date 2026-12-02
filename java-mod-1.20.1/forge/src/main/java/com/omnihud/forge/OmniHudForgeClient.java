@@ -22,7 +22,8 @@ import java.util.Map;
 @Mod(OmniHudMod.MOD_ID)
 public class OmniHudForgeClient {
     private static final Map<ResourceLocation, HudElementId> OVERLAY_MAP = new HashMap<>();
-    private final ThreadLocal<HudElementId> activeOverlay = new ThreadLocal<>();
+    // Minecraft GUI rendering runs strictly on the client render thread
+    private HudElementId activeOverlay;
 
     static {
         OVERLAY_MAP.put(VanillaGuiOverlay.HOTBAR.id(), HudElementId.HOTBAR);
@@ -53,20 +54,20 @@ public class OmniHudForgeClient {
             event.setCanceled(true);
             return;
         }
-        activeOverlay.set(id);
+        activeOverlay = id;
         if (id == HudElementId.CROSSHAIR && HudTransformHelper.shouldHideVanillaCrosshair()) {
             event.setCanceled(true);
             HudTransformHelper.endIfActive(event.getGuiGraphics(), id);
-            activeOverlay.remove();
+            activeOverlay = null;
         }
     }
 
     @SubscribeEvent
     public void onPostOverlay(RenderGuiOverlayEvent.Post event) {
-        HudElementId id = activeOverlay.get();
+        HudElementId id = activeOverlay;
         if (id != null && id == OVERLAY_MAP.get(event.getOverlay().id())) {
             HudTransformHelper.endIfActive(event.getGuiGraphics(), id);
-            activeOverlay.remove();
+            activeOverlay = null;
         }
     }
 

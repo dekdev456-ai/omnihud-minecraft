@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.omnihud.config.ElementTransform;
 import com.omnihud.config.HudElementId;
 import com.omnihud.config.OmniHudConfig;
+import com.omnihud.hud.MotionHudHelper;
 import com.omnihud.screen.OmniHudMainScreen;
 import com.omnihud.screen.YouTubeMusicScreen;
 import net.minecraft.client.KeyMapping;
@@ -35,7 +36,7 @@ public final class VirtualButtonManager {
 
         if (action == InputConstants.RELEASE) {
             if (PRESSED.isEmpty()) return false;
-            for (HudElementId id : EnumSet.copyOf(PRESSED)) {
+            for (HudElementId id : PRESSED) {
                 applyHoldState(mc, id, false);
             }
             PRESSED.clear();
@@ -55,8 +56,7 @@ public final class VirtualButtonManager {
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
         OmniHudConfig cfg = OmniHudConfig.get();
-        for (HudElementId id : HudElementId.values()) {
-            if (id.nativeBar) continue;
+        for (HudElementId id : HudElementId.TOUCH_BUTTONS) {
             ElementTransform t = cfg.getTransform(id);
             if (!t.visible) continue;
             double cx = t.offsetX * w;
@@ -73,6 +73,7 @@ public final class VirtualButtonManager {
 
     private static void triggerPress(Minecraft mc, HudElementId id) {
         OmniHudConfig cfg = OmniHudConfig.get();
+        if (cfg.smoothMotionEffects) MotionHudHelper.triggerPressPulse();
         ElementTransform t = cfg.getTransform(id);
 
         switch (id) {
@@ -140,10 +141,12 @@ public final class VirtualButtonManager {
 
     public static void releaseAll(Minecraft mc) {
         if (mc == null || mc.options == null) return;
-        for (HudElementId id : EnumSet.copyOf(PRESSED)) {
-            applyHoldState(mc, id, false);
+        if (!PRESSED.isEmpty()) {
+            for (HudElementId id : PRESSED) {
+                applyHoldState(mc, id, false);
+            }
+            PRESSED.clear();
         }
-        PRESSED.clear();
         if (sneakToggled) {
             sneakToggled = false;
             mc.options.keyShift.setDown(false);
