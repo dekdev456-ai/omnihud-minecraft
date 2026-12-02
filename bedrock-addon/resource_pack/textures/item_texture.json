@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "omnihud",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "omnihud_tuner": {
+      "textures": "textures/items/omnihud_tuner"
+    }
+  }
+}

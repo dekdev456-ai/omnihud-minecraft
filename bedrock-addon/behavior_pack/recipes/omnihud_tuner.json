@@ -1,0 +1,24 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "omnihud:tuner_recipe"
+    },
+    "tags": [
+      "crafting_table",
+      "inventory"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:stick"
+      },
+      {
+        "item": "minecraft:dirt"
+      }
+    ],
+    "result": {
+      "item": "omnihud:tuner",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "$title_text_color": [
+    1,
+    0.78,
+    0.88
+  ],
+  "$body_text_color": [
+    1,
+    0.95,
+    0.97
+  ],
+  "$main_header_text_color": [
+    1,
+    0.78,
+    0.88
+  ],
+  "$generic_button_text_color": [
+    1,
+    0.95,
+    0.97
+  ],
+  "$pocket_title_text_color": [
+    1,
+    0.78,
+    0.88
+  ],
+  "$light_button_default_text_color": [
+    1,
+    0.95,
+    0.97
+  ],
+  "$light_button_hover_text_color": [
+    1,
+    0.52,
+    0.7
+  ],
+  "$light_button_pressed_text_color": [
+    1,
+    0.52,
+    0.7
+  ],
+  "$dark_button_default_text_color": [
+    1,
+    0.95,
+    0.97
+  ],
+  "$dark_button_hover_text_color": [
+    1,
+    0.52,
+    0.7
+  ],
+  "$dark_button_pressed_text_color": [
+    1,
+    0.52,
+    0.7
+  ],
+  "$omnihud_hotbar_offset": [
+    0,
+    -8
+  ],
+  "$omnihud_paperdoll_offset": [
+    15,
+    15
+  ],
+  "$omnihud_accent_color": [
+    1,
+    0.52,
+    0.7
+  ],
+  "$omnihud_bg_color": [
+    0.165,
+    0.094,
+    0.149
+  ],
+  "$omnihud_theme_label": "Sakura Blossom | Balanced"
+}

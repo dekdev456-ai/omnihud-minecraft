@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "omnihud",
+  "version": "${version}",
+  "name": "OmniHUD Studio",
+  "description": "All-in-One Free Fire style HUD customizer and full-game 6-theme UI engine for Minecraft 26.1-26.3+ (PC & Mobile).",
+  "authors": [
+    "OmniHUD"
+  ],
+  "license": "MIT",
+  "icon": "omnihud.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.omnihud.OmniHudMod"
+    ]
+  },
+  "mixins": [
+    "omnihud.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": ">=26.1",
+    "java": ">=25"
+  }
+}

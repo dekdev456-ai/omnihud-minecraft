@@ -1,0 +1,76 @@
+{
+  "$title_text_color": [
+    0.25,
+    0.25,
+    0.25
+  ],
+  "$body_text_color": [
+    0.25,
+    0.25,
+    0.25
+  ],
+  "$main_header_text_color": [
+    0.25,
+    0.25,
+    0.25
+  ],
+  "$generic_button_text_color": [
+    0.25,
+    0.25,
+    0.25
+  ],
+  "$pocket_title_text_color": [
+    0.25,
+    0.25,
+    0.25
+  ],
+  "$light_button_default_text_color": [
+    0.25,
+    0.25,
+    0.25
+  ],
+  "$light_button_hover_text_color": [
+    1,
+    1,
+    0.65
+  ],
+  "$light_button_pressed_text_color": [
+    1,
+    1,
+    0.65
+  ],
+  "$dark_button_default_text_color": [
+    0.25,
+    0.25,
+    0.25
+  ],
+  "$dark_button_hover_text_color": [
+    1,
+    1,
+    0.65
+  ],
+  "$dark_button_pressed_text_color": [
+    1,
+    1,
+    0.65
+  ],
+  "$omnihud_hotbar_offset": [
+    0,
+    -18
+  ],
+  "$omnihud_paperdoll_offset": [
+    16,
+    18
+  ],
+  "$omnihud_accent_color": [
+    1,
+    1,
+    1
+  ],
+  "$omnihud_bg_color": [
+    0.77,
+    0.77,
+    0.77
+  ],
+  "$omnihud_theme_label": "Vanilla Classic | FF Mobile Pro"
+}

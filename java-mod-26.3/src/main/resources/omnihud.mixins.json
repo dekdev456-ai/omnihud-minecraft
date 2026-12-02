@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.omnihud.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [],
+  "client": [
+    "ScreenAddButtonMixin",
+    "AbstractContainerScreenMixin",
+    "ScreenBackgroundMixin",
+    "AbstractButtonMixin",
+    "KeyboardMouseMixin",
+    "MouseHandlerMixin",
+    "HudMixin"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

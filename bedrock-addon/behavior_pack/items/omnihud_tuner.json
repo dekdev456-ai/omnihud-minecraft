@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "omnihud:tuner",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "omnihud_tuner",
+      "minecraft:max_stack_size": 1,
+      "minecraft:display_name": {
+        "value": "§b⚙ ตั้งค่า OmniHUD Studio"
+      }
+    }
+  }
+}

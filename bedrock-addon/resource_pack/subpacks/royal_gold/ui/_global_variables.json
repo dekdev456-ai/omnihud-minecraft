@@ -1,0 +1,76 @@
+{
+  "$title_text_color": [
+    1,
+    0.86,
+    0.42
+  ],
+  "$body_text_color": [
+    0.98,
+    0.94,
+    0.85
+  ],
+  "$main_header_text_color": [
+    1,
+    0.86,
+    0.42
+  ],
+  "$generic_button_text_color": [
+    0.98,
+    0.94,
+    0.85
+  ],
+  "$pocket_title_text_color": [
+    1,
+    0.86,
+    0.42
+  ],
+  "$light_button_default_text_color": [
+    0.98,
+    0.94,
+    0.85
+  ],
+  "$light_button_hover_text_color": [
+    0.96,
+    0.77,
+    0.26
+  ],
+  "$light_button_pressed_text_color": [
+    0.96,
+    0.77,
+    0.26
+  ],
+  "$dark_button_default_text_color": [
+    0.98,
+    0.94,
+    0.85
+  ],
+  "$dark_button_hover_text_color": [
+    0.96,
+    0.77,
+    0.26
+  ],
+  "$dark_button_pressed_text_color": [
+    0.96,
+    0.77,
+    0.26
+  ],
+  "$omnihud_hotbar_offset": [
+    0,
+    -8
+  ],
+  "$omnihud_paperdoll_offset": [
+    15,
+    15
+  ],
+  "$omnihud_accent_color": [
+    0.96,
+    0.77,
+    0.26
+  ],
+  "$omnihud_bg_color": [
+    0.118,
+    0.086,
+    0.063
+  ],
+  "$omnihud_theme_label": "Royal Fantasy RPG | Balanced"
+}

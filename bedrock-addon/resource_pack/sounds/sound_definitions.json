@@ -1,0 +1,55 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "omnihud.music.track1": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/omnihud/track1",
+          "stream": true,
+          "volume": 1
+        }
+      ]
+    },
+    "omnihud.music.track2": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/omnihud/track2",
+          "stream": true,
+          "volume": 1
+        }
+      ]
+    },
+    "omnihud.music.track3": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/omnihud/track3",
+          "stream": true,
+          "volume": 1
+        }
+      ]
+    },
+    "omnihud.music.track4": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/omnihud/track4",
+          "stream": true,
+          "volume": 1
+        }
+      ]
+    },
+    "omnihud.music.track5": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/omnihud/track5",
+          "stream": true,
+          "volume": 1
+        }
+      ]
+    }
+  }
+}

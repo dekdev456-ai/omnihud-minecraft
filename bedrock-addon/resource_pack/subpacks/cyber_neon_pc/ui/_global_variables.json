@@ -1,0 +1,76 @@
+{
+  "$title_text_color": [
+    1,
+    0.72,
+    0
+  ],
+  "$body_text_color": [
+    0.92,
+    0.97,
+    1
+  ],
+  "$main_header_text_color": [
+    1,
+    0.72,
+    0
+  ],
+  "$generic_button_text_color": [
+    0.92,
+    0.97,
+    1
+  ],
+  "$pocket_title_text_color": [
+    1,
+    0.72,
+    0
+  ],
+  "$light_button_default_text_color": [
+    0.92,
+    0.97,
+    1
+  ],
+  "$light_button_hover_text_color": [
+    0,
+    0.94,
+    1
+  ],
+  "$light_button_pressed_text_color": [
+    0,
+    0.94,
+    1
+  ],
+  "$dark_button_default_text_color": [
+    0.92,
+    0.97,
+    1
+  ],
+  "$dark_button_hover_text_color": [
+    0,
+    0.94,
+    1
+  ],
+  "$dark_button_pressed_text_color": [
+    0,
+    0.94,
+    1
+  ],
+  "$omnihud_hotbar_offset": [
+    0,
+    -4
+  ],
+  "$omnihud_paperdoll_offset": [
+    15,
+    15
+  ],
+  "$omnihud_accent_color": [
+    0,
+    0.94,
+    1
+  ],
+  "$omnihud_bg_color": [
+    0.055,
+    0.082,
+    0.157
+  ],
+  "$omnihud_theme_label": "Neon Strike (Free Fire Esports) | PC Esports"
+}
