@@ -1,15 +1,21 @@
 package com.omnihud.config;
 
 public enum CrosshairStyle {
-    VANILLA("ปกติ (Vanilla)"),
-    FF_RED_DOT("Free Fire Red Dot"),
-    CYBER_CIRCLE("Cyber Circle"),
-    PRO_CROSS("Pro Esports Cross");
+    VANILLA("ปกติ (Vanilla)", "Vanilla Default"),
+    FF_RED_DOT("จุดแดง Red Dot", "Red Dot"),
+    CYBER_CIRCLE("วงกลม Cyber", "Cyber Ring"),
+    PRO_CROSS("กากบาท Pro Cross", "Pro Cross");
 
     public final String label;
+    public final String labelEn;
 
-    CrosshairStyle(String label) {
+    CrosshairStyle(String label, String labelEn) {
         this.label = label;
+        this.labelEn = labelEn;
+    }
+
+    public String getLabel(boolean english) {
+        return english ? labelEn : label;
     }
 
     public CrosshairStyle next() {

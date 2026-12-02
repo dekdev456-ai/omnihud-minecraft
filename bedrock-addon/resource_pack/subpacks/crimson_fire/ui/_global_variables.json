@@ -1,33 +1,38 @@
 {
   "$title_text_color": [
-    1,
-    0.35,
-    0.25
+    0.96,
+    0.98,
+    1
+  ],
+  "$pocket_title_text_color": [
+    0.96,
+    0.98,
+    1
   ],
   "$body_text_color": [
-    1,
-    0.94,
-    0.92
+    0.95,
+    0.97,
+    1
   ],
   "$main_header_text_color": [
     1,
-    0.35,
-    0.25
+    1,
+    1
+  ],
+  "$sub_header_text_color": [
+    0.95,
+    0.97,
+    1
   ],
   "$generic_button_text_color": [
-    1,
-    0.94,
-    0.92
-  ],
-  "$pocket_title_text_color": [
-    1,
-    0.35,
-    0.25
+    0.96,
+    0.98,
+    1
   ],
   "$light_button_default_text_color": [
-    1,
-    0.94,
-    0.92
+    0.96,
+    0.98,
+    1
   ],
   "$light_button_hover_text_color": [
     1,
@@ -39,10 +44,15 @@
     0.58,
     0
   ],
+  "$light_button_locked_text_color": [
+    0.68,
+    0.72,
+    0.78
+  ],
   "$dark_button_default_text_color": [
-    1,
-    0.94,
-    0.92
+    0.96,
+    0.98,
+    1
   ],
   "$dark_button_hover_text_color": [
     1,
@@ -54,6 +64,71 @@
     0.58,
     0
   ],
+  "$dark_button_locked_text_color": [
+    0.68,
+    0.72,
+    0.78
+  ],
+  "$light_toggle_default_text_color": [
+    0.96,
+    0.98,
+    1
+  ],
+  "$light_toggle_hover_text_color": [
+    1,
+    0.58,
+    0
+  ],
+  "$light_toggle_checked_default_text_color": [
+    1,
+    0.58,
+    0
+  ],
+  "$light_toggle_checked_hover_text_color": [
+    1,
+    1,
+    1
+  ],
+  "$dark_toggle_default_text_color": [
+    0.96,
+    0.98,
+    1
+  ],
+  "$dark_toggle_hover_text_color": [
+    1,
+    0.58,
+    0
+  ],
+  "$dark_toggle_checked_default_text_color": [
+    1,
+    0.58,
+    0
+  ],
+  "$dark_toggle_checked_hover_text_color": [
+    1,
+    1,
+    1
+  ],
+  "$tab_checked_text_color": [
+    1,
+    0.58,
+    0
+  ],
+  "$tab_checked_hover_text_color": [
+    1,
+    1,
+    1
+  ],
+  "$tab_unchecked_text_color": [
+    0.88,
+    0.91,
+    0.96
+  ],
+  "$tab_unchecked_hover_text_color": [
+    1,
+    1,
+    1
+  ],
   "$omnihud_hotbar_offset": [
     0,
     -18
@@ -61,16 +136,5 @@
   "$omnihud_paperdoll_offset": [
     16,
     18
-  ],
-  "$omnihud_accent_color": [
-    1,
-    0.23,
-    0.19
-  ],
-  "$omnihud_bg_color": [
-    0.11,
-    0.047,
-    0.063
-  ],
-  "$omnihud_theme_label": "Booyah Crimson | FF Mobile Pro"
+  ]
 }

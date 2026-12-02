@@ -1,32 +1,37 @@
 {
   "$title_text_color": [
-    1,
-    0.72,
-    0
+    0.96,
+    0.98,
+    1
+  ],
+  "$pocket_title_text_color": [
+    0.96,
+    0.98,
+    1
   ],
   "$body_text_color": [
-    0.92,
+    0.95,
     0.97,
     1
   ],
   "$main_header_text_color": [
     1,
-    0.72,
-    0
+    1,
+    1
   ],
-  "$generic_button_text_color": [
-    0.92,
+  "$sub_header_text_color": [
+    0.95,
     0.97,
     1
   ],
-  "$pocket_title_text_color": [
-    1,
-    0.72,
-    0
+  "$generic_button_text_color": [
+    0.96,
+    0.98,
+    1
   ],
   "$light_button_default_text_color": [
-    0.92,
-    0.97,
+    0.96,
+    0.98,
     1
   ],
   "$light_button_hover_text_color": [
@@ -39,9 +44,14 @@
     0.94,
     1
   ],
+  "$light_button_locked_text_color": [
+    0.68,
+    0.72,
+    0.78
+  ],
   "$dark_button_default_text_color": [
-    0.92,
-    0.97,
+    0.96,
+    0.98,
     1
   ],
   "$dark_button_hover_text_color": [
@@ -54,6 +64,71 @@
     0.94,
     1
   ],
+  "$dark_button_locked_text_color": [
+    0.68,
+    0.72,
+    0.78
+  ],
+  "$light_toggle_default_text_color": [
+    0.96,
+    0.98,
+    1
+  ],
+  "$light_toggle_hover_text_color": [
+    0,
+    0.94,
+    1
+  ],
+  "$light_toggle_checked_default_text_color": [
+    0,
+    0.94,
+    1
+  ],
+  "$light_toggle_checked_hover_text_color": [
+    1,
+    1,
+    1
+  ],
+  "$dark_toggle_default_text_color": [
+    0.96,
+    0.98,
+    1
+  ],
+  "$dark_toggle_hover_text_color": [
+    0,
+    0.94,
+    1
+  ],
+  "$dark_toggle_checked_default_text_color": [
+    0,
+    0.94,
+    1
+  ],
+  "$dark_toggle_checked_hover_text_color": [
+    1,
+    1,
+    1
+  ],
+  "$tab_checked_text_color": [
+    0,
+    0.94,
+    1
+  ],
+  "$tab_checked_hover_text_color": [
+    1,
+    1,
+    1
+  ],
+  "$tab_unchecked_text_color": [
+    0.88,
+    0.91,
+    0.96
+  ],
+  "$tab_unchecked_hover_text_color": [
+    1,
+    1,
+    1
+  ],
   "$omnihud_hotbar_offset": [
     0,
     -18
@@ -61,16 +136,5 @@
   "$omnihud_paperdoll_offset": [
     16,
     18
-  ],
-  "$omnihud_accent_color": [
-    0,
-    0.94,
-    1
-  ],
-  "$omnihud_bg_color": [
-    0.055,
-    0.082,
-    0.157
-  ],
-  "$omnihud_theme_label": "Neon Strike (Free Fire Esports) | FF Mobile Pro"
+  ]
 }

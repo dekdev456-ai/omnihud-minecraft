@@ -2,7 +2,7 @@ package com.omnihud.theme;
 
 public enum UiTheme {
     CYBER_NEON(
-        "Neon Strike", "Free Fire Esports",
+        "Neon Strike", "Cyber Esports",
         0xFF0E1528, 0xFF141F38,
         0xFF00F0FF, 0xFFFFB800,
         0xE8111A30, 0xFF2D4F7A, 0x6600F0FF, 0xFFFFB800,
@@ -20,7 +20,7 @@ public enum UiTheme {
         0.48f, 0.52f, 0.60f
     ),
     CRIMSON_FIRE(
-        "Booyah Crimson", "แดง-ส้มดุดัน",
+        "Crimson Blaze", "แดง-ส้มดุดัน",
         0xFF1C0C10, 0xFF291117,
         0xFFFF3B30, 0xFFFF9500,
         0xE816090D, 0xFF7D232A, 0x66FF6A33, 0xFFFF9500,

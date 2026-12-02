@@ -108,17 +108,22 @@ public final class ThemeRenderer {
         int r = Math.max(10, Math.round((Math.max(id.baseWidth, id.baseHeight) / 2f) * scale));
         int cx = Math.round(centerX);
         int cy = Math.round(centerY);
+        int cut = Math.max(2, r / 4);
 
-        int bgCol = pressed ? theme.borderSecondary : theme.panelBg;
-        int ringCol = selectedInEditor ? 0xFFFFEA00 : (pressed ? 0xFFFFFFFF : theme.borderPrimary);
-        int fillAlpha = Math.round((pressed ? 235 : 195) * opacity);
-        int ringAlpha = Math.round(250 * opacity);
+        int bgCol = replaceAlpha(pressed ? theme.borderSecondary : theme.panelBg, Math.round((pressed ? 235 : 190) * opacity));
+        int ringCol = replaceAlpha(selectedInEditor ? 0xFFFFEA00 : (pressed ? 0xFFFFFFFF : theme.borderPrimary), Math.round(250 * opacity));
 
-        drawFilledCircle(gg, cx, cy, r, replaceAlpha(bgCol, fillAlpha));
-        drawCircleRing(gg, cx, cy, r, Math.max(1, Math.round(1.5f * scale)), replaceAlpha(ringCol, ringAlpha));
+        gg.fill(cx - r + cut, cy - r, cx + r - cut, cy + r, bgCol);
+        gg.fill(cx - r, cy - r + cut, cx - r + cut, cy + r - cut, bgCol);
+        gg.fill(cx + r - cut, cy - r + cut, cx + r, cy + r - cut, bgCol);
 
-        if (id == HudElementId.BTN_ATTACK) {
-            drawCircleRing(gg, cx, cy, Math.max(4, r - 4), 1, replaceAlpha(theme.borderSecondary, ringAlpha));
+        gg.fill(cx - r + cut, cy - r, cx + r - cut, cy - r + 1, ringCol);
+        gg.fill(cx - r + cut, cy + r - 1, cx + r - cut, cy + r, ringCol);
+        gg.fill(cx - r, cy - r + cut, cx - r + 1, cy + r - cut, ringCol);
+        gg.fill(cx + r - 1, cy - r + cut, cx + r, cy + r - cut, ringCol);
+
+        if (id == HudElementId.BTN_ATTACK && r > 8) {
+            drawRectOutline(gg, cx - r + 4, cy - r + 4, (r - 4) * 2, (r - 4) * 2, replaceAlpha(theme.borderSecondary, Math.round(230 * opacity)));
         }
         if (selectedInEditor) {
             drawRectOutline(gg, cx - r - 3, cy - r - 3, (r + 3) * 2, (r + 3) * 2, 0xFFFFEA00);
@@ -140,7 +145,10 @@ public final class ThemeRenderer {
                 gg.fill(cx + 4, cy, cx + 7, cy + 1, 0xE6FFFFFF);
             }
             case CYBER_CIRCLE -> {
-                drawCircleRing(gg, cx, cy, 6, 1, accent);
+                gg.fill(cx - 4, cy - 6, cx + 5, cy - 5, accent);
+                gg.fill(cx - 4, cy + 5, cx + 5, cy + 6, accent);
+                gg.fill(cx - 6, cy - 4, cx - 5, cy + 5, accent);
+                gg.fill(cx + 5, cy - 4, cx + 6, cy + 5, accent);
                 gg.fill(cx - 1, cy - 1, cx + 2, cy + 2, theme.borderSecondary);
             }
             case PRO_CROSS -> {
@@ -159,28 +167,5 @@ public final class ThemeRenderer {
         gg.fill(x, y + h - 1, x + w, y + h, color);
         gg.fill(x, y, x + 1, y + h, color);
         gg.fill(x + w - 1, y, x + w, y + h, color);
-    }
-
-    public static void drawFilledCircle(GuiGraphicsExtractor gg, int cx, int cy, int r, int color) {
-        int r2 = r * r;
-        for (int dy = -r; dy <= r; dy++) {
-            int dxMax = (int) Math.floor(Math.sqrt(r2 - dy * dy));
-            gg.fill(cx - dxMax, cy + dy, cx + dxMax + 1, cy + dy + 1, color);
-        }
-    }
-
-    public static void drawCircleRing(GuiGraphicsExtractor gg, int cx, int cy, int r, int thickness, int color) {
-        int outer2 = r * r;
-        int inner = Math.max(0, r - thickness);
-        int inner2 = inner * inner;
-        for (int dy = -r; dy <= r; dy++) {
-            int y = cy + dy;
-            for (int dx = -r; dx <= r; dx++) {
-                int d2 = dx * dx + dy * dy;
-                if (d2 <= outer2 && d2 >= inner2) {
-                    gg.fill(cx + dx, y, cx + dx + 1, y + 1, color);
-                }
-            }
-        }
     }
 }

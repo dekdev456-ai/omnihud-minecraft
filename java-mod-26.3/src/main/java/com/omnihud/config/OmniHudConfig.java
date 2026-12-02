@@ -41,11 +41,14 @@ public class OmniHudConfig {
     public boolean glowEffects = true;
     public boolean showContainerGearButton = true;
     public boolean snapToGrid = true;
+    public boolean englishUi = false;
     public float panelOpacity = 0.92f;
     public float musicVolume = 0.85f;
     public boolean musicLoop = false;
     public List<SavedTrack> playlist = new ArrayList<>();
     public Map<HudElementId, ElementTransform> elements = new EnumMap<>(HudElementId.class);
+
+    private transient ElementTransform[] fastElements;
 
     public OmniHudConfig() {
         activePreset.applyTo(elements);
@@ -93,22 +96,31 @@ public class OmniHudConfig {
             playlist.add(new SavedTrack("Alan Walker - Fade (NCS)", "https://www.youtube.com/watch?v=bM7SZ5SBzyY"));
         }
 
+        HudElementId[] vals = HudElementId.values();
+        if (fastElements == null || fastElements.length != vals.length) {
+            fastElements = new ElementTransform[vals.length];
+        }
+
         boolean showTouch = activePreset != HudPreset.PC_ESPORTS;
-        for (HudElementId id : HudElementId.values()) {
+        for (HudElementId id : vals) {
             ElementTransform t = elements.get(id);
             if (t == null) {
-                elements.put(id, id.createDefaultTransform(showTouch));
+                t = id.createDefaultTransform(showTouch);
+                elements.put(id, t);
             } else {
                 t.clamp(id.nativeBar);
             }
+            fastElements[id.ordinal()] = t;
         }
         panelOpacity = Math.max(0.35f, Math.min(1.0f, panelOpacity));
         musicVolume = Math.max(0.0f, Math.min(1.5f, musicVolume));
     }
 
     public ElementTransform getTransform(HudElementId id) {
-        ensureAllElements();
-        return elements.get(id);
+        if (fastElements == null) {
+            ensureAllElements();
+        }
+        return fastElements[id.ordinal()];
     }
 
     public void applyPreset(HudPreset preset) {
@@ -120,6 +132,9 @@ public class OmniHudConfig {
     public void resetElement(HudElementId id) {
         ElementTransform def = id.createDefaultTransform(activePreset != HudPreset.PC_ESPORTS);
         elements.put(id, def);
+        if (fastElements != null) {
+            fastElements[id.ordinal()] = def;
+        }
     }
 
     public void save() {
@@ -131,5 +146,9 @@ public class OmniHudConfig {
         } catch (IOException e) {
             OmniHudMod.LOG.error("Failed to save omnihud.json", e);
         }
+    }
+
+    public String tr(String th, String en) {
+        return englishUi ? en : th;
     }
 }

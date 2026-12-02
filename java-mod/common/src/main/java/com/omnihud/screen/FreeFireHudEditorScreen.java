@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 public class FreeFireHudEditorScreen extends Screen {
     private final Screen parent;
@@ -21,58 +22,24 @@ public class FreeFireHudEditorScreen extends Screen {
     private double dragStartMouseX, dragStartMouseY;
     private float dragStartOffsetX, dragStartOffsetY;
 
-    // Draggable Floating Inspector Box (just like Free Fire HUD Customizer)
     private int boxX = 12;
     private int boxY = 36;
-    private final int boxW = 196;
+    private final int boxW = 204;
     private boolean boxCollapsed = false;
     private boolean draggingBox = false;
     private int boxDragOffsetX, boxDragOffsetY;
 
     public FreeFireHudEditorScreen(Screen parent) {
-        super(Component.literal("Free Fire Custom HUD Editor"));
+        super(Component.literal("Custom HUD Editor"));
         this.parent = parent;
     }
 
     @Override
     protected void init() {
-        this.clearWidgets();
-
-        // Top preset strip
-        int topY = 6;
-        int x = 8;
-        for (HudPreset preset : HudPreset.values()) {
-            int w = 78;
-            if (x + w < this.width - 150) {
-                this.addRenderableWidget(Button.builder(Component.literal(shortPresetName(preset)), b -> {
-                    cfg.applyPreset(preset);
-                }).bounds(x, topY, w, 18).build());
-                x += w + 4;
-            }
-        }
-
-        // Right top actions: Snap Grid + Save & Exit
-        this.addRenderableWidget(Button.builder(
-            Component.literal("Grid: " + (cfg.snapToGrid ? "ON" : "OFF")),
-            b -> {
-                cfg.snapToGrid = !cfg.snapToGrid;
-                b.setMessage(Component.literal("Grid: " + (cfg.snapToGrid ? "ON" : "OFF")));
-            }
-        ).bounds(this.width - 148, topY, 64, 18).build());
-
-        this.addRenderableWidget(Button.builder(
-            Component.literal("💾 บันทึก"),
-            b -> {
-                cfg.save();
-                this.onClose();
-            }
-        ).bounds(this.width - 80, topY, 72, 18).build());
-
         rebuildInspectorButtons();
     }
 
     private void rebuildInspectorButtons() {
-        // Keep top bar widgets (first 6 max) and rebuild inspector controls cleanly
         this.clearWidgets();
 
         int topY = 6;
@@ -97,21 +64,19 @@ public class FreeFireHudEditorScreen extends Screen {
         ).bounds(this.width - 148, topY, 64, 18).build());
 
         this.addRenderableWidget(Button.builder(
-            Component.literal("💾 บันทึก"),
+            Component.literal(cfg.tr("บันทึก", "Save")),
             b -> {
                 cfg.save();
                 this.onClose();
             }
         ).bounds(this.width - 80, topY, 72, 18).build());
 
-        // Clamp floating box within screen
         int boxH = boxCollapsed ? 22 : 148;
         boxX = Math.max(4, Math.min(this.width - boxW - 4, boxX));
         boxY = Math.max(28, Math.min(this.height - boxH - 4, boxY));
 
-        // Collapse toggle button inside box header
         this.addRenderableWidget(Button.builder(
-            Component.literal(boxCollapsed ? "+" : "–"),
+            Component.literal(boxCollapsed ? "+" : "-"),
             b -> {
                 boxCollapsed = !boxCollapsed;
                 rebuildInspectorButtons();
@@ -123,33 +88,28 @@ public class FreeFireHudEditorScreen extends Screen {
         int ix = boxX + 8;
         int iy = boxY + 34;
 
-        // Scale - / +
-        this.addRenderableWidget(Button.builder(Component.literal("ขนาด -"), b -> adjustScale(-0.1f)).bounds(ix, iy, 58, 18).build());
-        this.addRenderableWidget(Button.builder(Component.literal("ขนาด +"), b -> adjustScale(0.1f)).bounds(ix + 122, iy, 58, 18).build());
+        this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("ขนาด -", "Size -")), b -> adjustScale(-0.1f)).bounds(ix, iy, 58, 18).build());
+        this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("ขนาด +", "Size +")), b -> adjustScale(0.1f)).bounds(ix + 130, iy, 58, 18).build());
 
-        // Opacity - / +
-        this.addRenderableWidget(Button.builder(Component.literal("โปร่ง -"), b -> adjustOpacity(-0.1f)).bounds(ix, iy + 22, 58, 18).build());
-        this.addRenderableWidget(Button.builder(Component.literal("โปร่ง +"), b -> adjustOpacity(0.1f)).bounds(ix + 122, iy + 22, 58, 18).build());
+        this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("โปร่ง -", "Alpha -")), b -> adjustOpacity(-0.1f)).bounds(ix, iy + 22, 58, 18).build());
+        this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("โปร่ง +", "Alpha +")), b -> adjustOpacity(0.1f)).bounds(ix + 130, iy + 22, 58, 18).build());
 
-        // Fine 1px Nudge buttons
-        this.addRenderableWidget(Button.builder(Component.literal("◄"), b -> nudge(-2, 0)).bounds(ix, iy + 46, 26, 18).build());
-        this.addRenderableWidget(Button.builder(Component.literal("▲"), b -> nudge(0, -2)).bounds(ix + 28, iy + 46, 26, 18).build());
-        this.addRenderableWidget(Button.builder(Component.literal("▼"), b -> nudge(0, 2)).bounds(ix + 56, iy + 46, 26, 18).build());
-        this.addRenderableWidget(Button.builder(Component.literal("►"), b -> nudge(2, 0)).bounds(ix + 84, iy + 46, 26, 18).build());
+        this.addRenderableWidget(Button.builder(Component.literal("<"), b -> nudge(-2, 0)).bounds(ix, iy + 46, 26, 18).build());
+        this.addRenderableWidget(Button.builder(Component.literal("^"), b -> nudge(0, -2)).bounds(ix + 28, iy + 46, 26, 18).build());
+        this.addRenderableWidget(Button.builder(Component.literal("v"), b -> nudge(0, 2)).bounds(ix + 56, iy + 46, 26, 18).build());
+        this.addRenderableWidget(Button.builder(Component.literal(">"), b -> nudge(2, 0)).bounds(ix + 84, iy + 46, 26, 18).build());
 
-        // Show / Hide toggle
         ElementTransform selT = cfg.getTransform(selected);
         this.addRenderableWidget(Button.builder(
-            Component.literal(selT.visible ? "👁 แสดง" : "🚫 ซ่อน"),
+            Component.literal(selT.visible ? cfg.tr("แสดง", "Shown") : cfg.tr("ซ่อน", "Hidden")),
             b -> {
                 selT.visible = !selT.visible;
-                b.setMessage(Component.literal(selT.visible ? "👁 แสดง" : "🚫 ซ่อน"));
+                b.setMessage(Component.literal(selT.visible ? cfg.tr("แสดง", "Shown") : cfg.tr("ซ่อน", "Hidden")));
             }
-        ).bounds(ix + 114, iy + 46, 66, 18).build());
+        ).bounds(ix + 114, iy + 46, 74, 18).build());
 
-        // Cycle Element / Reset Element / Toggle Mode
         this.addRenderableWidget(Button.builder(
-            Component.literal("ถัดไป ⏭"),
+            Component.literal(cfg.tr("ถัดไป >", "Next >")),
             b -> {
                 HudElementId[] vals = HudElementId.values();
                 selected = vals[(selected.ordinal() + 1) % vals.length];
@@ -158,30 +118,30 @@ public class FreeFireHudEditorScreen extends Screen {
         ).bounds(ix, iy + 70, 58, 18).build());
 
         this.addRenderableWidget(Button.builder(
-            Component.literal("↺ รีเซ็ตชิ้น"),
+            Component.literal(cfg.tr("รีเซ็ต", "Reset")),
             b -> {
                 cfg.resetElement(selected);
                 rebuildInspectorButtons();
             }
-        ).bounds(ix + 61, iy + 70, 62, 18).build());
+        ).bounds(ix + 62, iy + 70, 60, 18).build());
 
         this.addRenderableWidget(Button.builder(
-            Component.literal(selected.nativeBar ? "HUD" : (selT.toggleMode ? "กดสลับ" : "กดค้าง")),
+            Component.literal(selected.nativeBar ? "HUD" : (selT.toggleMode ? cfg.tr("สลับ", "Toggle") : cfg.tr("ค้าง", "Hold"))),
             b -> {
                 if (!selected.nativeBar) {
                     selT.toggleMode = !selT.toggleMode;
-                    b.setMessage(Component.literal(selT.toggleMode ? "กดสลับ" : "กดค้าง"));
+                    b.setMessage(Component.literal(selT.toggleMode ? cfg.tr("สลับ", "Toggle") : cfg.tr("ค้าง", "Hold")));
                 }
             }
-        ).bounds(ix + 126, iy + 70, 54, 18).build());
+        ).bounds(ix + 126, iy + 70, 62, 18).build());
     }
 
     private String shortPresetName(HudPreset p) {
         return switch (p) {
-            case PC_ESPORTS -> "PC ปกติ";
-            case FREEFIRE_2_FINGER -> "FF 2 นิ้ว";
-            case FREEFIRE_3_CLAW -> "FF 3 นิ้ว";
-            case FREEFIRE_4_CLAW -> "FF 4 นิ้ว";
+            case PC_ESPORTS -> "PC";
+            case FREEFIRE_2_FINGER -> cfg.tr("2 นิ้ว", "2-Finger");
+            case FREEFIRE_3_CLAW -> cfg.tr("3 นิ้ว", "3-Claw");
+            case FREEFIRE_4_CLAW -> cfg.tr("4 นิ้ว", "4-Claw");
         };
     }
 
@@ -214,7 +174,6 @@ public class FreeFireHudEditorScreen extends Screen {
     }
 
     private HudElementId hitTestElement(double mx, double my) {
-        // Test virtual buttons first (top layer), then native bars
         for (int pass = 0; pass < 2; pass++) {
             boolean wantNative = (pass == 1);
             for (HudElementId id : HudElementId.values()) {
@@ -238,14 +197,12 @@ public class FreeFireHudEditorScreen extends Screen {
             return true;
         }
         if (button == 0) {
-            // Drag floating inspector header?
             if (mouseX >= boxX && mouseX <= boxX + boxW && mouseY >= boxY && mouseY <= boxY + 20) {
                 draggingBox = true;
                 boxDragOffsetX = (int) mouseX - boxX;
                 boxDragOffsetY = (int) mouseY - boxY;
                 return true;
             }
-            // Ignore clicks inside inspector panel body
             int boxH = boxCollapsed ? 22 : 148;
             if (mouseX >= boxX && mouseX <= boxX + boxW && mouseY >= boxY && mouseY <= boxY + boxH) {
                 return true;
@@ -306,7 +263,6 @@ public class FreeFireHudEditorScreen extends Screen {
     public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
         UiTheme theme = cfg.theme;
 
-        // Tactical dark overlay + alignment grid
         gg.fill(0, 0, this.width, this.height, 0xCC060912);
         int gridCol = 0x2200F0FF;
         for (int gx = 0; gx < this.width; gx += 32) {
@@ -315,11 +271,9 @@ public class FreeFireHudEditorScreen extends Screen {
         for (int gy = 0; gy < this.height; gy += 32) {
             gg.fill(0, gy, this.width, gy + 1, gridCol);
         }
-        // Center cross guides
         gg.fill(this.width / 2, 0, this.width / 2 + 1, this.height, 0x44FFB800);
         gg.fill(0, this.height / 2, this.width, this.height / 2 + 1, 0x44FFB800);
 
-        // Render all HUD elements in preview
         for (HudElementId id : HudElementId.values()) {
             ElementTransform t = cfg.getTransform(id);
             float[] center = getElementCenter(id);
@@ -329,29 +283,26 @@ public class FreeFireHudEditorScreen extends Screen {
                 float alpha = t.visible ? t.opacity : 0.25f;
                 ThemeRenderer.drawVirtualHudButton(gg, this.font, id, center[0], center[1], t.scale, alpha, false, id == selected, theme);
                 if (!t.visible) {
-                    gg.drawCenteredString(this.font, "ซ่อน", Math.round(center[0]), Math.round(center[1]) + 10, 0xFFFF5555);
+                    gg.drawCenteredString(this.font, cfg.tr("ซ่อน", "Hide"), Math.round(center[0]), Math.round(center[1]) + 10, 0xFFFF5555);
                 }
             }
         }
 
-        // Top header bar backdrop
         gg.fill(0, 0, this.width, 28, ThemeRenderer.withAlpha(theme.panelBg, 0.95f));
         gg.fill(0, 27, this.width, 28, theme.borderPrimary);
 
-        // Floating Inspector Box
         int boxH = boxCollapsed ? 22 : 148;
         ThemeRenderer.drawThemedPanel(gg, boxX, boxY, boxW, boxH, theme, 0.94f, cfg.glowEffects);
-        gg.drawString(this.font, "⠿ ลากกล่อง | " + shortElementTitle(selected), boxX + 6, boxY + 6, theme.textAccent, true);
+        gg.drawString(this.font, cfg.tr("[ลาก] ", "[Drag] ") + shortElementTitle(selected.getLabel(cfg.englishUi)), boxX + 6, boxY + 6, theme.textAccent, true);
 
         if (!boxCollapsed) {
             ElementTransform selT = cfg.getTransform(selected);
             int iy = boxY + 24;
-            gg.drawString(this.font, selected.displayName, boxX + 8, iy, theme.textPrimary, false);
+            gg.drawString(this.font, selected.getLabel(cfg.englishUi), boxX + 8, iy, 0xFFF4F8FF, true);
             int scalePct = Math.round(selT.scale * 100f);
             int opPct = Math.round(selT.opacity * 100f);
             gg.drawCenteredString(this.font, scalePct + "%", boxX + boxW / 2, iy + 15, theme.textAccent);
             gg.drawCenteredString(this.font, opPct + "%", boxX + boxW / 2, iy + 37, theme.textAccent);
-            gg.drawString(this.font, "ลากปุ่มบนจอได้อย่างอิสระ (เหมือน Free Fire)", boxX + 8, boxY + boxH - 13, 0xFFB5C7E0, false);
         }
 
         super.render(gg, mouseX, mouseY, partialTick);
@@ -372,17 +323,27 @@ public class FreeFireHudEditorScreen extends Screen {
         if (isSelected) {
             ThemeRenderer.drawRectOutline(gg, x - 2, y - 2, w + 4, h + 4, 0xFFFFEA00);
         }
-        gg.drawCenteredString(this.font, id.icon + (t.visible ? "" : " (ซ่อน)"), Math.round(cx), Math.round(cy) - 4, isSelected ? 0xFFFFEA00 : theme.textPrimary);
+        gg.drawCenteredString(this.font, id.icon + (t.visible ? "" : " (" + cfg.tr("ซ่อน", "Hide") + ")"), Math.round(cx), Math.round(cy) - 4, isSelected ? 0xFFFFEA00 : 0xFFF4F8FF);
     }
 
-    private static String shortElementTitle(HudElementId id) {
-        String s = id.displayName;
-        return s.length() > 16 ? s.substring(0, 16) + "…" : s;
+    private static String shortElementTitle(String s) {
+        return s.length() > 16 ? s.substring(0, 16) + "..." : s;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            this.onClose();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
     public void onClose() {
         cfg.save();
-        this.minecraft.setScreen(parent);
+        if (this.minecraft != null) {
+            this.minecraft.setScreen(parent);
+        }
     }
 }

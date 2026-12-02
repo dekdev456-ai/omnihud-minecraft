@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "OmniHUD Studio - Global UI & Free Fire HUD (1.20-26.x)",
-    "description": "All-in-One Free Fire HUD layout + 6 Full-Game UI Themes + Full-Song Music Support (1.20.0 - 26.x). Tap Gear icon to switch Theme & Layout!",
+    "name": "OmniHUD Studio (1.20-26.x)",
+    "description": "6 Full-Game UI Themes, Custom HUD Layout & Music Support (1.20.0 - 26.x). Tap Gear icon to switch Theme & Layout.",
     "uuid": "9b2a8f40-4d8e-4c11-9a10-202600000001",
     "version": [
       2,
-      0,
+      2,
       0
     ],
     "min_engine_version": [
@@ -21,51 +21,51 @@
       "uuid": "9b2a8f40-4d8e-4c11-9a10-202600000002",
       "version": [
         2,
-        0,
+        2,
         0
       ]
     }
   ],
   "subpacks": [
     {
-      "folder_name": "cyber_neon_ff",
-      "name": "Neon Strike + Free Fire Mobile Pro HUD",
-      "memory_tier": 1
-    },
-    {
-      "folder_name": "cyber_neon_claw",
-      "name": "Neon Strike + Free Fire 3-4 Finger Claw",
-      "memory_tier": 1
-    },
-    {
-      "folder_name": "cyber_neon_pc",
-      "name": "Neon Strike + PC Esports HUD",
-      "memory_tier": 1
-    },
-    {
-      "folder_name": "dark_glass",
-      "name": "Obsidian Glass Minimal + Balanced HUD",
-      "memory_tier": 1
-    },
-    {
-      "folder_name": "crimson_fire",
-      "name": "Booyah Crimson + Free Fire Mobile Pro",
-      "memory_tier": 1
-    },
-    {
-      "folder_name": "royal_gold",
-      "name": "Royal Fantasy RPG + Balanced HUD",
-      "memory_tier": 1
+      "folder_name": "vanilla_mobile",
+      "name": "Vanilla Classic + Mobile HUD",
+      "memory_tier": 0
     },
     {
       "folder_name": "sakura_pastel",
       "name": "Sakura Blossom + Balanced HUD",
-      "memory_tier": 1
+      "memory_tier": 0
     },
     {
-      "folder_name": "vanilla_ff_hud",
-      "name": "Vanilla Theme + Free Fire Mobile Pro",
-      "memory_tier": 1
+      "folder_name": "royal_gold",
+      "name": "Royal Fantasy + Balanced HUD",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "crimson_fire",
+      "name": "Crimson Blaze + Mobile Pro HUD",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "dark_glass",
+      "name": "Obsidian Glass + Balanced HUD",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "cyber_neon_pc",
+      "name": "Neon Strike + PC Clean HUD",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "cyber_neon_claw",
+      "name": "Neon Strike + 3-4 Finger Claw HUD",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "cyber_neon_mobile",
+      "name": "Neon Strike + Mobile Pro HUD",
+      "memory_tier": 0
     }
   ]
 }

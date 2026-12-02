@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "OmniHUD Studio - Behavior & Live HUD Controller",
-    "description": "Live Free Fire HUD Customizer, Crosshair, Coordinates/Speed Bar & Theme Controller via @minecraft/server-ui.",
+    "name": "OmniHUD Studio - Behavior Controller",
+    "description": "Custom HUD Layout, Theme & Music Controller via @minecraft/server-ui.",
     "uuid": "9b2a8f40-4d8e-4c11-9a10-202600000003",
     "version": [
-      1,
-      0,
+      2,
+      2,
       0
     ],
     "min_engine_version": [
@@ -50,7 +50,7 @@
       "uuid": "9b2a8f40-4d8e-4c11-9a10-202600000001",
       "version": [
         2,
-        0,
+        2,
         0
       ]
     }

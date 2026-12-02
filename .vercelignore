@@ -1,0 +1,13 @@
+.git
+.tools
+.gradle
+.vercel
+java-mod
+java-mod-26.3
+java-mod-1.20.1
+bedrock-addon
+dist
+scripts
+README.md
+.gitignore
+node_modules

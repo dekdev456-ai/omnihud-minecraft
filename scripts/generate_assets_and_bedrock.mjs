@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import crypto from "node:crypto";
 
 const ROOT = "D:/Modminecraft-bedrock-Java";
 const DIST_BEDROCK = path.join(ROOT, "dist", "bedrock");
@@ -12,6 +11,9 @@ const JAVA_COMMON_RES = path.join(ROOT, "java-mod", "common", "src", "main", "re
 const JAVA_263_RES = path.join(ROOT, "java-mod-26.3", "src", "main", "resources");
 const JAVA_120_RES = path.join(ROOT, "java-mod-1.20.1", "common", "src", "main", "resources");
 
+const JAR_263 = "C:/Users/dekde/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar";
+const JAR_120 = "C:/Users/dekde/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.20.1-loom.mappings.1_20_1.layered+hash.2198-v2/minecraft-merged-1.20.1-loom.mappings.1_20_1.layered+hash.2198-v2.jar";
+
 // Deterministic UUIDs so RP <-> BP dependencies match cleanly across rebuilds
 const RP_HEADER_UUID = "9b2a8f40-4d8e-4c11-9a10-202600000001";
 const RP_MODULE_UUID = "9b2a8f40-4d8e-4c11-9a10-202600000002";
@@ -20,7 +22,7 @@ const BP_DATA_UUID   = "9b2a8f40-4d8e-4c11-9a10-202600000004";
 const BP_SCRIPT_UUID = "9b2a8f40-4d8e-4c11-9a10-202600000005";
 
 // ============================================================================
-// 1. CRC32, PNG RGBA Encoder & POSIX-clean ZIP Writer
+// 1. CRC32, ZIP Reader/Writer, & PNG RGBA Encoder/Decoder
 // ============================================================================
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -67,7 +69,7 @@ function encodePngRGBA(width, height, rgba) {
   const raw = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y++) {
     const rowStart = y * (stride + 1);
-    raw[rowStart] = 0; // filter type None
+    raw[rowStart] = 0; // filter None
     rgba.copy(raw, rowStart + 1, y * stride, y * stride + stride);
   }
   const idat = zlib.deflateSync(raw, { level: 9 });
@@ -77,6 +79,128 @@ function encodePngRGBA(width, height, rgba) {
     pngChunk("IDAT", idat),
     pngChunk("IEND", Buffer.alloc(0))
   ]);
+}
+
+function paethPredictor(a, b, c) {
+  const p = a + b - c;
+  const pa = Math.abs(p - a);
+  const pb = Math.abs(p - b);
+  const pc = Math.abs(p - c);
+  return (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c);
+}
+
+function decodePngRGBA(buf) {
+  let pos = 8;
+  let w = 0, h = 0, bd = 0, ct = 0;
+  let plte = null, trns = null;
+  const idats = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos);
+    const type = buf.toString("ascii", pos + 4, pos + 8);
+    const data = buf.subarray(pos + 8, pos + 8 + len);
+    if (type === "IHDR") {
+      w = data.readUInt32BE(0);
+      h = data.readUInt32BE(4);
+      bd = data[8];
+      ct = data[9];
+    } else if (type === "PLTE") {
+      plte = data;
+    } else if (type === "tRNS") {
+      trns = data;
+    } else if (type === "IDAT") {
+      idats.push(data);
+    } else if (type === "IEND") {
+      break;
+    }
+    pos += 12 + len;
+  }
+
+  const raw = zlib.inflateSync(Buffer.concat(idats));
+  const spp = ct === 0 ? 1 : ct === 2 ? 3 : ct === 3 ? 1 : ct === 4 ? 2 : 4;
+  const bpp = Math.max(1, Math.ceil((bd * spp) / 8));
+  const scanLen = Math.ceil((w * bd * spp) / 8);
+  const unfilt = Buffer.alloc(scanLen * h);
+
+  for (let y = 0; y < h; y++) {
+    const filter = raw[y * (scanLen + 1)];
+    const rowIn = y * (scanLen + 1) + 1;
+    const rowOut = y * scanLen;
+    const prevOut = (y - 1) * scanLen;
+    for (let i = 0; i < scanLen; i++) {
+      const x = raw[rowIn + i];
+      const a = i >= bpp ? unfilt[rowOut + i - bpp] : 0;
+      const b = y > 0 ? unfilt[prevOut + i] : 0;
+      const c = (y > 0 && i >= bpp) ? unfilt[prevOut + i - bpp] : 0;
+      let val = x;
+      if (filter === 1) val = (x + a) & 0xff;
+      else if (filter === 2) val = (x + b) & 0xff;
+      else if (filter === 3) val = (x + ((a + b) >> 1)) & 0xff;
+      else if (filter === 4) val = (x + paethPredictor(a, b, c)) & 0xff;
+      unfilt[rowOut + i] = val;
+    }
+  }
+
+  const rgba = Buffer.alloc(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const rowStart = y * scanLen;
+    for (let x = 0; x < w; x++) {
+      let r = 0, g = 0, b = 0, a = 255;
+      if (ct === 3) {
+        let idx = 0;
+        if (bd === 8) idx = unfilt[rowStart + x];
+        else if (bd === 4) idx = (unfilt[rowStart + (x >> 1)] >> ((1 - (x & 1)) * 4)) & 0xf;
+        else if (bd === 2) idx = (unfilt[rowStart + (x >> 2)] >> ((3 - (x & 3)) * 2)) & 0x3;
+        else if (bd === 1) idx = (unfilt[rowStart + (x >> 3)] >> (7 - (x & 7))) & 0x1;
+        r = plte[idx * 3];
+        g = plte[idx * 3 + 1];
+        b = plte[idx * 3 + 2];
+        a = (trns && idx < trns.length) ? trns[idx] : 255;
+      } else if (ct === 6 && bd === 8) {
+        const o = rowStart + x * 4;
+        r = unfilt[o]; g = unfilt[o + 1]; b = unfilt[o + 2]; a = unfilt[o + 3];
+      } else if (ct === 2 && bd === 8) {
+        const o = rowStart + x * 3;
+        r = unfilt[o]; g = unfilt[o + 1]; b = unfilt[o + 2];
+      } else if (ct === 0 && bd === 8) {
+        r = g = b = unfilt[rowStart + x];
+      } else if (ct === 4 && bd === 8) {
+        const o = rowStart + x * 2;
+        r = g = b = unfilt[o]; a = unfilt[o + 1];
+      }
+      const di = (y * w + x) * 4;
+      rgba[di] = r; rgba[di + 1] = g; rgba[di + 2] = b; rgba[di + 3] = a;
+    }
+  }
+  return { w, h, data: rgba };
+}
+
+function readZipEntriesFromFile(zipPath, prefixFilter = "") {
+  const b = fs.readFileSync(zipPath);
+  let e = b.length - 22;
+  while (e >= Math.max(0, b.length - 65558) && b.readUInt32LE(e) !== 0x06054b50) e--;
+  if (e < 0) throw new Error(`Invalid ZIP: ${zipPath}`);
+  const cnt = b.readUInt16LE(e + 10);
+  let ptr = b.readUInt32LE(e + 16);
+  const out = new Map();
+  for (let i = 0; i < cnt; i++) {
+    const method = b.readUInt16LE(ptr + 10);
+    const compSize = b.readUInt32LE(ptr + 20);
+    const nameLen = b.readUInt16LE(ptr + 28);
+    const extraLen = b.readUInt16LE(ptr + 30);
+    const commentLen = b.readUInt16LE(ptr + 32);
+    const loc = b.readUInt32LE(ptr + 42);
+    const name = b.toString("utf8", ptr + 46, ptr + 46 + nameLen);
+    if (!prefixFilter || name.startsWith(prefixFilter)) {
+      const ln = b.readUInt16LE(loc + 26);
+      const le = b.readUInt16LE(loc + 28);
+      const cs = loc + 30 + ln + le;
+      const comp = b.subarray(cs, cs + compSize);
+      const data = method === 0 ? Buffer.from(comp) : zlib.inflateRawSync(comp);
+      out.set(name, data);
+    }
+    ptr += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
 }
 
 function createCanvas(w, h) {
@@ -90,6 +214,16 @@ function hexToRgba(hex, alphaOverride = null) {
   const b = parseInt(clean.slice(4, 6), 16);
   const a = alphaOverride !== null ? alphaOverride : (clean.length >= 8 ? parseInt(clean.slice(6, 8), 16) : 255);
   return [r, g, b, a];
+}
+
+function mixRgba(c1, c2, t, alphaOverride = null) {
+  const k = Math.max(0, Math.min(1, t));
+  return [
+    Math.round(c1[0] + (c2[0] - c1[0]) * k),
+    Math.round(c1[1] + (c2[1] - c1[1]) * k),
+    Math.round(c1[2] + (c2[2] - c1[2]) * k),
+    alphaOverride !== null ? alphaOverride : Math.round(c1[3] + (c2[3] - c1[3]) * k)
+  ];
 }
 
 function setPixel(c, x, y, rgba) {
@@ -152,13 +286,28 @@ function strokeCircle(c, cx, cy, r, thickness, rgba) {
   }
 }
 
+function blitRegion(dst, src, dx, dy, sx = 0, sy = 0, sw = src.w, sh = src.h) {
+  for (let y = 0; y < sh; y++) {
+    for (let x = 0; x < sw; x++) {
+      const si = ((sy + y) * src.w + (sx + x)) * 4;
+      const a = src.data[si + 3];
+      if (a > 0) {
+        const di = ((dy + y) * dst.w + (dx + x)) * 4;
+        dst.data[di] = src.data[si];
+        dst.data[di + 1] = src.data[si + 1];
+        dst.data[di + 2] = src.data[si + 2];
+        dst.data[di + 3] = a;
+      }
+    }
+  }
+}
+
 function writeZipFromFiles(entries, outZipPath) {
   fs.mkdirSync(path.dirname(outZipPath), { recursive: true });
   const localParts = [];
   const centralParts = [];
   let offset = 0;
 
-  // Deterministic timestamp
   const dosTime = (12 << 11) | (0 << 5) | 0;
   const dosDate = ((2026 - 1980) << 9) | (12 << 5) | 2;
 
@@ -175,7 +324,7 @@ function writeZipFromFiles(entries, outZipPath) {
     const localHeader = Buffer.alloc(30);
     localHeader.writeUInt32LE(0x04034b50, 0);
     localHeader.writeUInt16LE(20, 4);
-    localHeader.writeUInt16LE(0x0800, 6); // UTF-8 flag
+    localHeader.writeUInt16LE(0x0800, 6);
     localHeader.writeUInt16LE(method, 8);
     localHeader.writeUInt16LE(dosTime, 10);
     localHeader.writeUInt16LE(dosDate, 12);
@@ -255,13 +404,13 @@ const THEMES = {
   CYBER_NEON: {
     id: "CYBER_NEON",
     packSlug: "CyberNeon",
-    label: "Neon Strike (Free Fire Esports)",
+    label: "Neon Strike",
     panelBg: "#0E1528",
     panelInner: "#141F38",
     borderPrimary: "#00F0FF",
     borderSecondary: "#FFB800",
-    slotBg: "#111A30",
-    slotBorder: "#2D4F7A",
+    slotBg: "#0A1020",
+    slotBorder: "#2D5E8C",
     slotHover: "#00F0FF66",
     activeSlot: "#FFB800",
     buttonBg: "#152342",
@@ -282,7 +431,7 @@ const THEMES = {
     panelInner: "#1A1F2B",
     borderPrimary: "#D8E2F0",
     borderSecondary: "#7A8CA8",
-    slotBg: "#0F1219",
+    slotBg: "#0B0E14",
     slotBorder: "#4A566B",
     slotHover: "#B5D8FF55",
     activeSlot: "#E6F0FF",
@@ -299,13 +448,13 @@ const THEMES = {
   CRIMSON_FIRE: {
     id: "CRIMSON_FIRE",
     packSlug: "CrimsonFire",
-    label: "Booyah Crimson",
+    label: "Crimson Blaze",
     panelBg: "#1C0C10",
     panelInner: "#291117",
     borderPrimary: "#FF3B30",
     borderSecondary: "#FF9500",
-    slotBg: "#16090D",
-    slotBorder: "#7D232A",
+    slotBg: "#12070A",
+    slotBorder: "#8A242D",
     slotHover: "#FF6A3366",
     activeSlot: "#FF9500",
     buttonBg: "#2E1218",
@@ -326,8 +475,8 @@ const THEMES = {
     panelInner: "#2B1F16",
     borderPrimary: "#F5C542",
     borderSecondary: "#A87825",
-    slotBg: "#17100B",
-    slotBorder: "#805C24",
+    slotBg: "#120C08",
+    slotBorder: "#8C6426",
     slotHover: "#F5C54255",
     activeSlot: "#FFE066",
     buttonBg: "#2E2116",
@@ -348,8 +497,8 @@ const THEMES = {
     panelInner: "#382133",
     borderPrimary: "#FF85B3",
     borderSecondary: "#FFF0F6",
-    slotBg: "#22121F",
-    slotBorder: "#964E75",
+    slotBg: "#1C0F1A",
+    slotBorder: "#9E527B",
     slotHover: "#FF9EC466",
     activeSlot: "#FFB8D5",
     buttonBg: "#3D2237",
@@ -387,7 +536,7 @@ const THEMES = {
 };
 
 // ============================================================================
-// 3. Procedural Texture Generators
+// 3. Procedural & Pixel-Exact Texture Generators
 // ============================================================================
 function generateModIcon(size = 256) {
   const c = createCanvas(size, size);
@@ -398,12 +547,10 @@ function generateModIcon(size = 256) {
   const white = hexToRgba("#F2F7FF");
   const darkRing = hexToRgba("#080D18");
 
-  // Rounded dark backdrop
   fillRect(c, 0, 0, size, size, bg);
   fillRect(c, 12, 12, size - 24, size - 24, inner);
   strokeRect(c, 12, 12, size - 24, size - 24, 6, cyan);
 
-  // Corner gold esports brackets
   const b = 38;
   const t = 8;
   fillRect(c, 8, 8, b, t, gold);
@@ -415,7 +562,6 @@ function generateModIcon(size = 256) {
   fillRect(c, size - 8 - b, size - 8 - t, b, t, gold);
   fillRect(c, size - 8 - t, size - 8 - b, t, b, gold);
 
-  // Center Free Fire tactical reticle + HUD bar
   const cx = size / 2;
   const cy = size / 2 - 14;
   fillCircle(c, cx, cy, 56, darkRing);
@@ -423,13 +569,11 @@ function generateModIcon(size = 256) {
   strokeCircle(c, cx, cy, 38, 4, gold);
   fillCircle(c, cx, cy, 10, gold);
 
-  // Crosshair ticks
   fillRect(c, cx - 3, cy - 72, 6, 22, white);
   fillRect(c, cx - 3, cy + 50, 6, 22, white);
   fillRect(c, cx - 72, cy - 3, 22, 6, white);
   fillRect(c, cx + 50, cy - 3, 22, 6, white);
 
-  // Bottom mini hotbar preview
   const barW = 168;
   const barX = (size - barW) / 2;
   const barY = size - 54;
@@ -442,9 +586,9 @@ function generateModIcon(size = 256) {
   return c;
 }
 
-function drawPanelNineSlice(theme, w = 32, h = 32, opaque = true) {
+function drawPanelNineSlice(theme, w = 16, h = 16, opaque = true, thin = false) {
   const c = createCanvas(w, h);
-  const bgAlpha = opaque ? 242 : 210;
+  const bgAlpha = opaque ? 245 : 210;
   const bg = hexToRgba(theme.panelBg, bgAlpha);
   const inner = hexToRgba(theme.panelInner, bgAlpha);
   const b1 = hexToRgba(theme.borderPrimary);
@@ -461,29 +605,49 @@ function drawPanelNineSlice(theme, w = 32, h = 32, opaque = true) {
   }
 
   fillRect(c, 1, 1, w - 2, h - 2, bg);
-  fillRect(c, 4, 4, w - 8, h - 8, inner);
-  strokeRect(c, 0, 0, w, h, 1, hexToRgba("#05070D", 230));
+  if (w > 8 && h > 8) {
+    fillRect(c, 3, 3, w - 6, h - 6, inner);
+  }
+  strokeRect(c, 0, 0, w, h, 1, hexToRgba("#04070D", 235));
   strokeRect(c, 1, 1, w - 2, h - 2, 1, b1);
-  strokeRect(c, 2, 2, w - 4, h - 4, 1, hexToRgba(theme.borderSecondary, 140));
-
-  // Corner ornaments inside the 6px nine-slice border
-  const corners = [[1, 1], [w - 5, 1], [1, h - 5], [w - 5, h - 5]];
-  for (const [cx, cy] of corners) {
-    fillRect(c, cx, cy, 4, 4, b2);
+  if (!thin && w >= 12 && h >= 12) {
+    strokeRect(c, 2, 2, w - 4, h - 4, 1, hexToRgba(theme.borderSecondary, 150));
+    const cs = w >= 24 ? 3 : 2;
+    fillRect(c, 1, 1, cs, cs, b2);
+    fillRect(c, w - 1 - cs, 1, cs, cs, b2);
+    fillRect(c, 1, h - 1 - cs, cs, cs, b2);
+    fillRect(c, w - 1 - cs, h - 1 - cs, cs, cs, b2);
   }
   return c;
 }
 
-function drawSlotTexture(theme, inverted = false) {
+function drawSlotTexture(theme, variant = "normal") {
   const c = createCanvas(18, 18);
-  const bg = hexToRgba(inverted ? theme.panelInner : theme.slotBg, 235);
-  const border = hexToRgba(theme.slotBorder);
-  const accent = hexToRgba(theme.borderPrimary, 140);
+  let bgHex = theme.slotBg;
+  let borderHex = theme.slotBorder;
+  if (variant === "invert") bgHex = theme.panelInner;
+  else if (variant === "dark") bgHex = theme.panelBg;
+  else if (variant === "red") borderHex = "#FF3B30";
+  else if (variant === "light_btn") {
+    bgHex = theme.buttonBg;
+    borderHex = theme.borderPrimary;
+  } else if (variant === "dark_btn") {
+    bgHex = theme.panelBg;
+    borderHex = theme.slotBorder;
+  } else if (variant === "selected") {
+    bgHex = theme.buttonHover;
+    borderHex = theme.borderSecondary;
+  }
+
+  const bg = hexToRgba(bgHex, 240);
+  const border = hexToRgba(borderHex);
+  const accent = hexToRgba(theme.borderPrimary, 175);
   fillRect(c, 0, 0, 18, 18, bg);
   strokeRect(c, 0, 0, 18, 18, 1, border);
-  // Subtle top-left bevel
-  fillRect(c, 1, 1, 16, 1, hexToRgba("#000000", 110));
-  fillRect(c, 1, 1, 1, 16, hexToRgba("#000000", 110));
+  fillRect(c, 1, 1, 16, 1, hexToRgba("#000000", 125));
+  fillRect(c, 1, 1, 1, 16, hexToRgba("#000000", 125));
+  fillRect(c, 1, 16, 16, 1, hexToRgba(theme.borderPrimary, 75));
+  fillRect(c, 16, 1, 1, 16, hexToRgba(theme.borderPrimary, 75));
   if (theme.id !== "VANILLA_CLASSIC") {
     setPixel(c, 1, 1, accent);
     setPixel(c, 16, 1, accent);
@@ -497,36 +661,50 @@ function drawHighlightSlot(theme) {
   const c = createCanvas(18, 18);
   fillRect(c, 1, 1, 16, 16, hexToRgba(theme.slotHover));
   strokeRect(c, 0, 0, 18, 18, 1, hexToRgba(theme.borderPrimary));
+  strokeRect(c, 1, 1, 16, 16, 1, hexToRgba(theme.borderSecondary, 180));
   return c;
 }
 
 function drawHotbarSlot(theme) {
   const c = createCanvas(20, 22);
-  fillRect(c, 0, 0, 20, 22, hexToRgba(theme.panelBg, 215));
-  fillRect(c, 0, 0, 20, 2, hexToRgba(theme.borderPrimary, 200));
-  fillRect(c, 0, 20, 20, 2, hexToRgba(theme.borderSecondary, 200));
-  strokeRect(c, 1, 2, 18, 18, 1, hexToRgba(theme.slotBorder, 190));
+  fillRect(c, 0, 0, 20, 22, hexToRgba(theme.panelBg, 228));
+  fillRect(c, 0, 0, 20, 1, hexToRgba("#04070D", 230));
+  fillRect(c, 0, 21, 20, 1, hexToRgba("#04070D", 230));
+  fillRect(c, 0, 1, 20, 1, hexToRgba(theme.borderPrimary, 235));
+  fillRect(c, 0, 20, 20, 1, hexToRgba(theme.borderSecondary, 215));
+  strokeRect(c, 1, 2, 18, 18, 1, hexToRgba(theme.slotBorder, 195));
+  fillRect(c, 2, 3, 16, 16, hexToRgba(theme.slotBg, 185));
   return c;
 }
 
 function drawHotbarCap(theme, left) {
-  const c = createCanvas(2, 22);
-  fillRect(c, 0, 0, 2, 22, hexToRgba(theme.borderPrimary));
-  fillRect(c, left ? 1 : 0, 2, 1, 18, hexToRgba(theme.borderSecondary));
+  const c = createCanvas(1, 22);
+  fillRect(c, 0, 0, 1, 22, hexToRgba("#04070D", 240));
+  fillRect(c, 0, 1, 1, 20, hexToRgba(theme.borderPrimary, 255));
+  if (!left) {
+    setPixel(c, 0, 20, hexToRgba(theme.borderSecondary, 240));
+  }
   return c;
 }
 
-function drawSelectedHotbarSlot(theme) {
-  const c = createCanvas(24, 24);
+function drawSelectedHotbarSlot(theme, height = 24) {
+  const c = createCanvas(24, height);
   const col = hexToRgba(theme.activeSlot);
-  const glow = hexToRgba(theme.borderPrimary, 160);
-  strokeRect(c, 0, 0, 24, 24, 1, glow);
-  strokeRect(c, 1, 1, 22, 22, 2, col);
-  // Corner notches
+  const glow = hexToRgba(theme.borderPrimary, 190);
+  fillRect(c, 2, 2, 20, height - 4, hexToRgba(theme.borderPrimary, 45));
+  strokeRect(c, 0, 0, 24, height, 1, glow);
+  strokeRect(c, 1, 1, 22, height - 2, 2, col);
   fillRect(c, 0, 0, 4, 4, col);
   fillRect(c, 20, 0, 4, 4, col);
-  fillRect(c, 0, 20, 4, 4, col);
-  fillRect(c, 20, 20, 4, 4, col);
+  fillRect(c, 0, height - 4, 4, 4, col);
+  fillRect(c, 20, height - 4, 4, 4, col);
+  return c;
+}
+
+function drawHotbarOffhand(theme) {
+  const c = createCanvas(29, 24);
+  const slot = drawPanelNineSlice(theme, 22, 22, true, true);
+  blitRegion(c, slot, 0, 1);
   return c;
 }
 
@@ -534,171 +712,250 @@ function drawButtonTexture(theme, state = "normal", w = 32, h = 20) {
   const c = createCanvas(w, h);
   const bgHex = state === "hover" ? theme.buttonHover : (state === "pressed" ? theme.buttonPressed : theme.buttonBg);
   const borderHex = state === "hover" ? theme.borderSecondary : theme.borderPrimary;
-  fillRect(c, 0, 0, w, h, hexToRgba(bgHex, 238));
-  strokeRect(c, 0, 0, w, h, 1, hexToRgba("#05070D", 230));
-  strokeRect(c, 1, 1, w - 2, h - 2, 1, hexToRgba(borderHex, state === "disabled" ? 100 : 240));
+  fillRect(c, 0, 0, w, h, hexToRgba(bgHex, 242));
+  strokeRect(c, 0, 0, w, h, 1, hexToRgba("#04070D", 235));
+  strokeRect(c, 1, 1, w - 2, h - 2, 1, hexToRgba(borderHex, state === "disabled" ? 105 : 245));
   if (state === "hover" && theme.id !== "VANILLA_CLASSIC") {
-    fillRect(c, 2, 2, w - 4, 1, hexToRgba("#FFFFFF", 60));
+    fillRect(c, 2, 2, w - 4, 1, hexToRgba("#FFFFFF", 70));
   }
   return c;
 }
 
-// Java Edition Container Textures (256x256 standard sheet, 176x166 window area)
-function drawJavaContainerSheet(theme, kind) {
-  const c = createCanvas(256, 256);
-  const winW = kind === "generic_54" ? 176 : 176;
-  const winH = kind === "generic_54" ? 222 : 166;
-  const panel = drawPanelNineSlice(theme, winW, winH, true);
-  // Blit panel into top-left of 256x256
-  for (let y = 0; y < winH; y++) {
-    for (let x = 0; x < winW; x++) {
-      const idx = (y * winW + x) * 4;
-      setPixel(c, x, y, [panel.data[idx], panel.data[idx + 1], panel.data[idx + 2], panel.data[idx + 3]]);
-    }
+function drawTabTexture(theme, front, hover, w = 16, h = 16) {
+  const c = createCanvas(w, h);
+  const bg = hexToRgba(front ? (hover ? theme.buttonHover : theme.panelBg) : (hover ? theme.buttonBg : theme.slotBg), 242);
+  const border = hexToRgba(front ? theme.borderPrimary : (hover ? theme.borderSecondary : theme.slotBorder), 240);
+  fillRect(c, 0, 0, w, h, bg);
+  strokeRect(c, 0, 0, w, h, 1, hexToRgba("#04070D", 235));
+  strokeRect(c, 1, 1, w - 2, h - 2, 1, border);
+  if (front) {
+    fillRect(c, 2, 2, w - 4, 1, hexToRgba(theme.borderSecondary, 210));
   }
+  return c;
+}
 
-  const slot = drawSlotTexture(theme, false);
-  const placeSlot = (sx, sy) => {
-    for (let y = 0; y < 18; y++) {
-      for (let x = 0; x < 18; x++) {
-        const idx = (y * 18 + x) * 4;
-        setPixel(c, sx + x, sy + y, [slot.data[idx], slot.data[idx + 1], slot.data[idx + 2], slot.data[idx + 3]]);
-      }
-    }
-  };
-
-  // Player inventory slots (present in most containers)
-  const invYOffset = kind === "generic_54" ? 140 : 84;
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 9; col++) {
-      placeSlot(7 + col * 18, invYOffset + row * 18);
-    }
-  }
-  for (let col = 0; col < 9; col++) {
-    placeSlot(7 + col * 18, invYOffset + 58);
-  }
-
-  const accent = hexToRgba(theme.borderPrimary);
-  const secondary = hexToRgba(theme.borderSecondary);
-
-  if (kind === "crafting_table") {
-    for (let r = 0; r < 3; r++) {
-      for (let col = 0; col < 3; col++) {
-        placeSlot(29 + col * 18, 16 + r * 18);
-      }
-    }
-    // Output larger slot
-    fillRect(c, 119, 30, 26, 26, hexToRgba(theme.slotBg));
-    strokeRect(c, 119, 30, 26, 26, 2, secondary);
-    // Arrow
-    fillRect(c, 90, 41, 16, 4, accent);
-    fillRect(c, 102, 37, 4, 12, accent);
-    fillRect(c, 106, 39, 4, 8, accent);
-  } else if (kind === "inventory") {
-    for (let a = 0; a < 4; a++) placeSlot(7, 7 + a * 18); // Armor
-    placeSlot(76, 61); // Offhand
-    fillRect(c, 25, 7, 50, 72, hexToRgba("#050812", 220)); // Paperdoll
-    strokeRect(c, 25, 7, 50, 72, 1, accent);
-    for (let r = 0; r < 2; r++) for (let col = 0; col < 2; col++) placeSlot(97 + col * 18, 17 + r * 18);
-    placeSlot(153, 27); // Output
-    fillRect(c, 136, 34, 12, 3, accent);
-  } else if (kind === "generic_54") {
-    for (let r = 0; r < 6; r++) for (let col = 0; col < 9; col++) placeSlot(7 + col * 18, 17 + r * 18);
-  } else if (kind === "furnace") {
-    placeSlot(55, 16);
-    placeSlot(55, 52);
-    fillRect(c, 111, 30, 26, 26, hexToRgba(theme.slotBg));
-    strokeRect(c, 111, 30, 26, 26, 2, secondary);
-    fillRect(c, 80, 41, 18, 4, accent);
-  } else if (kind === "anvil") {
-    placeSlot(26, 46);
-    placeSlot(75, 46);
-    placeSlot(133, 46);
-    fillRect(c, 59, 19, 110, 16, hexToRgba("#050812", 230));
-    strokeRect(c, 59, 19, 110, 16, 1, accent);
-  }
+function drawTiledBackdrop(theme, size = 32) {
+  const c = createCanvas(size, size);
+  const bg = hexToRgba(theme.panelBg, 255);
+  const alt = hexToRgba(theme.panelInner, 255);
+  const dot = hexToRgba(theme.borderPrimary, 36);
+  fillRect(c, 0, 0, size, size, bg);
+  fillRect(c, 0, 0, size, 1, dot);
+  fillRect(c, 0, size / 2, size, 1, alt);
   return c;
 }
 
 // ============================================================================
-// 4. Write Bedrock Resource Pack + Subpacks + JSON UI
+// 4. Write Bedrock Resource Pack + Subpacks + Behavior Pack
 // ============================================================================
 function writeThemeTexturesToDir(texDir, theme) {
-  const nineslice6 = { nineslice_size: 6, base_size: [32, 32] };
-  const nineslice3 = { nineslice_size: 3, base_size: [18, 18] };
-  const nineslice4Btn = { nineslice_size: 4, base_size: [32, 20] };
+  const ns4_16 = { nineslice_size: 4, base_size: [16, 16] };
+  const ns6_32 = { nineslice_size: 6, base_size: [32, 32] };
+  const ns3_18 = { nineslice_size: 3, base_size: [18, 18] };
+  const ns4_btn = { nineslice_size: 4, base_size: [32, 20] };
 
-  const opaquePanel = drawPanelNineSlice(theme, 32, 32, true);
-  const hollowPanel = drawPanelNineSlice(theme, 32, 32, false);
-  for (const name of ["dialog_background_opaque"]) {
-    writePng(path.join(texDir, `${name}.png`), opaquePanel);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), nineslice6);
-  }
-  for (const name of ["dialog_background_hollow_1", "dialog_background_hollow_2", "dialog_background_hollow_3", "dialog_background_hollow_4"]) {
-    writePng(path.join(texDir, `${name}.png`), hollowPanel);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), nineslice6);
+  const opaquePanel16 = drawPanelNineSlice(theme, 16, 16, true, false);
+  const opaquePanel32 = drawPanelNineSlice(theme, 32, 32, true, false);
+  const hollowPanel16 = drawPanelNineSlice(theme, 16, 16, false, false);
+  const thinPanel16 = drawPanelNineSlice(theme, 16, 16, false, true);
+
+  for (const name of [
+    "dialog_background_opaque",
+    "dialog_background_opaque_overlap_bottom",
+    "recipe_back_panel",
+    "toolbar_background",
+    "StoreTopBar"
+  ]) {
+    writePng(path.join(texDir, `${name}.png`), opaquePanel16);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_16);
   }
 
-  const slotNormal = drawSlotTexture(theme, false);
-  const slotInvert = drawSlotTexture(theme, true);
+  for (const name of [
+    "recipe_book_pane_bg",
+    "tooltip_default_background",
+    "tooltip_notification_default_background",
+    "hud_tip_text_background",
+    "effect_background",
+    "text_label_box"
+  ]) {
+    writePng(path.join(texDir, `${name}.png`), opaquePanel32);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns6_32);
+  }
+
+  for (const name of [
+    "dialog_background_hollow_1",
+    "dialog_background_hollow_2",
+    "dialog_background_hollow_3",
+    "dialog_background_hollow_4",
+    "dialog_background_hollow_5",
+    "dialog_background_hollow_6",
+    "dialog_background_hollow_7",
+    "dialog_background_hollow_8"
+  ]) {
+    writePng(path.join(texDir, `${name}.png`), hollowPanel16);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_16);
+  }
+
+  writePng(path.join(texDir, "dialog_background_hollow_4_thin.png"), thinPanel16);
+  writeUtf8NoBom(path.join(texDir, "dialog_background_hollow_4_thin.json"), ns4_16);
+
+  // Pocket inventory & container tiled background (non-nineslice)
+  writePng(path.join(texDir, "bg32.png"), drawTiledBackdrop(theme, 32));
+
+  // Indents / edit boxes / player preview / enchanting panels
+  const slotNormal = drawSlotTexture(theme, "normal");
+  const slotInvert = drawSlotTexture(theme, "invert");
+  const slotDark = drawSlotTexture(theme, "dark");
+  const slotRed = drawSlotTexture(theme, "red");
+  const slotLightBtn = drawSlotTexture(theme, "light_btn");
+  const slotDarkBtn = drawSlotTexture(theme, "dark_btn");
+  const slotSel = drawSlotTexture(theme, "selected");
   const slotHover = drawHighlightSlot(theme);
-  for (const name of ["item_cell", "cell_image", "cell_image_normal"]) {
+
+  for (const name of [
+    "item_cell",
+    "cell_image",
+    "cell_image_normal",
+    "recipe_book_item_bg",
+    "slot_enabled",
+    "player_preview_border",
+    "default_indent",
+    "edit_box_indent"
+  ]) {
     writePng(path.join(texDir, `${name}.png`), slotNormal);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), nineslice3);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns3_18);
   }
-  writePng(path.join(texDir, "cell_image_invert.png"), slotInvert);
-  writeUtf8NoBom(path.join(texDir, "cell_image_invert.json"), nineslice3);
+  for (const name of ["cell_image_invert", "recipe_book_light_button"]) {
+    writePng(path.join(texDir, `${name}.png`), slotLightBtn);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns3_18);
+  }
+  for (const name of ["cell_image_darkgrey", "cell_image_lock", "slot_disabled", "recipe_book_dark_button", "enchanting_dark_background"]) {
+    writePng(path.join(texDir, `${name}.png`), slotDarkBtn);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns3_18);
+  }
+  writePng(path.join(texDir, "cell_image_red.png"), slotRed);
+  writeUtf8NoBom(path.join(texDir, "cell_image_red.json"), ns3_18);
 
-  for (const name of ["highlight_slot", "focus_border_selected"]) {
-    writePng(path.join(texDir, `${name}.png`), slotHover);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), nineslice3);
+  for (const name of [
+    "highlight_slot",
+    "focus_border_selected",
+    "pocket_ui_highlight_slot",
+    "pocket_ui_highlight_selected_slot",
+    "recipe_book_touch_cell_selected",
+    "recipe_book_dark_button_pressed",
+    "slot_enabled_hover",
+    "edit_box_indent_hover",
+    "enchanting_active_background"
+  ]) {
+    writePng(path.join(texDir, `${name}.png`), name.includes("highlight") ? slotHover : slotSel);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns3_18);
   }
 
-  // Hotbar
+  // Classic Tab chrome (Inventory / Crafting / Recipe Book tabs)
+  const tabFront = drawTabTexture(theme, true, false, 16, 16);
+  const tabFrontHover = drawTabTexture(theme, true, true, 16, 16);
+  const tabBack = drawTabTexture(theme, false, false, 16, 16);
+  const tabBackHover = drawTabTexture(theme, false, true, 16, 16);
+  const tabNames = [
+    "TabTopFront", "TabTopFrontLeftMost", "TabTopFrontRightMost",
+    "TabLeftFront", "TabLeftFrontTopMost", "TabLeftFrontBottomMost",
+    "TabRightFront", "TabRightFrontTopMost", "TabRightFrontBottomMost"
+  ];
+  for (const tn of tabNames) {
+    const backName = tn.replace("Front", "Back");
+    writePng(path.join(texDir, `${tn}.png`), tabFront);
+    writeUtf8NoBom(path.join(texDir, `${tn}.json`), ns4_16);
+    writePng(path.join(texDir, `${tn}Hover.png`), tabFrontHover);
+    writeUtf8NoBom(path.join(texDir, `${tn}Hover.json`), ns4_16);
+    writePng(path.join(texDir, `${backName}.png`), tabBack);
+    writeUtf8NoBom(path.join(texDir, `${backName}.json`), ns4_16);
+    writePng(path.join(texDir, `${backName}Hover.png`), tabBackHover);
+    writeUtf8NoBom(path.join(texDir, `${backName}Hover.json`), ns4_16);
+  }
+
+  // Hotbar (exact vanilla Bedrock dims: 20x22 slots, 1x22 caps, 24x24 selection)
   const hbSlot = drawHotbarSlot(theme);
   for (let i = 0; i <= 8; i++) {
     writePng(path.join(texDir, `hotbar_${i}.png`), hbSlot);
   }
   writePng(path.join(texDir, "hotbar_start_cap.png"), drawHotbarCap(theme, true));
   writePng(path.join(texDir, "hotbar_end_cap.png"), drawHotbarCap(theme, false));
-  writePng(path.join(texDir, "selected_hotbar_slot.png"), drawSelectedHotbarSlot(theme));
+  writePng(path.join(texDir, "selected_hotbar_slot.png"), drawSelectedHotbarSlot(theme, 24));
 
-  // Buttons
+  // Buttons across Settings, Inventory, Pause, Recipe Book
   const btnNorm = drawButtonTexture(theme, "normal");
   const btnHover = drawButtonTexture(theme, "hover");
   const btnPress = drawButtonTexture(theme, "pressed");
-  for (const name of ["button_borderless_light", "button_borderless_dark"]) {
+  const btnDis = drawButtonTexture(theme, "disabled");
+  for (const name of [
+    "button_borderless_light",
+    "button_borderless_dark",
+    "recipe_book_button_borderless_light",
+    "NormalButtonStroke",
+    "NormalButtonNoStroke"
+  ]) {
     writePng(path.join(texDir, `${name}.png`), btnNorm);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), nineslice4Btn);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_btn);
   }
-  for (const name of ["button_borderless_lighthover", "button_borderless_darkhover"]) {
+  for (const name of [
+    "button_borderless_lighthover",
+    "button_borderless_darkhover",
+    "recipe_book_button_borderless_lighthover"
+  ]) {
     writePng(path.join(texDir, `${name}.png`), btnHover);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), nineslice4Btn);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_btn);
   }
-  for (const name of ["button_borderless_lightpressed", "button_borderless_darkpressed"]) {
+  for (const name of [
+    "button_borderless_lightpressed",
+    "button_borderless_darkpressed",
+    "recipe_book_button_borderless_lightpressed",
+    "recipe_book_button_borderless_lightpressednohover"
+  ]) {
     writePng(path.join(texDir, `${name}.png`), btnPress);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), nineslice4Btn);
+    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_btn);
   }
+  writePng(path.join(texDir, "disabledButtonNoBorder.png"), btnDis);
+  writeUtf8NoBom(path.join(texDir, "disabledButtonNoBorder.json"), ns4_btn);
 }
 
-function buildGlobalVariables(theme, hotbarOffset, paperdollOffset, layoutLabel) {
+function buildGlobalVariables(theme, hotbarOffset, paperdollOffset) {
+  if (theme.id === "VANILLA_CLASSIC") {
+    return {
+      "$omnihud_hotbar_offset": hotbarOffset,
+      "$omnihud_paperdoll_offset": paperdollOffset
+    };
+  }
+  const brightText = [0.96, 0.98, 1.0];
+  const subtleBright = [0.88, 0.91, 0.96];
   return {
-    "$title_text_color": theme.textTitle,
-    "$body_text_color": theme.textPrimary,
-    "$main_header_text_color": theme.textTitle,
-    "$generic_button_text_color": theme.textPrimary,
-    "$pocket_title_text_color": theme.textTitle,
-    "$light_button_default_text_color": theme.textPrimary,
+    "$title_text_color": brightText,
+    "$pocket_title_text_color": brightText,
+    "$body_text_color": [0.95, 0.97, 1.0],
+    "$main_header_text_color": [1.0, 1.0, 1.0],
+    "$sub_header_text_color": [0.95, 0.97, 1.0],
+    "$generic_button_text_color": brightText,
+    "$light_button_default_text_color": brightText,
     "$light_button_hover_text_color": theme.textAccent,
     "$light_button_pressed_text_color": theme.textAccent,
-    "$dark_button_default_text_color": theme.textPrimary,
+    "$light_button_locked_text_color": [0.68, 0.72, 0.78],
+    "$dark_button_default_text_color": brightText,
     "$dark_button_hover_text_color": theme.textAccent,
     "$dark_button_pressed_text_color": theme.textAccent,
+    "$dark_button_locked_text_color": [0.68, 0.72, 0.78],
+    "$light_toggle_default_text_color": brightText,
+    "$light_toggle_hover_text_color": theme.textAccent,
+    "$light_toggle_checked_default_text_color": theme.textAccent,
+    "$light_toggle_checked_hover_text_color": [1.0, 1.0, 1.0],
+    "$dark_toggle_default_text_color": brightText,
+    "$dark_toggle_hover_text_color": theme.textAccent,
+    "$dark_toggle_checked_default_text_color": theme.textAccent,
+    "$dark_toggle_checked_hover_text_color": [1.0, 1.0, 1.0],
+    "$tab_checked_text_color": theme.textAccent,
+    "$tab_checked_hover_text_color": [1.0, 1.0, 1.0],
+    "$tab_unchecked_text_color": subtleBright,
+    "$tab_unchecked_hover_text_color": [1.0, 1.0, 1.0],
     "$omnihud_hotbar_offset": hotbarOffset,
-    "$omnihud_paperdoll_offset": paperdollOffset,
-    "$omnihud_accent_color": theme.accentRgb,
-    "$omnihud_bg_color": theme.bgRgb,
-    "$omnihud_theme_label": `${theme.label} | ${layoutLabel}`
+    "$omnihud_paperdoll_offset": paperdollOffset
   };
 }
 
@@ -711,46 +968,49 @@ function generateBedrockPacks() {
   writePng(path.join(RP_DIR, "pack_icon.png"), iconCanvas);
   writePng(path.join(BP_DIR, "pack_icon.png"), iconCanvas);
 
+  // IMPORTANT: When multiple subpacks share the same memory_tier (0),
+  // Bedrock automatically selects the LAST subpack in this list by default.
+  // So we place Vanilla first (index 0) and Neon Strike Mobile Pro LAST so it activates immediately!
   const subpacks = [
-    { folder_name: "cyber_neon_ff",   name: "Neon Strike + Free Fire Mobile Pro HUD", theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -18], paperdollOffset: [16, 18], layout: "FF Mobile Pro" },
-    { folder_name: "cyber_neon_claw", name: "Neon Strike + Free Fire 3-4 Finger Claw", theme: THEMES.CYBER_NEON,     hotbarOffset: [0, -28], paperdollOffset: [18, 22], layout: "FF Claw" },
-    { folder_name: "cyber_neon_pc",   name: "Neon Strike + PC Esports HUD",            theme: THEMES.CYBER_NEON,     hotbarOffset: [0, -4],  paperdollOffset: [15, 15], layout: "PC Esports" },
-    { folder_name: "dark_glass",      name: "Obsidian Glass Minimal + Balanced HUD",   theme: THEMES.DARK_GLASS,     hotbarOffset: [0, -8],  paperdollOffset: [15, 15], layout: "Balanced" },
-    { folder_name: "crimson_fire",    name: "Booyah Crimson + Free Fire Mobile Pro",   theme: THEMES.CRIMSON_FIRE,   hotbarOffset: [0, -18], paperdollOffset: [16, 18], layout: "FF Mobile Pro" },
-    { folder_name: "royal_gold",      name: "Royal Fantasy RPG + Balanced HUD",        theme: THEMES.ROYAL_GOLD,     hotbarOffset: [0, -8],  paperdollOffset: [15, 15], layout: "Balanced" },
-    { folder_name: "sakura_pastel",   name: "Sakura Blossom + Balanced HUD",           theme: THEMES.SAKURA_PASTEL,  hotbarOffset: [0, -8],  paperdollOffset: [15, 15], layout: "Balanced" },
-    { folder_name: "vanilla_ff_hud",  name: "Vanilla Theme + Free Fire Mobile Pro",    theme: THEMES.VANILLA_CLASSIC,hotbarOffset: [0, -18], paperdollOffset: [16, 18], layout: "FF Mobile Pro" }
+    { folder_name: "vanilla_mobile",    name: "Vanilla Classic + Mobile HUD",      theme: THEMES.VANILLA_CLASSIC, hotbarOffset: [0, -18], paperdollOffset: [16, 18] },
+    { folder_name: "sakura_pastel",     name: "Sakura Blossom + Balanced HUD",     theme: THEMES.SAKURA_PASTEL,   hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
+    { folder_name: "royal_gold",        name: "Royal Fantasy + Balanced HUD",      theme: THEMES.ROYAL_GOLD,      hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
+    { folder_name: "crimson_fire",      name: "Crimson Blaze + Mobile Pro HUD",    theme: THEMES.CRIMSON_FIRE,    hotbarOffset: [0, -18], paperdollOffset: [16, 18] },
+    { folder_name: "dark_glass",        name: "Obsidian Glass + Balanced HUD",     theme: THEMES.DARK_GLASS,      hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
+    { folder_name: "cyber_neon_pc",     name: "Neon Strike + PC Clean HUD",        theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -4],  paperdollOffset: [15, 15] },
+    { folder_name: "cyber_neon_claw",   name: "Neon Strike + 3-4 Finger Claw HUD", theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -28], paperdollOffset: [18, 22] },
+    { folder_name: "cyber_neon_mobile", name: "Neon Strike + Mobile Pro HUD",      theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -18], paperdollOffset: [16, 18] }
   ];
 
   const rpManifest = {
     format_version: 2,
     header: {
-      name: "OmniHUD Studio - Global UI & Free Fire HUD (1.20-26.x)",
-      description: "All-in-One Free Fire HUD layout + 6 Full-Game UI Themes + Full-Song Music Support (1.20.0 - 26.x). Tap Gear icon to switch Theme & Layout!",
+      name: "OmniHUD Studio (1.20-26.x)",
+      description: "6 Full-Game UI Themes, Custom HUD Layout & Music Support (1.20.0 - 26.x). Tap Gear icon to switch Theme & Layout.",
       uuid: RP_HEADER_UUID,
-      version: [2, 0, 0],
+      version: [2, 2, 0],
       min_engine_version: [1, 20, 0]
     },
     modules: [
       {
         type: "resources",
         uuid: RP_MODULE_UUID,
-        version: [2, 0, 0]
+        version: [2, 2, 0]
       }
     ],
     subpacks: subpacks.map((sp) => ({
       folder_name: sp.folder_name,
       name: sp.name,
-      memory_tier: 1
+      memory_tier: 0
     }))
   };
   writeUtf8NoBom(path.join(RP_DIR, "manifest.json"), rpManifest);
 
-  // Base textures & global variables (default: Cyber Neon FF)
+  // Root fallback textures & global variables (Neon Strike Mobile Pro)
   writeThemeTexturesToDir(path.join(RP_DIR, "textures", "ui"), THEMES.CYBER_NEON);
   writeUtf8NoBom(
     path.join(RP_DIR, "ui", "_global_variables.json"),
-    buildGlobalVariables(THEMES.CYBER_NEON, [0, -18], [16, 18], "FF Mobile Pro")
+    buildGlobalVariables(THEMES.CYBER_NEON, [0, -18], [16, 18])
   );
 
   // Subpacks
@@ -759,538 +1019,25 @@ function generateBedrockPacks() {
     writeThemeTexturesToDir(path.join(spDir, "textures", "ui"), sp.theme);
     writeUtf8NoBom(
       path.join(spDir, "ui", "_global_variables.json"),
-      buildGlobalVariables(sp.theme, sp.hotbarOffset, sp.paperdollOffset, sp.layout)
+      buildGlobalVariables(sp.theme, sp.hotbarOffset, sp.paperdollOffset)
     );
   }
 
-  // ui/_ui_defs.json
   writeUtf8NoBom(path.join(RP_DIR, "ui", "_ui_defs.json"), {
-    ui_defs: [
-      "ui/hud_screen.json",
-      "ui/pause_screen.json"
-    ]
+    ui_defs: ["ui/hud_screen.json"]
   });
 
-  const makeAccentLayer = (ctrlName, toggleName, colorRgb) => ({
-    [ctrlName]: {
-      "type": "panel",
-      "size": ["100%", "100%"],
-      "controls": [
-        {
-          "top_line": {
-            "type": "image",
-            "texture": "textures/ui/White",
-            "color": colorRgb,
-            "alpha": 0.72,
-            "size": ["100%", 2],
-            "anchor_from": "top_middle",
-            "anchor_to": "top_middle"
-          }
-        },
-        {
-          "corner_tl": {
-            "type": "image",
-            "texture": "textures/ui/White",
-            "color": colorRgb,
-            "alpha": 0.92,
-            "size": [18, 2],
-            "offset": [6, 6],
-            "anchor_from": "top_left",
-            "anchor_to": "top_left"
-          }
-        },
-        {
-          "corner_tr": {
-            "type": "image",
-            "texture": "textures/ui/White",
-            "color": colorRgb,
-            "alpha": 0.92,
-            "size": [18, 2],
-            "offset": [-6, 6],
-            "anchor_from": "top_right",
-            "anchor_to": "top_right"
-          }
-        }
-      ],
-      "bindings": [
-        {
-          "binding_type": "view",
-          "source_control_name": toggleName,
-          "source_property_name": "#toggle_state",
-          "target_property_name": "#visible"
-        }
-      ]
-    }
-  });
-
-  const makeCrosshairLayer = (ctrlName, toggleName, colorRgb) => ({
-    [ctrlName]: {
-      "type": "panel",
-      "size": [16, 16],
-      "controls": [
-        {
-          "dot": {
-            "type": "image",
-            "texture": "textures/ui/White",
-            "color": [1.0, 0.22, 0.25],
-            "alpha": 0.95,
-            "size": [2, 2],
-            "anchor_from": "center",
-            "anchor_to": "center"
-          }
-        },
-        {
-          "top_tick": {
-            "type": "image",
-            "texture": "textures/ui/White",
-            "color": colorRgb,
-            "alpha": 0.92,
-            "size": [1, 4],
-            "offset": [0, -5],
-            "anchor_from": "center",
-            "anchor_to": "center"
-          }
-        },
-        {
-          "bot_tick": {
-            "type": "image",
-            "texture": "textures/ui/White",
-            "color": colorRgb,
-            "alpha": 0.92,
-            "size": [1, 4],
-            "offset": [0, 5],
-            "anchor_from": "center",
-            "anchor_to": "center"
-          }
-        },
-        {
-          "left_tick": {
-            "type": "image",
-            "texture": "textures/ui/White",
-            "color": colorRgb,
-            "alpha": 0.92,
-            "size": [4, 1],
-            "offset": [-5, 0],
-            "anchor_from": "center",
-            "anchor_to": "center"
-          }
-        },
-        {
-          "right_tick": {
-            "type": "image",
-            "texture": "textures/ui/White",
-            "color": colorRgb,
-            "alpha": 0.92,
-            "size": [4, 1],
-            "offset": [5, 0],
-            "anchor_from": "center",
-            "anchor_to": "center"
-          }
-        }
-      ],
-      "bindings": [
-        {
-          "binding_type": "view",
-          "source_control_name": toggleName,
-          "source_property_name": "#toggle_state",
-          "target_property_name": "#visible"
-        }
-      ]
-    }
-  });
-
-  // Safe ui/hud_screen.json using modifications & targeted overrides
-  const hudScreenJson = {
+  // Clean ui/hud_screen.json: only shifts Hotbar & Paperdoll cleanly without overlays or pause edits
+  writeUtf8NoBom(path.join(RP_DIR, "ui", "hud_screen.json"), {
     namespace: "hud",
-
-    "centered_gui_elements_at_bottom_middle": {
-      "offset": "$omnihud_hotbar_offset"
+    centered_gui_elements_at_bottom_middle: {
+      offset: "$omnihud_hotbar_offset"
     },
-
-    "hud_player_renderer": {
-      "offset": "$omnihud_paperdoll_offset"
-    },
-
-    "omnihud_accent_frame": {
-      "type": "panel",
-      "size": ["100%", "100%"],
-      "layer": 1,
-      "controls": [
-        makeAccentLayer("accent_neon",    "theme_neon_toggle",    THEMES.CYBER_NEON.accentRgb),
-        makeAccentLayer("accent_glass",   "theme_glass_toggle",   THEMES.DARK_GLASS.accentRgb),
-        makeAccentLayer("accent_crimson", "theme_crimson_toggle", THEMES.CRIMSON_FIRE.accentRgb),
-        makeAccentLayer("accent_gold",    "theme_gold_toggle",    THEMES.ROYAL_GOLD.accentRgb),
-        makeAccentLayer("accent_sakura",  "theme_sakura_toggle",  THEMES.SAKURA_PASTEL.accentRgb)
-      ],
-      "bindings": [
-        {
-          "binding_type": "view",
-          "source_control_name": "toggle_frame_state",
-          "source_property_name": "#toggle_state",
-          "target_property_name": "#visible"
-        }
-      ]
-    },
-
-    "omnihud_crosshair_overlay": {
-      "type": "panel",
-      "size": [16, 16],
-      "anchor_from": "center",
-      "anchor_to": "center",
-      "layer": 15,
-      "controls": [
-        makeCrosshairLayer("cross_neon",    "theme_neon_toggle",    THEMES.CYBER_NEON.accentRgb),
-        makeCrosshairLayer("cross_glass",   "theme_glass_toggle",   THEMES.DARK_GLASS.accentRgb),
-        makeCrosshairLayer("cross_crimson", "theme_crimson_toggle", THEMES.CRIMSON_FIRE.accentRgb),
-        makeCrosshairLayer("cross_gold",    "theme_gold_toggle",    THEMES.ROYAL_GOLD.accentRgb),
-        makeCrosshairLayer("cross_sakura",  "theme_sakura_toggle",  THEMES.SAKURA_PASTEL.accentRgb)
-      ],
-      "bindings": [
-        {
-          "binding_type": "view",
-          "source_control_name": "toggle_crosshair_state",
-          "source_property_name": "#toggle_state",
-          "target_property_name": "#visible"
-        }
-      ]
-    },
-
-    "omnihud_live_badge": {
-      "type": "panel",
-      "size": [190, 22],
-      "anchor_from": "top_left",
-      "anchor_to": "top_left",
-      "offset": [8, 8],
-      "layer": 12,
-      "controls": [
-        {
-          "bg": {
-            "type": "image",
-            "texture": "textures/ui/dialog_background_hollow_1",
-            "size": ["100%", "100%"]
-          }
-        },
-        {
-          "label": {
-            "type": "label",
-            "text": "#text",
-            "color": "$omnihud_accent_color",
-            "font_scale_factor": 0.85,
-            "shadow": true,
-            "anchor_from": "left_middle",
-            "anchor_to": "left_middle",
-            "offset": [8, 0],
-            "$omnihud_prefix": "OMNIHUD:",
-            "controls": [
-              {
-                "data_control": {
-                  "type": "panel",
-                  "size": [0, 0],
-                  "property_bag": {
-                    "#preserved_text": "OMNIHUD:OmniHUD Ready"
-                  },
-                  "bindings": [
-                    { "binding_name": "#hud_title_text_string" },
-                    {
-                      "binding_name": "#hud_title_text_string",
-                      "binding_name_override": "#preserved_text",
-                      "binding_condition": "visibility_changed"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_property_name": "(not (#hud_title_text_string = #preserved_text) and not ((#hud_title_text_string - $omnihud_prefix) = #hud_title_text_string))",
-                      "target_property_name": "#visible"
-                    }
-                  ]
-                }
-              }
-            ],
-            "bindings": [
-              {
-                "binding_type": "view",
-                "source_control_name": "data_control",
-                "source_property_name": "(#preserved_text - $omnihud_prefix)",
-                "target_property_name": "#text"
-              }
-            ]
-          }
-        }
-      ],
-      "bindings": [
-        {
-          "binding_type": "view",
-          "source_control_name": "toggle_badge_state",
-          "source_property_name": "#toggle_state",
-          "target_property_name": "#visible"
-        }
-      ]
-    },
-
-    "omnihud_quick_drawer": {
-      "type": "stack_panel",
-      "orientation": "vertical",
-      "size": [146, "100%c"],
-      "anchor_from": "top_right",
-      "anchor_to": "top_right",
-      "offset": [-8, 30],
-      "layer": 25,
-      "controls": [
-        {
-          "header": {
-            "type": "image",
-            "texture": "textures/ui/dialog_background_opaque",
-            "size": ["100%", 20],
-            "controls": [
-              {
-                "title": {
-                  "type": "label",
-                  "text": "OmniHUD Quick Menu",
-                  "color": "$title_text_color",
-                  "font_scale_factor": 0.85,
-                  "anchor_from": "center",
-                  "anchor_to": "center"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "toggle_frame_state@common.toggle": {
-            "size": ["100%", 20],
-            "$toggle_view_binding_name": "toggle_frame_state",
-            "$toggle_default_state": true,
-            "$button_text": "HUD Accent Frame"
-          }
-        },
-        {
-          "toggle_crosshair_state@common.toggle": {
-            "size": ["100%", 20],
-            "$toggle_view_binding_name": "toggle_crosshair_state",
-            "$toggle_default_state": false,
-            "$button_text": "FreeFire Crosshair"
-          }
-        },
-        {
-          "toggle_badge_state@common.toggle": {
-            "size": ["100%", 20],
-            "$toggle_view_binding_name": "toggle_badge_state",
-            "$toggle_default_state": true,
-            "$button_text": "Status / Theme Badge"
-          }
-        },
-        {
-          "theme_neon_toggle@common.toggle": {
-            "size": ["100%", 18],
-            "$radio_toggle_group": true,
-            "$toggle_name": "omnihud_hud_theme",
-            "$toggle_view_binding_name": "theme_neon_toggle",
-            "$toggle_default_state": true,
-            "$button_text": "Theme: Neon Strike"
-          }
-        },
-        {
-          "theme_glass_toggle@common.toggle": {
-            "size": ["100%", 18],
-            "$radio_toggle_group": true,
-            "$toggle_name": "omnihud_hud_theme",
-            "$toggle_view_binding_name": "theme_glass_toggle",
-            "$toggle_default_state": false,
-            "$button_text": "Theme: Obsidian Glass"
-          }
-        },
-        {
-          "theme_crimson_toggle@common.toggle": {
-            "size": ["100%", 18],
-            "$radio_toggle_group": true,
-            "$toggle_name": "omnihud_hud_theme",
-            "$toggle_view_binding_name": "theme_crimson_toggle",
-            "$toggle_default_state": false,
-            "$button_text": "Theme: Booyah Crimson"
-          }
-        },
-        {
-          "theme_gold_toggle@common.toggle": {
-            "size": ["100%", 18],
-            "$radio_toggle_group": true,
-            "$toggle_name": "omnihud_hud_theme",
-            "$toggle_view_binding_name": "theme_gold_toggle",
-            "$toggle_default_state": false,
-            "$button_text": "Theme: Royal Gold"
-          }
-        },
-        {
-          "theme_sakura_toggle@common.toggle": {
-            "size": ["100%", 18],
-            "$radio_toggle_group": true,
-            "$toggle_name": "omnihud_hud_theme",
-            "$toggle_view_binding_name": "theme_sakura_toggle",
-            "$toggle_default_state": false,
-            "$button_text": "Theme: Sakura Blossom"
-          }
-        },
-        {
-          "tip": {
-            "type": "label",
-            "text": "$omnihud_theme_label",
-            "color": "$omnihud_accent_color",
-            "font_scale_factor": 0.72,
-            "size": ["100%", 14]
-          }
-        }
-      ],
-      "bindings": [
-        {
-          "binding_type": "view",
-          "source_control_name": "omnihud_gear_toggle",
-          "source_property_name": "#toggle_state",
-          "target_property_name": "#visible"
-        }
-      ]
-    },
-
-    "omnihud_gear_button@common.toggle": {
-      "size": [22, 22],
-      "anchor_from": "top_right",
-      "anchor_to": "top_right",
-      "offset": [-6, 6],
-      "layer": 30,
-      "$toggle_view_binding_name": "omnihud_gear_toggle",
-      "$toggle_default_state": false,
-      "$button_text": "HUD"
-    },
-
-    "root_panel": {
-      "modifications": [
-        {
-          "array_name": "controls",
-          "operation": "insert_back",
-          "value": [
-            { "omnihud_accent_frame@hud.omnihud_accent_frame": {} },
-            { "omnihud_crosshair_overlay@hud.omnihud_crosshair_overlay": {} },
-            { "omnihud_live_badge@hud.omnihud_live_badge": {} },
-            { "omnihud_quick_drawer@hud.omnihud_quick_drawer": {} },
-            { "omnihud_gear_button@hud.omnihud_gear_button": {} }
-          ]
-        }
-      ]
+    hud_player_renderer: {
+      offset: "$omnihud_paperdoll_offset"
     }
-  };
-  writeUtf8NoBom(path.join(RP_DIR, "ui", "hud_screen.json"), hudScreenJson);
+  });
 
-  // Safe ui/pause_screen.json
-  const pauseScreenJson = {
-    namespace: "pause",
-
-    "omnihud_pause_toggle@common.toggle": {
-      "size": [110, 22],
-      "anchor_from": "top_right",
-      "anchor_to": "top_right",
-      "offset": [-10, 10],
-      "layer": 40,
-      "$toggle_view_binding_name": "omnihud_pause_modal_toggle",
-      "$toggle_default_state": false,
-      "$button_text": "OmniHUD Studio"
-    },
-
-    "omnihud_pause_modal": {
-      "type": "image",
-      "texture": "textures/ui/dialog_background_opaque",
-      "size": [260, 155],
-      "anchor_from": "center",
-      "anchor_to": "center",
-      "layer": 60,
-      "controls": [
-        {
-          "content": {
-            "type": "stack_panel",
-            "orientation": "vertical",
-            "size": ["100% - 16px", "100% - 16px"],
-            "anchor_from": "center",
-            "anchor_to": "center",
-            "controls": [
-              {
-                "header": {
-                  "type": "label",
-                  "text": "OmniHUD Studio - Theme & Free Fire HUD",
-                  "color": "$title_text_color",
-                  "size": ["100%", 16]
-                }
-              },
-              {
-                "active_theme": {
-                  "type": "label",
-                  "text": "$omnihud_theme_label",
-                  "color": "$omnihud_accent_color",
-                  "font_scale_factor": 0.9,
-                  "size": ["100%", 14]
-                }
-              },
-              {
-                "guide_1": {
-                  "type": "label",
-                  "text": "1) Global Theme/Layout: Settings -> Global Resources -> OmniHUD -> Gear Icon",
-                  "color": "$body_text_color",
-                  "font_scale_factor": 0.8,
-                  "size": ["100%", 24]
-                }
-              },
-              {
-                "guide_2": {
-                  "type": "label",
-                  "text": "2) Drag Touch Buttons: Settings -> Touch -> Customize Controls",
-                  "color": "$body_text_color",
-                  "font_scale_factor": 0.8,
-                  "size": ["100%", 22]
-                }
-              },
-              {
-                "guide_3": {
-                  "type": "label",
-                  "text": "3) Live Add-On Menu: Use [OmniHUD Tuner] item or /scriptevent omnihud:menu",
-                  "color": "$body_text_color",
-                  "font_scale_factor": 0.8,
-                  "size": ["100%", 24]
-                }
-              },
-              {
-                "close_tip": {
-                  "type": "label",
-                  "text": "(Tap 'OmniHUD Studio' top-right again to close)",
-                  "color": "$omnihud_accent_color",
-                  "font_scale_factor": 0.78,
-                  "size": ["100%", 14]
-                }
-              }
-            ]
-          }
-        }
-      ],
-      "bindings": [
-        {
-          "binding_type": "view",
-          "source_control_name": "omnihud_pause_modal_toggle",
-          "source_property_name": "#toggle_state",
-          "target_property_name": "#visible"
-        }
-      ]
-    },
-
-    "pause_screen_content": {
-      "modifications": [
-        {
-          "array_name": "controls",
-          "operation": "insert_back",
-          "value": [
-            { "omnihud_pause_toggle@pause.omnihud_pause_toggle": {} },
-            { "omnihud_pause_modal@pause.omnihud_pause_modal": {} }
-          ]
-        }
-      ]
-    }
-  };
-  writeUtf8NoBom(path.join(RP_DIR, "ui", "pause_screen.json"), pauseScreenJson);
-
-  // Also put item icon texture in RP so omnihud:tuner displays properly
   writePng(path.join(RP_DIR, "textures", "items", "omnihud_tuner.png"), generateModIcon(32));
   writeUtf8NoBom(path.join(RP_DIR, "textures", "item_texture.json"), {
     resource_pack_name: "omnihud",
@@ -1316,15 +1063,15 @@ function generateBedrockPacks() {
   });
 
   // ==========================================================================
-  // Behavior Pack (Script API 2.0.0 + Custom Item)
+  // Behavior Pack (Zero-Lag Cached Script API 2.0.0 + Custom Item)
   // ==========================================================================
   const bpManifest = {
     format_version: 2,
     header: {
-      name: "OmniHUD Studio - Behavior & Live HUD Controller",
-      description: "Live Free Fire HUD Customizer, Crosshair, Coordinates/Speed Bar & Theme Controller via @minecraft/server-ui.",
+      name: "OmniHUD Studio - Behavior Controller",
+      description: "Custom HUD Layout, Theme & Music Controller via @minecraft/server-ui.",
       uuid: BP_HEADER_UUID,
-      version: [1, 0, 0],
+      version: [2, 2, 0],
       min_engine_version: [1, 21, 90]
     },
     modules: [
@@ -1342,18 +1089,9 @@ function generateBedrockPacks() {
       }
     ],
     dependencies: [
-      {
-        module_name: "@minecraft/server",
-        version: "2.0.0"
-      },
-      {
-        module_name: "@minecraft/server-ui",
-        version: "2.0.0"
-      },
-      {
-        uuid: RP_HEADER_UUID,
-        version: [2, 0, 0]
-      }
+      { module_name: "@minecraft/server", version: "2.0.0" },
+      { module_name: "@minecraft/server-ui", version: "2.0.0" },
+      { uuid: RP_HEADER_UUID, version: [2, 2, 0] }
     ]
   };
   writeUtf8NoBom(path.join(BP_DIR, "manifest.json"), bpManifest);
@@ -1363,15 +1101,13 @@ function generateBedrockPacks() {
     "minecraft:item": {
       description: {
         identifier: "omnihud:tuner",
-        menu_category: {
-          category: "equipment"
-        }
+        menu_category: { category: "equipment" }
       },
       components: {
         "minecraft:icon": "omnihud_tuner",
         "minecraft:max_stack_size": 1,
         "minecraft:display_name": {
-          value: "§b⚙ ตั้งค่า OmniHUD Studio"
+          value: "§b[OmniHUD] ตั้งค่า HUD & ธีม"
         }
       }
     }
@@ -1380,18 +1116,13 @@ function generateBedrockPacks() {
   writeUtf8NoBom(path.join(BP_DIR, "recipes", "omnihud_tuner.json"), {
     format_version: "1.20.10",
     "minecraft:recipe_shapeless": {
-      description: {
-        identifier: "omnihud:tuner_recipe"
-      },
+      description: { identifier: "omnihud:tuner_recipe" },
       tags: ["crafting_table", "inventory"],
       ingredients: [
         { item: "minecraft:stick" },
         { item: "minecraft:dirt" }
       ],
-      result: {
-        item: "omnihud:tuner",
-        count: 1
-      }
+      result: { item: "omnihud:tuner", count: 1 }
     }
   });
 
@@ -1403,22 +1134,23 @@ const RECEIVED_PROP = "omnihud:received_tuner";
 const PLAYLIST_PROP = "omnihud:playlist";
 
 const THEMES = [
-  { id: "CYBER_NEON",     label: "§bNeon Strike (Free Fire Esports)" },
-  { id: "DARK_GLASS",     label: "§fObsidian Glass Minimal" },
-  { id: "CRIMSON_FIRE",   label: "§cBooyah Crimson" },
-  { id: "ROYAL_GOLD",     label: "§6Royal Fantasy RPG" },
+  { id: "CYBER_NEON",     label: "§bNeon Strike" },
+  { id: "DARK_GLASS",     label: "§fObsidian Glass" },
+  { id: "CRIMSON_FIRE",   label: "§cCrimson Blaze" },
+  { id: "ROYAL_GOLD",     label: "§6Royal Gold" },
   { id: "SAKURA_PASTEL",  label: "§dSakura Blossom" },
   { id: "VANILLA_CLASSIC",label: "§7Vanilla Classic" }
 ];
 
 const PRESETS = [
-  { id: "FF_2_FINGER", label: "Free Fire 2 นิ้ว (มือถือมาตรฐาน)", hotbarY: -18, scale: 100 },
-  { id: "FF_3_CLAW",   label: "Free Fire 3 นิ้ว Claw",          hotbarY: -26, scale: 95 },
-  { id: "FF_4_CLAW",   label: "Free Fire 4 นิ้ว Pro Esports",    hotbarY: -32, scale: 90 },
-  { id: "PC_ESPORTS",  label: "PC Esports (ขอบล่างคมชัด)",      hotbarY: -4,  scale: 100 }
+  { id: "MOBILE_2",    label: "มือถือ 2 นิ้ว",      hotbarY: -18, scale: 100 },
+  { id: "MOBILE_CLAW", label: "มือถือ 3 นิ้ว (Claw)", hotbarY: -26, scale: 95 },
+  { id: "MOBILE_PRO",  label: "มือถือ 4 นิ้ว (Pro)",  hotbarY: -32, scale: 90 },
+  { id: "PC_CLEAN",    label: "คอมพิวเตอร์ (PC)",    hotbarY: -4,  scale: 100 }
 ];
 
-const CROSSHAIRS = ["Default", "Free Fire Red Dot", "Cyber Circle", "Pro Cross"];
+const CROSSHAIRS = ["ปกติ", "Red Dot", "Cyber Circle", "Tactical Cross"];
+const configCache = new Map();
 
 function defaultConfig() {
   return {
@@ -1426,12 +1158,31 @@ function defaultConfig() {
     presetIndex: 0,
     hotbarOffsetY: -18,
     hudScale: 100,
-    crosshairIndex: 1,
-    showLiveBar: true,
-    showCoords: true,
-    showSpeed: true,
+    crosshairIndex: 0,
+    showLiveBar: false,
+    showCoords: false,
+    showSpeed: false,
     nowPlaying: ""
   };
+}
+
+function loadConfig(player) {
+  const cached = configCache.get(player.id);
+  if (cached) return cached;
+  let cfg = defaultConfig();
+  try {
+    const raw = player.getDynamicProperty(CONFIG_PROP);
+    if (typeof raw === "string") {
+      cfg = { ...cfg, ...JSON.parse(raw) };
+    }
+  } catch {}
+  configCache.set(player.id, cfg);
+  return cfg;
+}
+
+function saveConfig(player, cfg) {
+  configCache.set(player.id, cfg);
+  player.setDynamicProperty(CONFIG_PROP, JSON.stringify(cfg));
 }
 
 function loadPlaylist(player) {
@@ -1452,84 +1203,43 @@ function savePlaylist(player, list) {
   player.setDynamicProperty(PLAYLIST_PROP, JSON.stringify(list.slice(0, 8)));
 }
 
-function loadConfig(player) {
-  try {
-    const raw = player.getDynamicProperty(CONFIG_PROP);
-    if (typeof raw === "string") {
-      return { ...defaultConfig(), ...JSON.parse(raw) };
-    }
-  } catch {}
-  return defaultConfig();
-}
-
-function saveConfig(player, cfg) {
-  player.setDynamicProperty(CONFIG_PROP, JSON.stringify(cfg));
-  pushHudState(player, cfg);
-}
-
-function pushHudState(player, cfg) {
-  const theme = THEMES[cfg.themeIndex] || THEMES[0];
-  const preset = PRESETS[cfg.presetIndex] || PRESETS[0];
-  try {
-    player.onScreenDisplay.setTitle(\`OMNIHUD:\${theme.label} §7| \${preset.label}\`, {
-      stayDuration: 40,
-      fadeInDuration: 0,
-      fadeOutDuration: 0
-    });
-  } catch {}
-}
-
 async function openMainMenu(player) {
   const cfg = loadConfig(player);
   const theme = THEMES[cfg.themeIndex] || THEMES[0];
   const preset = PRESETS[cfg.presetIndex] || PRESETS[0];
 
   const form = new ActionFormData()
-    .title("§b§l⚙ OmniHUD Studio")
-    .body(
-      \`§fธีมปัจจุบัน: \${theme.label}\\n\` +
-      \`§fรูปแบบ HUD: §e\${preset.label}\\n\` +
-      \`§fHotbar Y: §a\${cfg.hotbarOffsetY}px §7| §fScale: §a\${cfg.hudScale}%\\n\` +
-      \`§7เลือกเมนูที่ต้องการปรับแต่งด้านล่าง:\`
-    )
-    .button("🎯 ปรับแต่ง HUD แบบ Free Fire\\n§7(ตำแหน่ง Hotbar, ขนาด, Crosshair, Preset)")
-    .button("🎨 เลือกธีม UI ทั้งเกม (6 ธีม)\\n§7(เปลี่ยนสีสัน Live HUD & วิธีตั้ง Subpack)")
-    .button("🎵 เปิดเพลง YouTube & เพลงเต็มในเกม\\n§7(บันทึกเพลย์ลิสต์ + เล่น Track เต็มเพลง)")
-    .button("📱 คู่มือลากปุ่มสัมผัสบนมือถือ\\n§7(Touch Drag Controls + แถบสถานะ)");
+    .title("§b§l[OmniHUD Studio]")
+    .body(\`§fTheme: \${theme.label} §7| §fHUD: §e\${preset.label}\`)
+    .button("§b» 1. ธีม UI ทั้งเกม (Themes)")
+    .button("§e» 2. ปรับตำแหน่ง HUD (Layout)")
+    .button("§d» 3. เพลง YouTube (Music)")
+    .button("§a» 4. ย้ายปุ่มบนมือถือ (Touch)");
 
   const res = await form.show(player);
   if (res.canceled) return;
 
-  if (res.selection === 0) {
-    await openHudCustomizer(player);
-  } else if (res.selection === 1) {
-    await openThemeSelector(player);
-  } else if (res.selection === 2) {
-    await openMusicMenu(player);
-  } else if (res.selection === 3) {
-    await openTouchGuide(player);
-  }
+  if (res.selection === 0) await openThemeGuide(player);
+  else if (res.selection === 1) await openHudCustomizer(player);
+  else if (res.selection === 2) await openMusicMenu(player);
+  else if (res.selection === 3) await openTouchGuide(player);
 }
 
 async function openMusicMenu(player) {
   const cfg = loadConfig(player);
   const list = loadPlaylist(player);
-  const nowStr = cfg.nowPlaying ? \`§a\${cfg.nowPlaying}\` : "§7ยังไม่ได้เลือกเพลง";
+  const nowStr = cfg.nowPlaying ? \`§a\${cfg.nowPlaying}\` : "§7ไม่มีเพลง";
 
   const form = new ActionFormData()
-    .title("🎵 OmniHUD YouTube & Full-Song Music")
-    .body(
-      \`§fเพลงปัจจุบัน: \${nowStr}\\n\` +
-      "§7• สำหรับลิงก์ YouTube: วางลิงก์เก็บในเพลย์ลิสต์ด้านล่าง แล้วเปิดฟังเต็มเพลงผ่านหน้าเว็บ OmniHUD Companion บนมือถือ/คอม\\n" +
-      "§7• สำหรับเล่นเสียงในเกมโดยตรง: สร้างแพ็กเพลง .mcpack จากหน้าเว็บแล้วกดปุ่ม Track 1-5 ด้านล่างได้เลย!"
-    )
-    .button("➕ ใส่ลิงก์ YouTube ใหม่เข้าเพลย์ลิสต์")
-    .button("▶ เล่นเพลงในเกม Track 1 (omnihud.music.track1)")
-    .button("▶ เล่นเพลงในเกม Track 2 (omnihud.music.track2)")
-    .button("⏹ หยุดเพลงทั้งหมด");
+    .title("§d[OmniHUD Music] YouTube & Track")
+    .body(\`§fกำลังเล่น: \${nowStr}\`)
+    .button("+ เพิ่มลิงก์ YouTube (Add URL)")
+    .button("> เล่น Track 1 (Play)")
+    .button("> เล่น Track 2 (Play)")
+    .button("■ หยุดเพลง (Stop)");
 
   for (const item of list.slice(0, 5)) {
-    form.button(\`🎵 \${item.name}\\n§7\${item.url}\`);
+    form.button(\`[♪] \${item.name}\`);
   }
 
   const res = await form.show(player);
@@ -1537,9 +1247,9 @@ async function openMusicMenu(player) {
 
   if (res.selection === 0) {
     const addForm = new ModalFormData()
-      .title("➕ เพิ่มลิงก์เพลง YouTube")
-      .textField("ชื่อเพลง", "เช่น NCS - On & On", "")
-      .textField("ลิงก์ YouTube", "https://www.youtube.com/watch?v=...", "");
+      .title("+ เพิ่มลิงก์ YouTube")
+      .textField("ชื่อเพลง (Song Title)", "ชื่อเพลง", "")
+      .textField("ลิงก์ YouTube (URL)", "https://www.youtube.com/watch?v=...", "");
     const addRes = await addForm.show(player);
     if (!addRes.canceled) {
       const [nameVal, urlVal] = addRes.formValues;
@@ -1550,7 +1260,6 @@ async function openMusicMenu(player) {
         savePlaylist(player, list);
         cfg.nowPlaying = name;
         saveConfig(player, cfg);
-        player.sendMessage(\`§b[OmniHUD] §aบันทึกเพลง §f\${name} §aแล้ว! เปิดฟังเต็มเพลงได้ที่ §eOmniHUD Web Player §a(พร้อมขึ้นแถบ HUD)\`);
       }
     }
     return;
@@ -1561,12 +1270,9 @@ async function openMusicMenu(player) {
     try {
       player.runCommand("stopsound @s");
       player.playSound(\`omnihud.music.track\${trackNo}\`, { volume: 1.0, pitch: 1.0 });
-      cfg.nowPlaying = \`In-Game Full Track #\${trackNo}\`;
+      cfg.nowPlaying = \`Track #\${trackNo}\`;
       saveConfig(player, cfg);
-      player.sendMessage(\`§b[OmniHUD] §aกำลังเล่นเสียงเต็มเพลง §fomnihud.music.track\${trackNo}\`);
-    } catch {
-      player.sendMessage("§cยังไม่ได้ใส่ไฟล์เพลง Custom Music .mcpack (สร้างได้ที่หน้าเว็บ OmniHUD!)");
-    }
+    } catch {}
     return;
   }
 
@@ -1574,7 +1280,6 @@ async function openMusicMenu(player) {
     try { player.runCommand("stopsound @s"); } catch {}
     cfg.nowPlaying = "";
     saveConfig(player, cfg);
-    player.sendMessage("§b[OmniHUD] §eหยุดเพลงแล้ว");
     return;
   }
 
@@ -1582,21 +1287,20 @@ async function openMusicMenu(player) {
   if (picked) {
     cfg.nowPlaying = picked.name;
     saveConfig(player, cfg);
-    player.sendMessage(\`§b[OmniHUD] §aตั้งเพลงบน HUD: §f\${picked.name} §7(\${picked.url})\`);
   }
 }
 
 async function openHudCustomizer(player) {
   const cfg = loadConfig(player);
   const form = new ModalFormData()
-    .title("🎯 ปรับแต่ง HUD แบบ Free Fire")
-    .dropdown("รูปแบบ Layout (Preset)", PRESETS.map((p) => p.label), cfg.presetIndex)
-    .slider("ตำแหน่งความสูง Hotbar (Y-Offset)", -40, 20, 2, cfg.hotbarOffsetY)
-    .slider("ขนาด HUD โดยรวม (%)", 60, 140, 5, cfg.hudScale)
-    .dropdown("รูปแบบเป้าเล็ง (Crosshair)", CROSSHAIRS, cfg.crosshairIndex)
-    .toggle("เปิดแถบข้อมูล Live Actionbar (พิกัด/ความเร็ว/ธีม)", cfg.showLiveBar)
+    .title("§e[OmniHUD Layout] ปรับแต่ง HUD")
+    .dropdown("รูปแบบ Layout Preset", PRESETS.map((p) => p.label), cfg.presetIndex)
+    .slider("ความสูง Hotbar (Y-Offset)", -40, 20, 2, cfg.hotbarOffsetY)
+    .slider("ขนาด HUD Scale (%)", 60, 140, 5, cfg.hudScale)
+    .dropdown("เป้าเล็ง Crosshair", CROSSHAIRS, cfg.crosshairIndex)
+    .toggle("แสดงแถบข้อมูลบนจอ (Info Bar)", cfg.showLiveBar)
     .toggle("แสดงพิกัด X Y Z", cfg.showCoords)
-    .toggle("แสดงความเร็วการเคลื่อนที่ (BPS)", cfg.showSpeed);
+    .toggle("แสดงความเร็ว (Speed)", cfg.showSpeed);
 
   const res = await form.show(player);
   if (res.canceled) return;
@@ -1612,60 +1316,39 @@ async function openHudCustomizer(player) {
   cfg.showSpeed = Boolean(showSpeed);
 
   saveConfig(player, cfg);
-  player.sendMessage(\`§b[OmniHUD] §aบันทึก Layout: §f\${PRESETS[cfg.presetIndex].label} §7(Crosshair: \${CROSSHAIRS[cfg.crosshairIndex]})\`);
 }
 
-async function openThemeSelector(player) {
-  const cfg = loadConfig(player);
+async function openThemeGuide(player) {
   const form = new ActionFormData()
-    .title("🎨 เลือกธีม UI (OmniHUD Themes)")
-    .body(
-      "§fเลือกธีมที่ต้องการให้แสดงบน Live HUD:\\n" +
-      "§7หมายเหตุ: สำหรับเปลี่ยนกรอบกล่อง/โต๊ะคราฟต์/Hotbar ใน Bedrock ให้ตั้งค่าที่ §eGlobal Resources -> OmniHUD -> ปุ่มฟันเฟือง ⚙ §7ด้วยนะครับ"
-    );
-  for (const t of THEMES) {
-    form.button(t.label);
-  }
-
-  const res = await form.show(player);
-  if (res.canceled) return;
-
-  cfg.themeIndex = res.selection;
-  saveConfig(player, cfg);
-  player.sendMessage(\`§b[OmniHUD] §aเปลี่ยนธีม Live HUD เป็น §f\${THEMES[cfg.themeIndex].label} §aแล้ว!\`);
+    .title("§b[OmniHUD Themes] 6 ธีมทั้งเกม")
+    .body("วิธีสลับธีม: ไปที่ Settings -> Global Resources -> กด OmniHUD Studio -> กดไอคอนตั้งค่า (รูปเฟือง) แล้วเลื่อนแถบเลือก 1 ใน 6 ธีมได้ทันที");
+  form.button("ปิด (Close)");
+  await form.show(player);
 }
 
 async function openTouchGuide(player) {
   const form = new ActionFormData()
-    .title("📱 คู่มือปรับตำแหน่งปุ่มบนมือถือ")
-    .body(
-      "§b1. ลากปุ่มโจมตี / กระโดด / ย่อง / เดิน (D-Pad):\\n" +
-      "§f   ไปที่ §eSettings -> Touch -> Customize Controls §fเพื่อลากปุ่มแต่ละปุ่มบนหน้าจอได้อิสระเหมือน Free Fire\\n\\n" +
-      "§b2. เปลี่ยนธีมทั้งเกม (Inventory, Crafting Table, Chest):\\n" +
-      "§f   ไปที่ §eSettings -> Global Resources -> OmniHUD Studio -> ปุ่ม ⚙ §fแล้วเลือก Subpack ธีม + ความสูง Hotbar ที่ต้องการ\\n\\n" +
-      "§b3. เปิดเมนูนี้ได้ทุกเวลา:\\n" +
-      "§f   กดใช้ไอเทม §b⚙ ตั้งค่า OmniHUD §fหรือย่อตัว (Sneak) แล้วกดใช้ §eCompass / Clock §fหรือรัน §a/scriptevent omnihud:menu"
-    )
-    .button("กลับหน้าหลัก");
-
-  const res = await form.show(player);
-  if (!res.canceled) await openMainMenu(player);
+    .title("§a[Touch Controls] ย้ายปุ่มบนมือถือ")
+    .body("ไปที่ Settings -> Touch -> Customize Controls เพื่อลากย้ายตำแหน่งและปรับขนาดปุ่มบนหน้าจอได้อิสระ");
+  form.button("ปิด (Close)");
+  await form.show(player);
 }
 
 world.afterEvents.playerSpawn.subscribe((ev) => {
   const { player, initialSpawn } = ev;
   if (!initialSpawn) return;
-  const cfg = loadConfig(player);
-  pushHudState(player, cfg);
-
+  loadConfig(player);
   if (!player.getDynamicProperty(RECEIVED_PROP)) {
     const inv = player.getComponent("minecraft:inventory")?.container;
     if (inv) {
       inv.addItem(new ItemStack("omnihud:tuner", 1));
       player.setDynamicProperty(RECEIVED_PROP, true);
-      player.sendMessage("§b[OmniHUD] §fได้รับไอเทม §e⚙ ตั้งค่า OmniHUD §fแล้ว! กดใช้เพื่อเปิดเมนูปรับแต่ง HUD แบบ Free Fire");
     }
   }
+});
+
+world.afterEvents.playerLeave.subscribe((ev) => {
+  configCache.delete(ev.playerId);
 });
 
 world.afterEvents.itemUse.subscribe((ev) => {
@@ -1684,7 +1367,9 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
   }
 });
 
+// Zero-overhead background tick: only touches HUD if at least one player enabled showLiveBar
 system.runInterval(() => {
+  if (configCache.size === 0) return;
   for (const player of world.getAllPlayers()) {
     const cfg = loadConfig(player);
     if (!cfg.showLiveBar) continue;
@@ -1699,20 +1384,15 @@ system.runInterval(() => {
       const bps = Math.hypot(vel.x, vel.z) * 20;
       parts.push(\`§7SPD: §b\${bps.toFixed(1)}\`);
     }
-    const ch = CROSSHAIRS[cfg.crosshairIndex];
-    if (ch && ch !== "Default") {
-      parts.push(\`§e[\${ch}]\`);
-    }
     if (cfg.nowPlaying) {
-      parts.push(\`§d🎵 \${cfg.nowPlaying}\`);
+      parts.push(\`§d[♪] \${cfg.nowPlaying}\`);
     }
     player.onScreenDisplay.setActionBar(parts.join(" §8| "));
   }
-}, 10);
+}, 20);
 `;
   writeUtf8NoBom(path.join(BP_DIR, "scripts", "main.js"), bpMainJs);
 
-  // Package both All-In-One .mcaddon (RP+BP) AND Global .mcpack (RP only for multiplayer servers)
   const rpEntries = collectFilesFromDir(RP_DIR);
   writeZipFromFiles(rpEntries, path.join(DIST_BEDROCK, "OmniHUD-Bedrock-GlobalPack.mcpack"));
 
@@ -1721,44 +1401,144 @@ system.runInterval(() => {
     ...collectFilesFromDir(BP_DIR, "OmniHUD_BP")
   ];
   writeZipFromFiles(addonEntries, path.join(DIST_BEDROCK, "OmniHUD-Bedrock-AllInOne.mcaddon"));
-  console.log("Generated Bedrock GlobalPack.mcpack & AllInOne.mcaddon (1.20-26.x + Music)");
+  console.log("Generated Bedrock GlobalPack.mcpack & AllInOne.mcaddon (v2.2.0)");
 }
 
 // ============================================================================
-// 5. Bundle All Theme Textures + Lang/Icon directly inside Java Mod JARs
+// 5. Pixel-Exact Vanilla Recolorer for Java Edition Containers, Recipe Book & Hotbar
 // ============================================================================
+function recolorVanillaGuiPng(vanillaImg, theme) {
+  const out = createCanvas(vanillaImg.w, vanillaImg.h);
+  const cPanel = hexToRgba(theme.panelBg);
+  const cInner = hexToRgba(theme.panelInner);
+  const cSlot = hexToRgba(theme.slotBg);
+  const cSlotShadow = mixRgba(cSlot, [4, 7, 13, 255], 0.55);
+  const cSlotBorder = hexToRgba(theme.slotBorder);
+  const cPrimary = hexToRgba(theme.borderPrimary);
+  const cSecondary = hexToRgba(theme.borderSecondary);
+  const cHighlight = mixRgba(cInner, cPrimary, 0.72);
+  const cOutline = [4, 7, 13, 255];
+  const src = vanillaImg.data;
+  const dst = out.data;
+
+  for (let i = 0; i < src.length; i += 4) {
+    const r = src[i], g = src[i + 1], b = src[i + 2], a = src[i + 3];
+    if (a === 0) continue;
+
+    const maxC = Math.max(r, g, b);
+    const minC = Math.min(r, g, b);
+    if (maxC - minC <= 10) {
+      let mapped;
+      if (r <= 12) {
+        mapped = cOutline;
+      } else if (r >= 40 && r <= 72) {
+        mapped = cSlotShadow;
+      } else if (r > 72 && r <= 112) {
+        mapped = cSlotBorder;
+      } else if (r > 112 && r <= 165) {
+        mapped = cSlot;
+      } else if (r > 165 && r <= 220) {
+        mapped = cPanel;
+      } else if (r > 220) {
+        mapped = cHighlight;
+      } else {
+        mapped = mixRgba(cSlotShadow, cPrimary, r / 255);
+      }
+      dst[i] = mapped[0];
+      dst[i + 1] = mapped[1];
+      dst[i + 2] = mapped[2];
+      dst[i + 3] = a;
+    } else {
+      // Preserve colored sprites (lapis slot, emerald, enchanting glyphs, flame/potion colors)
+      // Gently warm/cool non-gray UI parchment only if needed, or preserve exact artwork
+      dst[i] = r;
+      dst[i + 1] = g;
+      dst[i + 2] = b;
+      dst[i + 3] = a;
+    }
+    void cSecondary;
+  }
+  return out;
+}
+
 function generateJavaPacksAndModAssets() {
   const targets = [JAVA_COMMON_RES, JAVA_263_RES, JAVA_120_RES];
   const iconCanvas = generateModIcon(256);
 
+  // Extract vanilla GUI sheets from cached Minecraft jars
+  const vanilla26Entries = readZipEntriesFromFile(JAR_263, "assets/minecraft/textures/gui/");
+  const vanilla120Entries = readZipEntriesFromFile(JAR_120, "assets/minecraft/textures/gui/");
+
+  const containerKeys = [];
+  for (const k of vanilla26Entries.keys()) {
+    if (k.startsWith("assets/minecraft/textures/gui/container/") && k.endsWith(".png")) {
+      containerKeys.push(k.slice("assets/minecraft/textures/gui/".length));
+    }
+  }
+  // Include 1.20.1 villager2.png / legacy_smithing.png if not in 26.3
+  for (const extra of ["container/villager2.png", "container/legacy_smithing.png", "container/creative_inventory/tabs.png", "container/bundle.png"]) {
+    if (vanilla120Entries.has(`assets/minecraft/textures/gui/${extra}`) && !containerKeys.includes(extra)) {
+      containerKeys.push(extra);
+    }
+  }
+
+  const decodedTemplates = new Map();
+  for (const rel of [...containerKeys, "recipe_book.png"]) {
+    const fullKey = `assets/minecraft/textures/gui/${rel}`;
+    const raw = vanilla26Entries.get(fullKey) || vanilla120Entries.get(fullKey);
+    if (raw) decodedTemplates.set(rel, decodePngRGBA(raw));
+  }
+  const vanillaWidgets120 = decodePngRGBA(vanilla120Entries.get("assets/minecraft/textures/gui/widgets.png"));
+
   for (const resDir of targets) {
+    // Clean old theme textures before regenerating
+    const themesRoot = path.join(resDir, "assets", "omnihud", "textures", "themes");
+    fs.rmSync(themesRoot, { recursive: true, force: true });
     writePng(path.join(resDir, "omnihud.png"), iconCanvas);
 
-    // Bundle all custom theme sprites inside each mod JAR under assets/omnihud/textures/themes/<slug>/
     for (const theme of Object.values(THEMES)) {
       if (theme.id === "VANILLA_CLASSIC") continue;
       const slug = theme.id.toLowerCase();
-      const base = path.join(resDir, "assets", "omnihud", "textures", "themes", slug);
+      const base = path.join(themesRoot, slug);
 
-      // Hotbar & selector
+      // Hotbar, selector & offhand sprites
       const hb = createCanvas(182, 22);
+      const hbSlot = drawHotbarSlot(theme);
       for (let s = 0; s < 9; s++) {
-        const slot = drawHotbarSlot(theme);
-        for (let y = 0; y < 22; y++) {
-          for (let x = 0; x < 20; x++) {
-            const i = (y * 20 + x) * 4;
-            setPixel(hb, 1 + s * 20 + x, y, [slot.data[i], slot.data[i + 1], slot.data[i + 2], slot.data[i + 3]]);
-          }
-        }
+        blitRegion(hb, hbSlot, 1 + s * 20, 0);
       }
       fillRect(hb, 0, 0, 1, 22, hexToRgba(theme.borderPrimary));
       fillRect(hb, 181, 0, 1, 22, hexToRgba(theme.borderPrimary));
       writePng(path.join(base, "hotbar.png"), hb);
-      writePng(path.join(base, "hotbar_selection.png"), drawSelectedHotbarSlot(theme));
+      writePng(path.join(base, "hotbar_selection.png"), drawSelectedHotbarSlot(theme, 23));
+      writePng(path.join(base, "hotbar_offhand_left.png"), drawHotbarOffhand(theme));
+      writePng(path.join(base, "hotbar_offhand_right.png"), drawHotbarOffhand(theme));
+
       writePng(path.join(base, "button_normal.png"), drawButtonTexture(theme, "normal", 200, 20));
       writePng(path.join(base, "button_hover.png"), drawButtonTexture(theme, "hover", 200, 20));
-      writePng(path.join(base, "panel.png"), drawPanelNineSlice(theme, 64, 64, true));
-      writePng(path.join(base, "slot.png"), drawSlotTexture(theme, false));
+      writePng(path.join(base, "panel.png"), drawPanelNineSlice(theme, 32, 32, true, false));
+      writePng(path.join(base, "slot.png"), drawSlotTexture(theme, "normal"));
+
+      // Pixel-exact recolored vanilla container sheets & recipe_book.png
+      for (const [rel, tmpl] of decodedTemplates.entries()) {
+        writePng(path.join(base, rel), recolorVanillaGuiPng(tmpl, theme));
+      }
+
+      // 1.20.1 widgets.png: preserve full sheet and replace hotbar/selection/offhand areas crisply
+      if (resDir === JAVA_120_RES && vanillaWidgets120) {
+        const widgets = recolorVanillaGuiPng(vanillaWidgets120, theme);
+        // Clear and paint crisp themed hotbar at (0,0 182x22), selection at (0,22 24x24), offhand at (24,22) & (53,22)
+        fillRect(widgets, 0, 0, 182, 22, [0, 0, 0, 0]);
+        blitRegion(widgets, hb, 0, 0);
+        const sel24 = drawSelectedHotbarSlot(theme, 24);
+        fillRect(widgets, 0, 22, 24, 24, [0, 0, 0, 0]);
+        blitRegion(widgets, sel24, 0, 22);
+        const off = drawHotbarOffhand(theme);
+        fillRect(widgets, 24, 22, 58, 24, [0, 0, 0, 0]);
+        blitRegion(widgets, off, 24, 22);
+        blitRegion(widgets, off, 53, 22);
+        writePng(path.join(base, "widgets.png"), widgets);
+      }
     }
 
     writeUtf8NoBom(path.join(resDir, "assets", "omnihud", "lang", "en_us.json"), {
@@ -1772,7 +1552,7 @@ function generateJavaPacksAndModAssets() {
       "omnihud.category": "OmniHUD Studio"
     });
   }
-  console.log("Bundled all 5 custom theme texture sets + icon/lang assets into Java 1.21.1 and Java 26.3 resources");
+  console.log(`Generated ${decodedTemplates.size} pixel-exact container textures x 5 themes across all 3 Java resource trees.`);
 }
 
 generateBedrockPacks();

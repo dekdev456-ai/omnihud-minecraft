@@ -3,15 +3,21 @@ package com.omnihud.config;
 import java.util.Map;
 
 public enum HudPreset {
-    PC_ESPORTS("PC Esports (ปกติ)"),
-    FREEFIRE_2_FINGER("Free Fire 2 นิ้ว"),
-    FREEFIRE_3_CLAW("Free Fire 3 นิ้ว Claw"),
-    FREEFIRE_4_CLAW("Free Fire 4 นิ้ว Pro");
+    PC_ESPORTS("PC มาตรฐาน", "PC Standard"),
+    FREEFIRE_2_FINGER("มือถือ 2 นิ้ว", "Mobile 2-Finger"),
+    FREEFIRE_3_CLAW("มือถือ 3 นิ้ว", "Mobile 3-Claw"),
+    FREEFIRE_4_CLAW("มือถือ 4 นิ้ว", "Mobile 4-Claw");
 
     public final String label;
+    public final String labelEn;
 
-    HudPreset(String label) {
+    HudPreset(String label, String labelEn) {
         this.label = label;
+        this.labelEn = labelEn;
+    }
+
+    public String getLabel(boolean english) {
+        return english ? labelEn : label;
     }
 
     public void applyTo(Map<HudElementId, ElementTransform> map) {
@@ -22,18 +28,16 @@ public enum HudPreset {
 
         switch (this) {
             case PC_ESPORTS -> {
-                set(map, HudElementId.BTN_SETTINGS, 0.96f, 0.05f, 0.9f, 0.75f, true);
-                set(map, HudElementId.BTN_MUSIC, 0.91f, 0.05f, 0.9f, 0.75f, true);
+                set(map, HudElementId.BTN_SETTINGS, 0.96f, 0.05f, 0.9f, 0.75f, false);
+                set(map, HudElementId.BTN_MUSIC, 0.91f, 0.05f, 0.9f, 0.75f, false);
             }
             case FREEFIRE_2_FINGER -> {
-                // Raised compact hotbar & status bars above thumb zone
                 set(map, HudElementId.HOTBAR, 0f, -0.06f, 1.0f, 0.95f, true);
                 set(map, HudElementId.HEALTH, 0f, -0.06f, 1.0f, 0.95f, true);
                 set(map, HudElementId.ARMOR, 0f, -0.06f, 1.0f, 0.95f, true);
                 set(map, HudElementId.HUNGER, 0f, -0.06f, 1.0f, 0.95f, true);
                 set(map, HudElementId.XP_BAR, 0f, -0.06f, 1.0f, 0.95f, true);
 
-                // Free Fire right thumb fire cluster + left thumb D-pad
                 set(map, HudElementId.BTN_DPAD, 0.13f, 0.76f, 1.1f, 0.85f, true);
                 set(map, HudElementId.BTN_SPRINT, 0.13f, 0.54f, 0.95f, 0.85f, true);
                 set(map, HudElementId.BTN_ATTACK, 0.86f, 0.60f, 1.25f, 0.92f, true);
@@ -46,7 +50,6 @@ public enum HudPreset {
                 set(map, HudElementId.BTN_SETTINGS, 0.95f, 0.06f, 0.95f, 0.85f, true);
             }
             case FREEFIRE_3_CLAW -> {
-                // Fire button moved to top-left index finger zone
                 set(map, HudElementId.HOTBAR, 0f, -0.08f, 0.95f, 0.95f, true);
                 set(map, HudElementId.HEALTH, 0f, -0.08f, 0.95f, 0.95f, true);
                 set(map, HudElementId.ARMOR, 0f, -0.08f, 0.95f, 0.95f, true);
@@ -65,7 +68,6 @@ public enum HudPreset {
                 set(map, HudElementId.BTN_SETTINGS, 0.95f, 0.06f, 0.95f, 0.85f, true);
             }
             case FREEFIRE_4_CLAW -> {
-                // 4-corner pro esports layout
                 set(map, HudElementId.HOTBAR, 0f, -0.10f, 0.92f, 0.95f, true);
                 set(map, HudElementId.HEALTH, 0f, -0.10f, 0.92f, 0.95f, true);
                 set(map, HudElementId.ARMOR, 0f, -0.10f, 0.92f, 0.95f, true);

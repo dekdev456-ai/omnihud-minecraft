@@ -1,6 +1,5 @@
 package com.omnihud.mixin;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.omnihud.config.OmniHudConfig;
 import com.omnihud.screen.OmniHudMainScreen;
 import com.omnihud.theme.ThemeRenderer;
@@ -10,7 +9,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,32 +31,15 @@ public abstract class AbstractContainerScreenMixin extends Screen {
         OmniHudConfig cfg = OmniHudConfig.get();
         if (!cfg.showContainerGearButton) return;
 
-        int gx = this.leftPos + this.imageWidth - 16;
+        int gx = this.leftPos + this.imageWidth - 32;
         int gy = Math.max(2, this.topPos - 15);
         this.addRenderableWidget(
-            Button.builder(Component.literal("⚙"), b -> {
+            Button.builder(Component.literal("HUD"), b -> {
                 if (this.minecraft != null) {
                     this.minecraft.setScreen(new OmniHudMainScreen(this));
                 }
-            }).bounds(gx, gy, 16, 14).build()
+            }).bounds(gx, gy, 32, 14).build()
         );
-    }
-
-    @Inject(
-        method = "renderBackground",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderBg(Lnet/minecraft/client/gui/GuiGraphics;FII)V",
-            shift = At.Shift.BEFORE
-        )
-    )
-    private void omnihud$beforeRenderBg(GuiGraphics gg, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        OmniHudConfig cfg = OmniHudConfig.get();
-        if (cfg.themeContainers && cfg.theme.isCustom()) {
-            UiTheme t = cfg.theme;
-            RenderSystem.enableBlend();
-            RenderSystem.setShaderColor(t.tintR, t.tintG, t.tintB, cfg.panelOpacity);
-        }
     }
 
     @Inject(
@@ -70,23 +51,10 @@ public abstract class AbstractContainerScreenMixin extends Screen {
         )
     )
     private void omnihud$afterRenderBg(GuiGraphics gg, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         OmniHudConfig cfg = OmniHudConfig.get();
-        if (cfg.themeContainers && cfg.theme.isCustom()) {
+        if (cfg.glowEffects && cfg.themeContainers && cfg.theme.isCustom()) {
             UiTheme t = cfg.theme;
-            ThemeRenderer.drawRectOutline(gg, leftPos, topPos, imageWidth, imageHeight, t.borderPrimary);
-            ThemeRenderer.drawRectOutline(gg, leftPos + 1, topPos + 1, imageWidth - 2, imageHeight - 2, ThemeRenderer.replaceAlpha(t.borderSecondary, 140));
-            if (cfg.glowEffects) {
-                ThemeRenderer.drawRectOutline(gg, leftPos - 1, topPos - 1, imageWidth + 2, imageHeight + 2, ThemeRenderer.replaceAlpha(t.borderPrimary, 70));
-            }
-        }
-    }
-
-    @Inject(method = "renderSlot", at = @At("HEAD"))
-    private void omnihud$beforeRenderSlot(GuiGraphics gg, Slot slot, CallbackInfo ci) {
-        OmniHudConfig cfg = OmniHudConfig.get();
-        if (cfg.themeContainers && cfg.theme.isCustom()) {
-            ThemeRenderer.drawThemedSlot(gg, slot.x, slot.y, cfg.theme);
+            ThemeRenderer.drawRectOutline(gg, leftPos - 1, topPos - 1, imageWidth + 2, imageHeight + 2, ThemeRenderer.replaceAlpha(t.borderPrimary, 80));
         }
     }
 

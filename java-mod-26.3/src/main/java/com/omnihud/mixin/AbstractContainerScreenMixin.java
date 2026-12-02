@@ -34,14 +34,14 @@ public abstract class AbstractContainerScreenMixin extends Screen {
         OmniHudConfig cfg = OmniHudConfig.get();
         if (!cfg.showContainerGearButton) return;
 
-        int gx = this.leftPos + this.imageWidth - 16;
+        int gx = this.leftPos + this.imageWidth - 32;
         int gy = Math.max(2, this.topPos - 15);
         this.addRenderableWidget(
-            Button.builder(Component.literal("⚙"), b -> {
+            Button.builder(Component.literal("HUD"), b -> {
                 if (this.minecraft != null) {
                     this.minecraft.gui.setScreen(new OmniHudMainScreen(this));
                 }
-            }).bounds(gx, gy, 16, 14).build()
+            }).bounds(gx, gy, 32, 14).build()
         );
     }
 
@@ -55,22 +55,9 @@ public abstract class AbstractContainerScreenMixin extends Screen {
     )
     private void omnihud$drawThemedFrame(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         OmniHudConfig cfg = OmniHudConfig.get();
-        if (cfg.themeContainers && cfg.theme.isCustom()) {
+        if (cfg.glowEffects && cfg.themeContainers && cfg.theme.isCustom()) {
             UiTheme t = cfg.theme;
-            gg.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, ThemeRenderer.replaceAlpha(t.panelBg, 68));
-            ThemeRenderer.drawRectOutline(gg, leftPos, topPos, imageWidth, imageHeight, t.borderPrimary);
-            ThemeRenderer.drawRectOutline(gg, leftPos + 1, topPos + 1, imageWidth - 2, imageHeight - 2, ThemeRenderer.replaceAlpha(t.borderSecondary, 145));
-            if (cfg.glowEffects) {
-                ThemeRenderer.drawRectOutline(gg, leftPos - 1, topPos - 1, imageWidth + 2, imageHeight + 2, ThemeRenderer.replaceAlpha(t.borderPrimary, 75));
-            }
-        }
-    }
-
-    @Inject(method = "extractSlot", at = @At("HEAD"))
-    private void omnihud$beforeExtractSlot(GuiGraphicsExtractor gg, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        OmniHudConfig cfg = OmniHudConfig.get();
-        if (cfg.themeContainers && cfg.theme.isCustom()) {
-            ThemeRenderer.drawThemedSlot(gg, slot.x, slot.y, cfg.theme);
+            ThemeRenderer.drawRectOutline(gg, leftPos - 1, topPos - 1, imageWidth + 2, imageHeight + 2, ThemeRenderer.replaceAlpha(t.borderPrimary, 80));
         }
     }
 

@@ -11,7 +11,7 @@
       "minecraft:icon": "omnihud_tuner",
       "minecraft:max_stack_size": 1,
       "minecraft:display_name": {
-        "value": "§b⚙ ตั้งค่า OmniHUD Studio"
+        "value": "§b[OmniHUD] ตั้งค่า HUD & ธีม"
       }
     }
   }
