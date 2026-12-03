@@ -1,6 +1,8 @@
 package com.omnihud.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.omnihud.command.PvpKitHelper;
+import com.omnihud.config.OmniHudConfig;
 import com.omnihud.input.VirtualButtonManager;
 import com.omnihud.screen.OmniHudMainScreen;
 import net.minecraft.client.Minecraft;
@@ -19,6 +21,16 @@ public abstract class KeyboardMouseMixin {
     @Unique private static boolean omnihud$wasHDown = false;
     @Unique private static boolean omnihud$wasGDown = false;
 
+    @Inject(method = "handleKeybinds", at = @At("HEAD"))
+    private void omnihud$blockDropIfLocked(CallbackInfo ci) {
+        Minecraft mc = (Minecraft) (Object) this;
+        if (mc.player != null && (OmniHudConfig.get().lockInventoryItems || PvpKitHelper.isOmniHudMenuItem(mc.player.getMainHandItem()))) {
+            while (mc.options.keyDrop.consumeClick()) {
+                // Locked inventory items cannot be dropped via Q
+            }
+        }
+    }
+
     @Inject(method = "handleKeybinds", at = @At("TAIL"))
     private void omnihud$checkOpenKeybind(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
@@ -36,6 +48,16 @@ public abstract class KeyboardMouseMixin {
             mc.setScreen(new OmniHudMainScreen(null, OmniHudMainScreen.TAB_COMMANDS));
         }
         omnihud$wasGDown = downG;
+    }
+
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+    private void omnihud$openMenuWithSettingsItem(CallbackInfo ci) {
+        Minecraft mc = (Minecraft) (Object) this;
+        if (mc.player != null && (PvpKitHelper.isOmniHudMenuItem(mc.player.getMainHandItem()) || PvpKitHelper.isOmniHudMenuItem(mc.player.getOffhandItem()))) {
+            VirtualButtonManager.releaseAll(mc);
+            mc.setScreen(new OmniHudMainScreen(null));
+            ci.cancel();
+        }
     }
 
     @Inject(method = "setScreen", at = @At("HEAD"))

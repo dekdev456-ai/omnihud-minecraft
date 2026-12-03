@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "OmniHUD Studio v5.0 - Command, PvP Kit & Snowball 3D",
-    "description": "Horizon 100+ FPS Controller, Auto Crystal PvP Kit + 1-Hit Snowball Weapon (Slow + Fire + Lightning + 3s Kill).",
-    "uuid": "f69a5e30-ac74-4b20-d530-202605000003",
+    "name": "OmniHUD Studio v5.3 - Command, PvP Kit, bat, radarplayyer & House",
+    "description": "Horizon 100+ FPS Controller, Live Theme/Lang/Font Menu, Free-Move No-Drop, bat 3D 1-Hit Kill, radarplayyer 5s Bomb & Stocked House.",
+    "uuid": "c92d8f70-df07-4e50-a860-202605300003",
     "version": [
       5,
-      0,
+      3,
       0
     ],
     "min_engine_version": [
@@ -18,7 +18,7 @@
   "modules": [
     {
       "type": "data",
-      "uuid": "f69a5e30-ac74-4b20-d530-202605000004",
+      "uuid": "c92d8f70-df07-4e50-a860-202605300004",
       "version": [
         1,
         0,
@@ -28,7 +28,7 @@
     {
       "type": "script",
       "language": "javascript",
-      "uuid": "f69a5e30-ac74-4b20-d530-202605000005",
+      "uuid": "c92d8f70-df07-4e50-a860-202605300005",
       "version": [
         1,
         0,
@@ -47,10 +47,10 @@
       "version": "2.0.0"
     },
     {
-      "uuid": "f69a5e30-ac74-4b20-d530-202605000001",
+      "uuid": "c92d8f70-df07-4e50-a860-202605300001",
       "version": [
         5,
-        0,
+        3,
         0
       ]
     }

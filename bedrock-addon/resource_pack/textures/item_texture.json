@@ -5,8 +5,11 @@
     "omnihud_tuner": {
       "textures": "textures/items/omnihud_tuner"
     },
-    "snowball": {
-      "textures": "textures/items/snowball"
+    "bat": {
+      "textures": "textures/items/bat"
+    },
+    "radarplayyer": {
+      "textures": "textures/items/radarplayyer"
     }
   }
 }

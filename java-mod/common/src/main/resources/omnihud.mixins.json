@@ -6,13 +6,15 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "PlayerListMixin",
-    "SnowballAttackMixin",
-    "SnowballProjectileMixin",
-    "SnowballServerTickMixin"
+    "BatAttackMixin",
+    "WeaponServerTickMixin",
+    "RadarItemUseMixin"
   ],
   "client": [
     "ScreenAddButtonMixin",
+    "AbstractContainerScreenAccessor",
     "AbstractContainerScreenMixin",
+    "CreativeInventoryNoDropMixin",
     "GuiGraphicsThemeMixin",
     "KeyboardMouseMixin",
     "MouseHandlerMixin"

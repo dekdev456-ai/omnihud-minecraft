@@ -2,6 +2,7 @@ package com.omnihud.command;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
 
@@ -65,14 +66,40 @@ public final class CommandExecutor {
 
         if (mc.player.connection != null) {
             mc.player.connection.sendCommand("give @s netherite_sword[enchantments={sharpness:5,unbreaking:3,mending:1}] 1");
-            mc.player.connection.sendCommand("give @s snowball 64");
+            mc.player.connection.sendCommand("give @s wooden_sword[custom_name='\"bat\"'] 1");
             mc.player.connection.sendCommand("give @s end_crystal 64");
             mc.player.connection.sendCommand("give @s obsidian 64");
             mc.player.connection.sendCommand("give @s respawn_anchor 64");
             mc.player.connection.sendCommand("give @s glowstone 64");
             mc.player.connection.sendCommand("give @s enchanted_golden_apple 64");
             mc.player.connection.sendCommand("give @s totem_of_undying 3");
-            return "ส่งคำสั่งเสกชุด Crystal PvP ไปยังเซิร์ฟเวอร์แล้ว!";
+            mc.player.connection.sendCommand("give @s nether_star[custom_name='\"OmniHUD Settings\"'] 1");
+            mc.player.connection.sendCommand("give @s recovery_compass 16");
+            return "ส่งคำสั่งเสกชุด Crystal PvP + radarplayyer ไปยังเซิร์ฟเวอร์แล้ว!";
+        }
+        return "ไม่พบการเชื่อมต่อเซิร์ฟเวอร์";
+    }
+
+    public static String buildHouseNow() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.player == null) {
+            return "กรุณาเข้าโลกเกมก่อนสร้างบ้าน";
+        }
+        IntegratedServer server = mc.getSingleplayerServer();
+        if (server != null) {
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+                if (sp != null && sp.level() instanceof ServerLevel sl) {
+                    StarterHouseHelper.buildStockedHouse(sl, sp.blockPosition().offset(4, -1, -4), sp);
+                }
+            });
+            return "กำลังสร้างบ้านพร้อมเตียง + ที่เก็บของ + เสบียง + อาวุธตรงหน้าแล้ว!";
+        }
+        if (mc.player.connection != null) {
+            mc.player.connection.sendCommand("fill ~4 ~-1 ~-4 ~12 ~-1 ~4 stone_bricks");
+            mc.player.connection.sendCommand("fill ~4 ~0 ~-4 ~12 ~4 ~4 oak_planks hollow");
+            mc.player.connection.sendCommand("fill ~4 ~0 ~0 ~4 ~1 ~0 air");
+            return "ส่งคำสั่งสร้างโครงบ้านไปยังเซิร์ฟเวอร์แล้ว!";
         }
         return "ไม่พบการเชื่อมต่อเซิร์ฟเวอร์";
     }

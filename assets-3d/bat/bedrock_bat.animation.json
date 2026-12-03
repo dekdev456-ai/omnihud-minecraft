@@ -1,0 +1,22 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.omnihud_bat.hold": {
+      "loop": true,
+      "bones": {
+        "bat": {
+          "position": [
+            "c.is_first_person ? 2.4 : 0.0",
+            "c.is_first_person ? 22.8 : 22.0",
+            "c.is_first_person ? -1.8 : 0.0"
+          ],
+          "rotation": [
+            "c.is_first_person ? -22.0 : 0.0",
+            "c.is_first_person ? 14.0 : 0.0",
+            "c.is_first_person ? -8.0 : 0.0"
+          ]
+        }
+      }
+    }
+  }
+}

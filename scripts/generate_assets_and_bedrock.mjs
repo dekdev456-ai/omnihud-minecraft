@@ -14,20 +14,21 @@ const JAVA_120_RES = path.join(ROOT, "java-mod-1.20.1", "common", "src", "main",
 const JAR_263 = "C:/Users/dekde/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar";
 const JAR_120 = "C:/Users/dekde/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.20.1-loom.mappings.1_20_1.layered+hash.2198-v2/minecraft-merged-1.20.1-loom.mappings.1_20_1.layered+hash.2198-v2.jar";
 
-// Fresh v5.0.0 deterministic UUIDs (Horizon 100+ FPS + Blender 3D Snowball Weapon)
-export const RP_HEADER_UUID = "f69a5e30-ac74-4b20-d530-202605000001";
-const RP_MODULE_UUID = "f69a5e30-ac74-4b20-d530-202605000002";
-export const BP_HEADER_UUID = "f69a5e30-ac74-4b20-d530-202605000003";
-const BP_DATA_UUID   = "f69a5e30-ac74-4b20-d530-202605000004";
-const BP_SCRIPT_UUID = "f69a5e30-ac74-4b20-d530-202605000005";
+// Fresh v5.3.0 deterministic UUIDs (Hex 0-9 a-f ONLY! Blender 3D bat + radarplayyer + Stocked House + Free-Move No-Drop)
+export const RP_HEADER_UUID = "c92d8f70-df07-4e50-a860-202605300001";
+const RP_MODULE_UUID = "c92d8f70-df07-4e50-a860-202605300002";
+export const BP_HEADER_UUID = "c92d8f70-df07-4e50-a860-202605300003";
+const BP_DATA_UUID   = "c92d8f70-df07-4e50-a860-202605300004";
+const BP_SCRIPT_UUID = "c92d8f70-df07-4e50-a860-202605300005";
 
-// Standalone Snowball Weapon UUIDs
-const SB_RP_HEADER_UUID = "a19b6f40-bd85-4c30-e640-202605000011";
-const SB_RP_MODULE_UUID = "a19b6f40-bd85-4c30-e640-202605000012";
-const SB_BP_HEADER_UUID = "a19b6f40-bd85-4c30-e640-202605000013";
-const SB_BP_DATA_UUID   = "a19b6f40-bd85-4c30-e640-202605000014";
-const SB_BP_SCRIPT_UUID = "a19b6f40-bd85-4c30-e640-202605000015";
-const BLENDER_SNOWBALL_DIR = path.join(ROOT, "assets-3d", "snowball");
+// Standalone bat + radarplayyer Weapon UUIDs
+const SB_RP_HEADER_UUID = "d19b6f40-bd85-4c30-e640-202605300011";
+const SB_RP_MODULE_UUID = "d19b6f40-bd85-4c30-e640-202605300012";
+const SB_BP_HEADER_UUID = "d19b6f40-bd85-4c30-e640-202605300013";
+const SB_BP_DATA_UUID   = "d19b6f40-bd85-4c30-e640-202605300014";
+const SB_BP_SCRIPT_UUID = "d19b6f40-bd85-4c30-e640-202605300015";
+const BLENDER_BAT_DIR = path.join(ROOT, "assets-3d", "bat");
+const BLENDER_RADAR_DIR = path.join(ROOT, "assets-3d", "radar");
 
 // ============================================================================
 // 1. CRC32, ZIP Reader/Writer, & PNG RGBA Encoder/Decoder
@@ -885,32 +886,32 @@ function generateBedrockPacks() {
   writePng(path.join(RP_DIR, "pack_icon.png"), iconCanvas);
   writePng(path.join(BP_DIR, "pack_icon.png"), iconCanvas);
 
-  // Order subpacks with same memory_tier (0) so Bedrock auto-selects the LAST one (Midnight Slate Mobile HUD)
+  // IMPORTANT: Bedrock auto-selects subpacks[0] by default! Put Dark-Mode cyber_neon_mobile FIRST so textures apply out of the box!
   const subpacks = [
-    { folder_name: "vanilla_mobile",    name: "Vanilla Classic + Mobile HUD",      theme: THEMES.VANILLA_CLASSIC, hotbarOffset: [0, -18], paperdollOffset: [16, 18] },
-    { folder_name: "sakura_pastel",     name: "Sakura Night + Balanced HUD",       theme: THEMES.SAKURA_PASTEL,   hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
-    { folder_name: "royal_gold",        name: "Nordic Gold + Balanced HUD",        theme: THEMES.ROYAL_GOLD,      hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
-    { folder_name: "crimson_fire",      name: "Crimson Velvet + Mobile HUD",       theme: THEMES.CRIMSON_FIRE,    hotbarOffset: [0, -18], paperdollOffset: [16, 18] },
-    { folder_name: "dark_glass",        name: "Obsidian Dark + Balanced HUD",      theme: THEMES.DARK_GLASS,      hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
-    { folder_name: "cyber_neon_pc",     name: "Midnight Slate + PC HUD",           theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -4],  paperdollOffset: [15, 15] },
-    { folder_name: "cyber_neon_claw",   name: "Midnight Slate + 3-4 Finger Claw",  theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -28], paperdollOffset: [18, 22] },
-    { folder_name: "cyber_neon_mobile", name: "Midnight Slate + Mobile HUD",       theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -18], paperdollOffset: [16, 18] }
+    { folder_name: "cyber_neon_mobile", name: "Midnight Slate + Mobile HUD (Default)", theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -18], paperdollOffset: [16, 18] },
+    { folder_name: "cyber_neon_claw",   name: "Midnight Slate + 3-4 Finger Claw",    theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -28], paperdollOffset: [18, 22] },
+    { folder_name: "cyber_neon_pc",     name: "Midnight Slate + PC HUD",             theme: THEMES.CYBER_NEON,      hotbarOffset: [0, -4],  paperdollOffset: [15, 15] },
+    { folder_name: "dark_glass",        name: "Obsidian Dark + Balanced HUD",        theme: THEMES.DARK_GLASS,      hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
+    { folder_name: "crimson_fire",      name: "Crimson Velvet + Mobile HUD",         theme: THEMES.CRIMSON_FIRE,    hotbarOffset: [0, -18], paperdollOffset: [16, 18] },
+    { folder_name: "royal_gold",        name: "Nordic Gold + Balanced HUD",          theme: THEMES.ROYAL_GOLD,      hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
+    { folder_name: "sakura_pastel",     name: "Sakura Night + Balanced HUD",         theme: THEMES.SAKURA_PASTEL,   hotbarOffset: [0, -8],  paperdollOffset: [15, 15] },
+    { folder_name: "vanilla_mobile",    name: "Vanilla Classic + Mobile HUD",        theme: THEMES.VANILLA_CLASSIC, hotbarOffset: [0, -18], paperdollOffset: [16, 18] }
   ];
 
   const rpManifest = {
     format_version: 2,
     header: {
-      name: "OmniHUD Studio v5.0 (Horizon)",
-      description: "Horizon 100+ FPS In-Game Dark-Mode UI, Vanilla Main Menu & Blender 3D Snowball Weapon (1.20 - 26.x).",
+      name: "OmniHUD Studio v5.3 (Horizon)",
+      description: "Horizon 100+ FPS Dark-Mode UI, Free-Move No-Drop Lock, Blender 3D bat + radarplayyer & Stocked House.",
       uuid: RP_HEADER_UUID,
-      version: [5, 0, 0],
+      version: [5, 3, 0],
       min_engine_version: [1, 20, 0]
     },
     modules: [
       {
         type: "resources",
         uuid: RP_MODULE_UUID,
-        version: [5, 0, 0]
+        version: [5, 3, 0]
       }
     ],
     subpacks: subpacks.map((sp) => ({
@@ -927,6 +928,23 @@ function generateBedrockPacks() {
     buildGlobalVariables(THEMES.CYBER_NEON, [0, -18], [16, 18])
   );
 
+  // Per-theme live assets for instant in-game switching via OmniHUD Menu (no Global Resources needed!)
+  const liveThemeSlugs = [
+    { idx: 1, slug: "cyber_neon",      theme: THEMES.CYBER_NEON },
+    { idx: 2, slug: "dark_glass",      theme: THEMES.DARK_GLASS },
+    { idx: 3, slug: "crimson_fire",    theme: THEMES.CRIMSON_FIRE },
+    { idx: 4, slug: "royal_gold",      theme: THEMES.ROYAL_GOLD },
+    { idx: 5, slug: "sakura_pastel",   theme: THEMES.SAKURA_PASTEL },
+    { idx: 6, slug: "vanilla_classic", theme: THEMES.VANILLA_CLASSIC }
+  ];
+  for (const lt of liveThemeSlugs) {
+    const ltDir = path.join(RP_DIR, "textures", "ui", "themes", lt.slug);
+    writePng(path.join(ltDir, "dialog_bg.png"), drawBeveledPanel16(lt.theme, true));
+    writeUtf8NoBom(path.join(ltDir, "dialog_bg.json"), { nineslice_size: 4, base_size: [16, 16] });
+    writePng(path.join(ltDir, "hotbar_cell.png"), drawHotbarSlot(lt.theme));
+    writePng(path.join(ltDir, "selected_hotbar_slot.png"), drawSelectedHotbarSlot(lt.theme, 24));
+  }
+
   for (const sp of subpacks) {
     const spDir = path.join(RP_DIR, "subpacks", sp.folder_name);
     writeThemeTexturesToDir(path.join(spDir, "textures", "ui"), sp.theme);
@@ -936,10 +954,29 @@ function generateBedrockPacks() {
     );
   }
 
-  // Clean HUD offset only (no overlays, no actionbar boxes, no pause hijack)
+  // UI definitions: HUD + silent scoreboard probe hiding + Large-Font & Theme-aware Server Forms
   writeUtf8NoBom(path.join(RP_DIR, "ui", "_ui_defs.json"), {
-    ui_defs: ["ui/hud_screen.json"]
+    ui_defs: ["ui/hud_screen.json", "ui/scoreboards.json", "ui/server_form.json"]
   });
+
+  const makeLiveHudThemeOverlay = (idx, texturePath, layer) => ({
+    [`live_theme_${idx}`]: {
+      type: "image",
+      texture: texturePath,
+      size: ["100%", "100%"],
+      layer,
+      bindings: [
+        {
+          binding_type: "view",
+          source_control_name: "omnihud_cfg_probe",
+          resolve_sibling_scope: true,
+          source_property_name: `(not (#text - '§o§h§${idx}' = #text))`,
+          target_property_name: "#visible"
+        }
+      ]
+    }
+  });
+
   writeUtf8NoBom(path.join(RP_DIR, "ui", "hud_screen.json"), {
     namespace: "hud",
     centered_gui_elements_at_bottom_middle: {
@@ -947,29 +984,417 @@ function generateBedrockPacks() {
     },
     hud_player_renderer: {
       offset: "$omnihud_paperdoll_offset"
+    },
+    omnihud_cfg_probe: {
+      type: "label",
+      size: [0, 0],
+      alpha: 0.0,
+      text: "#objective_sidebar_name",
+      bindings: [{ binding_name: "#objective_sidebar_name", binding_type: "global" }]
+    },
+    hotbar_slot_image: {
+      controls: [
+        { "omnihud_cfg_probe@hud.omnihud_cfg_probe": {} },
+        makeLiveHudThemeOverlay(2, "textures/ui/themes/dark_glass/hotbar_cell", 2),
+        makeLiveHudThemeOverlay(3, "textures/ui/themes/crimson_fire/hotbar_cell", 2),
+        makeLiveHudThemeOverlay(4, "textures/ui/themes/royal_gold/hotbar_cell", 2),
+        makeLiveHudThemeOverlay(5, "textures/ui/themes/sakura_pastel/hotbar_cell", 2),
+        makeLiveHudThemeOverlay(6, "textures/ui/themes/vanilla_classic/hotbar_cell", 2)
+      ]
+    },
+    hotbar_slot_selected_image: {
+      controls: [
+        { "omnihud_cfg_probe@hud.omnihud_cfg_probe": {} },
+        makeLiveHudThemeOverlay(2, "textures/ui/themes/dark_glass/selected_hotbar_slot", 9),
+        makeLiveHudThemeOverlay(3, "textures/ui/themes/crimson_fire/selected_hotbar_slot", 9),
+        makeLiveHudThemeOverlay(4, "textures/ui/themes/royal_gold/selected_hotbar_slot", 9),
+        makeLiveHudThemeOverlay(5, "textures/ui/themes/sakura_pastel/selected_hotbar_slot", 9),
+        makeLiveHudThemeOverlay(6, "textures/ui/themes/vanilla_classic/selected_hotbar_slot", 9)
+      ]
     }
   });
 
-  // Bundle Blender 5.3 3D Snowball Model + 2D Icon Sprite (keeps item looking like Snowball)
-  const sbTex3d = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "snowball_3d_tex.png"));
-  const sbIcon = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "snowball_icon_16.png"));
-  const sbGeo = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "bedrock_snowball.geo.json"));
-  const sbAttach = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "bedrock_snowball.attachable.json"));
-  const sbAnim = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "bedrock_snowball.animation.json"));
+  writeUtf8NoBom(path.join(RP_DIR, "ui", "scoreboards.json"), {
+    namespace: "scoreboard",
+    scoreboard_sidebar: {
+      type: "panel",
+      size: ["100%cm", "100%c"],
+      anchor_from: "right_middle",
+      anchor_to: "right_middle",
+      controls: [
+        {
+          main: {
+            type: "image",
+            texture: "textures/ui/Black",
+            alpha: "#alpha",
+            size: ["100%cm + 4px", "100%c"],
+            anchor_from: "top_middle",
+            anchor_to: "top_middle",
+            bindings: [
+              { binding_name: "#objective_background_opacity", binding_name_override: "#alpha" },
+              { binding_name: "#objective_sidebar_name", binding_type: "global" },
+              {
+                binding_type: "view",
+                source_property_name: "(#objective_sidebar_name - '§o§h' = #objective_sidebar_name)",
+                target_property_name: "#visible"
+              }
+            ],
+            controls: [
+              {
+                displayed_objective: {
+                  type: "label",
+                  size: ["default", 10],
+                  max_size: [170, 10],
+                  text: "#objective_sidebar_name",
+                  anchor_from: "top_middle",
+                  anchor_to: "top_middle",
+                  text_alignment: "center",
+                  locked_alpha: 1.0,
+                  layer: 2,
+                  color: "$objective_title_color",
+                  localize: false,
+                  bindings: [{ binding_name: "#objective_sidebar_name", binding_type: "global" }]
+                }
+              },
+              {
+                lists: {
+                  type: "panel",
+                  anchor_from: "top_middle",
+                  anchor_to: "top_middle",
+                  inherit_max_sibling_width: true,
+                  offset: [0, 10],
+                  size: ["100%c", "100%cm"],
+                  controls: [
+                    {
+                      players: {
+                        type: "stack_panel",
+                        anchor_from: "top_left",
+                        anchor_to: "top_left",
+                        size: ["100%cm", "100%c"],
+                        orientation: "vertical",
+                        collection_name: "scoreboard_players",
+                        factory: { name: "player_list_factory", control_name: "scoreboard.scoreboard_sidebar_player" },
+                        bindings: [{ binding_name: "#scoreboard_sidebar_size", binding_type: "global", binding_name_override: "#collection_length" }]
+                      }
+                    },
+                    { horizontal_padding: { type: "panel", size: [10, "100%c"] } },
+                    {
+                      scores: {
+                        type: "stack_panel",
+                        anchor_from: "top_right",
+                        anchor_to: "top_right",
+                        size: ["100%cm", "100%c"],
+                        orientation: "vertical",
+                        use_child_anchors: true,
+                        collection_name: "scoreboard_scores",
+                        factory: { name: "player_score_factory", control_name: "scoreboard.scoreboard_sidebar_score" },
+                        bindings: [{ binding_name: "#scoreboard_sidebar_size", binding_type: "global", binding_name_override: "#collection_length" }]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          displayed_objective_background: {
+            type: "image",
+            texture: "textures/ui/Black",
+            alpha: "#alpha",
+            size: ["100%sm", 9],
+            anchor_from: "top_middle",
+            anchor_to: "top_middle",
+            layer: 1,
+            bindings: [
+              { binding_name: "#scoreboard_objective_background_opacity", binding_name_override: "#alpha" },
+              { binding_name: "#objective_sidebar_name", binding_type: "global" },
+              {
+                binding_type: "view",
+                source_property_name: "(#objective_sidebar_name - '§o§h' = #objective_sidebar_name)",
+                target_property_name: "#visible"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  });
 
-  const writeSnowballAssetsToRp = (rpRoot) => {
+  const makeDialogBgImage = (idx, slug) => ({
+    [`bg_${idx}`]: {
+      type: "image",
+      texture: `textures/ui/themes/${slug}/dialog_bg`,
+      size: ["100%", "100%"],
+      layer: 1,
+      bindings: [
+        {
+          binding_type: "view",
+          source_control_name: "title_probe",
+          resolve_sibling_scope: true,
+          source_property_name:
+            idx === 1
+              ? "((#text - '§2§r' = #text) and (#text - '§3§r' = #text) and (#text - '§4§r' = #text) and (#text - '§5§r' = #text) and (#text - '§6§r' = #text))"
+              : `(not (#text - '§${idx}§r' = #text))`,
+          target_property_name: "#visible"
+        }
+      ]
+    }
+  });
+
+  writeUtf8NoBom(path.join(RP_DIR, "ui", "server_form.json"), {
+    namespace: "server_form",
+    omnihud_themed_dialog_bg: {
+      type: "panel",
+      size: ["100%", "100%"],
+      controls: [
+        {
+          title_probe: {
+            type: "label",
+            size: [0, 0],
+            alpha: 0.0,
+            text: "#title_text",
+            bindings: [{ binding_name: "#title_text" }]
+          }
+        },
+        makeDialogBgImage(1, "cyber_neon"),
+        makeDialogBgImage(2, "dark_glass"),
+        makeDialogBgImage(3, "crimson_fire"),
+        makeDialogBgImage(4, "royal_gold"),
+        makeDialogBgImage(5, "sakura_pastel"),
+        makeDialogBgImage(6, "vanilla_classic")
+      ]
+    },
+    omnihud_large_title_label: {
+      type: "panel",
+      size: ["100%", 16],
+      controls: [
+        {
+          title_std: {
+            type: "label",
+            size: ["default", 14],
+            max_size: ["100%", 16],
+            font_scale_factor: 1.32,
+            color: [0.96, 0.98, 1.0],
+            shadow: true,
+            text: "#title_text",
+            layer: 4,
+            bindings: [
+              { binding_name: "#title_text" },
+              {
+                binding_type: "view",
+                source_property_name: "(#text - '§x§r' = #text)",
+                target_property_name: "#visible"
+              }
+            ]
+          }
+        },
+        {
+          title_xl: {
+            type: "label",
+            size: ["default", 16],
+            max_size: ["100%", 18],
+            font_scale_factor: 1.48,
+            color: [0.96, 0.98, 1.0],
+            shadow: true,
+            text: "#title_text",
+            layer: 4,
+            bindings: [
+              { binding_name: "#title_text" },
+              {
+                binding_type: "view",
+                source_property_name: "(not (#text - '§x§r' = #text))",
+                target_property_name: "#visible"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "long_form@common_dialogs.main_panel_no_buttons": {
+      "$title_panel": "common_dialogs.standard_title_label",
+      "$use_custom_title_control": true,
+      "$custom_title_label": "server_form.omnihud_large_title_label",
+      "$custom_background": "server_form.omnihud_themed_dialog_bg",
+      "$title_size": ["100% - 24px", 16],
+      "$title_max_size": ["100% - 24px", 16],
+      "size": [312, 228],
+      "max_size": ["94%", "92%"],
+      "$text_name": "#title_text",
+      "$title_text_binding_type": "none",
+      "$child_control": "server_form.long_form_panel",
+      "layer": 2
+    },
+    "custom_form@common_dialogs.main_panel_no_buttons": {
+      "$title_panel": "common_dialogs.standard_title_label",
+      "$use_custom_title_control": true,
+      "$custom_title_label": "server_form.omnihud_large_title_label",
+      "$custom_background": "server_form.omnihud_themed_dialog_bg",
+      "$title_size": ["100% - 24px", 16],
+      "$title_max_size": ["100% - 24px", 16],
+      "size": [312, 228],
+      "max_size": ["94%", "92%"],
+      "$text_name": "#title_text",
+      "$title_text_binding_type": "none",
+      "$child_control": "server_form.custom_form_panel",
+      "layer": 2
+    },
+    long_form_scrolling_content: {
+      type: "stack_panel",
+      size: ["100% - 4px", "100%c"],
+      orientation: "vertical",
+      anchor_from: "top_left",
+      anchor_to: "top_left",
+      controls: [
+        {
+          label_offset_panel: {
+            type: "panel",
+            size: ["100%", "100%c"],
+            controls: [
+              {
+                main_label: {
+                  type: "label",
+                  offset: [4, 4],
+                  font_scale_factor: 1.28,
+                  color: [0.92, 0.96, 1.0],
+                  shadow: true,
+                  size: ["100% - 8px", "default"],
+                  anchor_from: "top_left",
+                  anchor_to: "top_left",
+                  text: "#form_text"
+                }
+              }
+            ]
+          }
+        },
+        { padding: { type: "panel", size: ["100%", 6] } },
+        {
+          wrapping_panel: {
+            type: "panel",
+            size: ["100%", "100%c"],
+            controls: [{ "long_form_dynamic_buttons_panel@server_form.long_form_dynamic_buttons_panel": {} }]
+          }
+        }
+      ]
+    },
+    dynamic_button: {
+      type: "stack_panel",
+      size: ["100%", 36],
+      orientation: "horizontal",
+      controls: [
+        {
+          panel_name: {
+            type: "panel",
+            size: [36, "100%c"],
+            bindings: [
+              {
+                binding_type: "view",
+                source_control_name: "image",
+                resolve_sibling_scope: true,
+                source_property_name: "(not (#texture = ''))",
+                target_property_name: "#visible"
+              }
+            ],
+            controls: [
+              {
+                image: {
+                  type: "image",
+                  layer: 2,
+                  size: [32, 32],
+                  offset: [0, 2],
+                  bindings: [
+                    { binding_name: "#form_button_texture", binding_name_override: "#texture", binding_type: "collection", binding_collection_name: "form_buttons" },
+                    { binding_name: "#form_button_texture_file_system", binding_name_override: "#texture_file_system", binding_type: "collection", binding_collection_name: "form_buttons" },
+                    { binding_type: "view", source_property_name: "(not ((#texture = '') or (#texture = 'loading')))", target_property_name: "#visible" }
+                  ]
+                }
+              },
+              {
+                "progress@progress.progress_loading_bars": {
+                  size: [30, 4],
+                  offset: [-2, 16],
+                  bindings: [
+                    { binding_type: "view", source_control_name: "image", resolve_sibling_scope: true, source_property_name: "(#texture = 'loading')", target_property_name: "#visible" }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "form_button@common_buttons.dark_text_button": {
+            "$pressed_button_name": "button.form_button_click",
+            "anchor_from": "top_left",
+            "anchor_to": "top_left",
+            "size": ["fill", 36],
+            "$button_text": "#form_button_text",
+            "$button_font_scale_factor": 1.25,
+            "$button_text_binding_type": "collection",
+            "$button_text_grid_collection_name": "form_buttons",
+            "$button_text_max_size": ["100% - 12px", 28],
+            "bindings": [{ binding_type: "collection_details", binding_collection_name: "form_buttons" }]
+          }
+        }
+      ]
+    },
+    custom_form_scrolling_content: {
+      type: "stack_panel",
+      size: ["100% - 4px", "100%c"],
+      offset: [2, 0],
+      orientation: "vertical",
+      anchor_from: "top_left",
+      anchor_to: "top_left",
+      controls: [
+        { "generated_form@server_form.generated_contents": {} },
+        {
+          "submit_button@common_buttons.dark_text_button": {
+            "$pressed_button_name": "button.submit_custom_form",
+            "anchor_from": "top_left",
+            "anchor_to": "top_left",
+            "size": ["100%", 36],
+            "$button_text": "#submit_text",
+            "$button_font_scale_factor": 1.25,
+            "$button_text_max_size": ["100% - 12px", 28],
+            "$button_text_binding_type": "global",
+            "$button_binding_condition": "once",
+            "bindings": [{ binding_name: "#submit_button_visible", binding_name_override: "#visible" }]
+          }
+        }
+      ]
+    }
+  });
+
+  // Bundle Blender 5.3 3D bat + radarplayyer Models & Sprites
+  const batTex3d = fs.readFileSync(path.join(BLENDER_BAT_DIR, "bat_3d_tex.png"));
+  const batIcon = fs.readFileSync(path.join(BLENDER_BAT_DIR, "bat_icon_16.png"));
+  const batGeo = fs.readFileSync(path.join(BLENDER_BAT_DIR, "bedrock_bat.geo.json"));
+  const batAttach = fs.readFileSync(path.join(BLENDER_BAT_DIR, "bedrock_bat.attachable.json"));
+  const batAnim = fs.readFileSync(path.join(BLENDER_BAT_DIR, "bedrock_bat.animation.json"));
+
+  const rdTex3d = fs.readFileSync(path.join(BLENDER_RADAR_DIR, "radar_3d_tex.png"));
+  const rdIcon = fs.readFileSync(path.join(BLENDER_RADAR_DIR, "radar_icon_16.png"));
+  const rdGeo = fs.readFileSync(path.join(BLENDER_RADAR_DIR, "bedrock_radar.geo.json"));
+  const rdAttach = fs.readFileSync(path.join(BLENDER_RADAR_DIR, "bedrock_radar.attachable.json"));
+  const rdAnim = fs.readFileSync(path.join(BLENDER_RADAR_DIR, "bedrock_radar.animation.json"));
+
+  const writeWeaponAssetsToRp = (rpRoot) => {
     fs.mkdirSync(path.join(rpRoot, "textures", "entity"), { recursive: true });
     fs.mkdirSync(path.join(rpRoot, "textures", "items"), { recursive: true });
     fs.mkdirSync(path.join(rpRoot, "models", "entity"), { recursive: true });
     fs.mkdirSync(path.join(rpRoot, "attachables"), { recursive: true });
     fs.mkdirSync(path.join(rpRoot, "animations"), { recursive: true });
-    fs.writeFileSync(path.join(rpRoot, "textures", "entity", "snowball_3d.png"), sbTex3d);
-    fs.writeFileSync(path.join(rpRoot, "textures", "items", "snowball.png"), sbIcon);
-    fs.writeFileSync(path.join(rpRoot, "models", "entity", "snowball_hand.geo.json"), sbGeo);
-    fs.writeFileSync(path.join(rpRoot, "attachables", "snowball.entity.json"), sbAttach);
-    fs.writeFileSync(path.join(rpRoot, "animations", "snowball_hand.animation.json"), sbAnim);
+    fs.writeFileSync(path.join(rpRoot, "textures", "entity", "bat_3d.png"), batTex3d);
+    fs.writeFileSync(path.join(rpRoot, "textures", "items", "bat.png"), batIcon);
+    fs.writeFileSync(path.join(rpRoot, "models", "entity", "bat_hand.geo.json"), batGeo);
+    fs.writeFileSync(path.join(rpRoot, "attachables", "bat.entity.json"), batAttach);
+    fs.writeFileSync(path.join(rpRoot, "animations", "bat_hand.animation.json"), batAnim);
+    fs.writeFileSync(path.join(rpRoot, "textures", "entity", "radar_3d.png"), rdTex3d);
+    fs.writeFileSync(path.join(rpRoot, "textures", "items", "radarplayyer.png"), rdIcon);
+    fs.writeFileSync(path.join(rpRoot, "models", "entity", "radar_hand.geo.json"), rdGeo);
+    fs.writeFileSync(path.join(rpRoot, "attachables", "radarplayyer.entity.json"), rdAttach);
+    fs.writeFileSync(path.join(rpRoot, "animations", "radar_hand.animation.json"), rdAnim);
   };
-  writeSnowballAssetsToRp(RP_DIR);
+  writeWeaponAssetsToRp(RP_DIR);
 
   writePng(path.join(RP_DIR, "textures", "items", "omnihud_tuner.png"), generateTunerItemIcon16());
   writeUtf8NoBom(path.join(RP_DIR, "textures", "item_texture.json"), {
@@ -979,13 +1404,16 @@ function generateBedrockPacks() {
       omnihud_tuner: {
         textures: "textures/items/omnihud_tuner"
       },
-      snowball: {
-        textures: "textures/items/snowball"
+      bat: {
+        textures: "textures/items/bat"
+      },
+      radarplayyer: {
+        textures: "textures/items/radarplayyer"
       }
     }
   });
-  writeUtf8NoBom(path.join(RP_DIR, "texts", "en_US.lang"), "item.omnihud:tuner=OmniHUD Command & Studio Menu\nitem.snowball.name=Snowball\n");
-  writeUtf8NoBom(path.join(RP_DIR, "texts", "th_TH.lang"), "item.omnihud:tuner=เมนูคำสั่งและตั้งค่า OmniHUD\nitem.snowball.name=Snowball\n");
+  writeUtf8NoBom(path.join(RP_DIR, "texts", "en_US.lang"), "item.omnihud:tuner=OmniHUD Command & Studio Menu\nitem.omnihud:bat=bat\nitem.omnihud:radarplayyer=radarplayyer\n");
+  writeUtf8NoBom(path.join(RP_DIR, "texts", "th_TH.lang"), "item.omnihud:tuner=เมนูคำสั่งและตั้งค่า OmniHUD\nitem.omnihud:bat=bat\nitem.omnihud:radarplayyer=radarplayyer\n");
 
   writeUtf8NoBom(path.join(RP_DIR, "sounds", "sound_definitions.json"), {
     format_version: "1.14.0",
@@ -1004,10 +1432,10 @@ function generateBedrockPacks() {
   const bpManifest = {
     format_version: 2,
     header: {
-      name: "OmniHUD Studio v5.0 - Command, PvP Kit & Snowball 3D",
-      description: "Horizon 100+ FPS Controller, Auto Crystal PvP Kit + 1-Hit Snowball Weapon (Slow + Fire + Lightning + 3s Kill).",
+      name: "OmniHUD Studio v5.3 - Command, PvP Kit, bat, radarplayyer & House",
+      description: "Horizon 100+ FPS Controller, Live Theme/Lang/Font Menu, Free-Move No-Drop, bat 3D 1-Hit Kill, radarplayyer 5s Bomb & Stocked House.",
       uuid: BP_HEADER_UUID,
-      version: [5, 0, 0],
+      version: [5, 3, 0],
       min_engine_version: [1, 21, 90]
     },
     modules: [
@@ -1017,10 +1445,47 @@ function generateBedrockPacks() {
     dependencies: [
       { module_name: "@minecraft/server", version: "2.0.0" },
       { module_name: "@minecraft/server-ui", version: "2.0.0" },
-      { uuid: RP_HEADER_UUID, version: [5, 0, 0] }
+      { uuid: RP_HEADER_UUID, version: [5, 3, 0] }
     ]
   };
   writeUtf8NoBom(path.join(BP_DIR, "manifest.json"), bpManifest);
+
+  const batItemDef = {
+    format_version: "1.21.10",
+    "minecraft:item": {
+      description: {
+        identifier: "omnihud:bat",
+        menu_category: { category: "equipment" }
+      },
+      components: {
+        "minecraft:icon": "bat",
+        "minecraft:max_stack_size": 1,
+        "minecraft:hand_equipped": true,
+        "minecraft:display_name": {
+          value: "§6bat"
+        }
+      }
+    }
+  };
+  writeUtf8NoBom(path.join(BP_DIR, "items", "bat.json"), batItemDef);
+
+  const radarItemDef = {
+    format_version: "1.21.10",
+    "minecraft:item": {
+      description: {
+        identifier: "omnihud:radarplayyer",
+        menu_category: { category: "equipment" }
+      },
+      components: {
+        "minecraft:icon": "radarplayyer",
+        "minecraft:max_stack_size": 64,
+        "minecraft:display_name": {
+          value: "§eradarplayyer"
+        }
+      }
+    }
+  };
+  writeUtf8NoBom(path.join(BP_DIR, "items", "radarplayyer.json"), radarItemDef);
 
   writeUtf8NoBom(path.join(BP_DIR, "items", "omnihud_tuner.json"), {
     format_version: "1.21.10",
@@ -1064,37 +1529,45 @@ function generateBedrockPacks() {
   writeZipFromFiles(addonEntries, path.join(DIST_BEDROCK, "OmniHUD-Bedrock-AllInOne.mcaddon"));
 
   // ==========================================================================
-  // Standalone Snowball Weapon Add-On (.mcaddon) — 3D Blender Model + 1-Hit Combo Only
+  // Standalone bat + radarplayyer Weapon Add-On (.mcaddon) — 3D Blender Models Only
   // ==========================================================================
-  const SB_TMP = path.join(ROOT, ".tools", "sb_standalone_bedrock");
+  const SB_TMP = path.join(ROOT, ".tools", "bat_standalone_bedrock");
   fs.rmSync(SB_TMP, { recursive: true, force: true });
-  const sbRp = path.join(SB_TMP, "Snowball_RP");
-  const sbBp = path.join(SB_TMP, "Snowball_BP");
+  const sbRp = path.join(SB_TMP, "BatRadar_RP");
+  const sbBp = path.join(SB_TMP, "BatRadar_BP");
   fs.mkdirSync(sbRp, { recursive: true });
   fs.mkdirSync(sbBp, { recursive: true });
   writePng(path.join(sbRp, "pack_icon.png"), iconCanvas);
   writePng(path.join(sbBp, "pack_icon.png"), iconCanvas);
-  writeSnowballAssetsToRp(sbRp);
-  writeUtf8NoBom(path.join(sbRp, "texts", "en_US.lang"), "item.snowball.name=Snowball\n");
-  writeUtf8NoBom(path.join(sbRp, "texts", "th_TH.lang"), "item.snowball.name=Snowball\n");
+  writeWeaponAssetsToRp(sbRp);
+  writeUtf8NoBom(path.join(sbRp, "textures", "item_texture.json"), {
+    resource_pack_name: "batradarweapons",
+    texture_name: "atlas.items",
+    texture_data: {
+      bat: { textures: "textures/items/bat" },
+      radarplayyer: { textures: "textures/items/radarplayyer" }
+    }
+  });
+  writeUtf8NoBom(path.join(sbRp, "texts", "en_US.lang"), "item.omnihud:bat=bat\nitem.omnihud:radarplayyer=radarplayyer\n");
+  writeUtf8NoBom(path.join(sbRp, "texts", "th_TH.lang"), "item.omnihud:bat=bat\nitem.omnihud:radarplayyer=radarplayyer\n");
   writeUtf8NoBom(path.join(sbRp, "manifest.json"), {
     format_version: 2,
     header: {
-      name: "Snowball Weapon 3D (Blender Edition)",
-      description: "Standalone Blender 3D Snowball Weapon: 1 hit applies Slowness + Fire + Lightning + Death in 3s.",
+      name: "bat & radarplayyer 3D Weapons (Blender Edition)",
+      description: "Standalone Blender 3D bat (1-hit Slow+Fire+Lightning Kill) & radarplayyer (5s small-crater bomb).",
       uuid: SB_RP_HEADER_UUID,
-      version: [5, 0, 0],
+      version: [5, 3, 0],
       min_engine_version: [1, 20, 0]
     },
-    modules: [{ type: "resources", uuid: SB_RP_MODULE_UUID, version: [5, 0, 0] }]
+    modules: [{ type: "resources", uuid: SB_RP_MODULE_UUID, version: [5, 3, 0] }]
   });
   writeUtf8NoBom(path.join(sbBp, "manifest.json"), {
     format_version: 2,
     header: {
-      name: "Snowball Weapon 3D - Behavior",
-      description: "Standalone Snowball 1-Hit Lethal Combo (Zero Tick Loop).",
+      name: "bat & radarplayyer 3D - Behavior",
+      description: "Standalone bat (1-hit Slow+Fire+Lightning Kill) + radarplayyer (5s bomb).",
       uuid: SB_BP_HEADER_UUID,
-      version: [5, 0, 0],
+      version: [5, 3, 0],
       min_engine_version: [1, 21, 90]
     },
     modules: [
@@ -1103,14 +1576,17 @@ function generateBedrockPacks() {
     ],
     dependencies: [
       { module_name: "@minecraft/server", version: "2.0.0" },
-      { uuid: SB_RP_HEADER_UUID, version: [5, 0, 0] }
+      { uuid: SB_RP_HEADER_UUID, version: [5, 3, 0] }
     ]
   });
+  writeUtf8NoBom(path.join(sbBp, "items", "bat.json"), batItemDef);
+  writeUtf8NoBom(path.join(sbBp, "items", "radarplayyer.json"), radarItemDef);
   writeUtf8NoBom(path.join(sbBp, "scripts", "main.js"), `import { world, system, EquipmentSlot, ItemStack } from "@minecraft/server";
 
 const MARKED_TARGETS = new Set();
+const RADAR_CD = new Map();
 
-function triggerSnowballCombo(target, attacker) {
+function triggerBatCombo(target, attacker) {
   if (!target) return;
   try {
     const valid = typeof target.isValid === "function" ? target.isValid() : target.isValid;
@@ -1126,7 +1602,7 @@ function triggerSnowballCombo(target, attacker) {
   try { target.dimension.spawnEntity("minecraft:lightning_bolt", target.location); } catch {}
   try {
     if (attacker && attacker.typeId === "minecraft:player") {
-      attacker.playSound("random.orb", { pitch: 1.6, volume: 0.65 });
+      attacker.playSound("random.anvil_land", { pitch: 1.35, volume: 0.65 });
     }
   } catch {}
 
@@ -1136,7 +1612,42 @@ function triggerSnowballCombo(target, attacker) {
       const ok = typeof target.isValid === "function" ? target.isValid() : target.isValid;
       if (ok) target.kill();
     } catch {}
-  }, 60);
+  }, 20);
+}
+
+function triggerRadarPlayyer(player) {
+  const now = system.currentTick;
+  const prev = RADAR_CD.get(player.id) || 0;
+  if (now - prev < 8) return;
+  RADAR_CD.set(player.id, now);
+
+  const dim = player.dimension;
+  let targetPos = null;
+  try {
+    const hit = player.getBlockFromViewDirection({ maxDistance: 32 });
+    if (hit?.block) {
+      targetPos = { x: hit.block.x + 0.5, y: hit.block.y + 1.0, z: hit.block.z + 0.5 };
+    }
+  } catch {}
+  if (!targetPos) {
+    const dir = player.getViewDirection();
+    const loc = player.location;
+    targetPos = { x: loc.x + dir.x * 3.5, y: loc.y + 0.5, z: loc.z + dir.z * 3.5 };
+  }
+
+  try { player.playSound("note.pling", { pitch: 1.8, volume: 0.9 }); } catch {}
+  try { dim.spawnParticle("minecraft:basic_flame_particle", targetPos); } catch {}
+  try { player.onScreenDisplay.setActionBar("§e[radarplayyer] 5.0s..."); } catch {}
+
+  for (let sec = 1; sec <= 4; sec++) {
+    system.runTimeout(() => {
+      try { dim.spawnParticle("minecraft:basic_flame_particle", targetPos); } catch {}
+      try { player.playSound("note.pling", { pitch: 1.2 + sec * 0.15, volume: 0.7 }); } catch {}
+    }, sec * 20);
+  }
+  system.runTimeout(() => {
+    try { dim.createExplosion(targetPos, 2.0, { breaksBlocks: true, causesFire: false }); } catch {}
+  }, 100);
 }
 
 world.afterEvents.playerSpawn.subscribe((ev) => {
@@ -1144,9 +1655,20 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
   system.runTimeout(() => {
     try {
       const inv = ev.player.getComponent("minecraft:inventory")?.container;
-      if (inv) inv.addItem(new ItemStack("minecraft:snowball", 64));
+      if (inv) {
+        const bat = new ItemStack("omnihud:bat", 1);
+        try { bat.nameTag = "§6bat"; } catch {}
+        inv.addItem(bat);
+        inv.addItem(new ItemStack("omnihud:radarplayyer", 16));
+      }
     } catch {}
   }, 10);
+});
+
+world.afterEvents.itemUse.subscribe((ev) => {
+  if (ev.source && ev.itemStack?.typeId === "omnihud:radarplayyer") {
+    system.run(() => triggerRadarPlayyer(ev.source));
+  }
 });
 
 world.afterEvents.entityHurt.subscribe((ev) => {
@@ -1156,30 +1678,26 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   try {
     const eq = attacker.getComponent("minecraft:equippable");
     const held = eq?.getEquipment(EquipmentSlot.Mainhand);
-    if (held?.typeId === "minecraft:snowball") {
-      triggerSnowballCombo(ev.hurtEntity, attacker);
+    if (held?.typeId === "omnihud:bat") {
+      triggerBatCombo(ev.hurtEntity, attacker);
     }
   } catch {}
 });
-
-world.afterEvents.projectileHitEntity.subscribe((ev) => {
-  if (ev.projectile?.typeId !== "minecraft:snowball") return;
-  const target = ev.getEntityHit()?.entity;
-  if (target) triggerSnowballCombo(target, ev.source);
-});
 `);
   const sbEntries = [
-    ...collectFilesFromDir(sbRp, "Snowball_RP"),
-    ...collectFilesFromDir(sbBp, "Snowball_BP")
+    ...collectFilesFromDir(sbRp, "BatRadar_RP"),
+    ...collectFilesFromDir(sbBp, "BatRadar_BP")
   ];
-  writeZipFromFiles(sbEntries, path.join(DIST_BEDROCK, "Snowball-Weapon-Bedrock.mcaddon"));
+  const oldSbMcaddon = path.join(DIST_BEDROCK, "Snowball-Weapon-Bedrock.mcaddon");
+  if (fs.existsSync(oldSbMcaddon)) fs.unlinkSync(oldSbMcaddon);
+  writeZipFromFiles(sbEntries, path.join(DIST_BEDROCK, "Bat-Radar-Weapons-Bedrock.mcaddon"));
   fs.rmSync(SB_TMP, { recursive: true, force: true });
 
-  console.log("Generated Bedrock GlobalPack.mcpack, AllInOne.mcaddon & Snowball-Weapon-Bedrock.mcaddon (v5.0.0)");
+  console.log("Generated Bedrock GlobalPack.mcpack, AllInOne.mcaddon & Bat-Radar-Weapons-Bedrock.mcaddon (v5.3.0)");
 }
 
 export function buildBpMainJs(isPrebuiltCreativeWorld = false) {
-  return `import { world, system, ItemStack, EquipmentSlot, GameMode, EnchantmentTypes } from "@minecraft/server";
+  return `import { world, system, ItemStack, ItemLockMode, BlockPermutation, DisplaySlotId, EquipmentSlot, GameMode, EnchantmentTypes } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 const IS_PREBUILT_CREATIVE_WORLD = ${isPrebuiltCreativeWorld ? "true" : "false"};
@@ -1187,6 +1705,21 @@ const PLAYLIST_PROP = "omnihud:playlist_v4";
 const NOW_PLAYING_PROP = "omnihud:now_playing_v4";
 const AUTO_KIT_WORLD_PROP = "omnihud:auto_pvp_kit_v4";
 const AUTO_RULES_WORLD_PROP = "omnihud:auto_rules_v4";
+const LOCK_ITEMS_WORLD_PROP = "omnihud:lock_items_v5";
+const HOUSE_BUILT_WORLD_PROP = "omnihud:house_built_v52";
+const THEME_WORLD_PROP = "omnihud:theme_v5";
+const LANG_PROP = "omnihud:lang_v5";
+const FONT_PROP = "omnihud:font_v5";
+
+const THEME_NAMES = [
+  "",
+  "1. Midnight Slate (Sky Dark)",
+  "2. Obsidian Dark (Clean Matte)",
+  "3. Crimson Velvet (Rose Dark)",
+  "4. Nordic Gold (Amber Dark)",
+  "5. Sakura Night (Pink Dark)",
+  "6. Vanilla Classic"
+];
 
 function getBoolWorldProp(key, fallback) {
   try {
@@ -1196,7 +1729,116 @@ function getBoolWorldProp(key, fallback) {
   return fallback;
 }
 
-function makeEnchantedItem(itemId, count, enchants) {
+function getThemeIdx() {
+  try {
+    const val = Number(world.getDynamicProperty(THEME_WORLD_PROP) || 1);
+    if (val >= 1 && val <= 6) return val;
+  } catch {}
+  return 1;
+}
+
+function getLang(player) {
+  try {
+    const val = player?.getDynamicProperty(LANG_PROP);
+    if (val === "en" || val === "th") return val;
+  } catch {}
+  return "th";
+}
+
+function getFontMode(player) {
+  try {
+    const val = player?.getDynamicProperty(FONT_PROP);
+    if (val === "xl" || val === "large") return val;
+  } catch {}
+  return "large";
+}
+
+function tr(player, th, en) {
+  return getLang(player) === "en" ? en : th;
+}
+
+function fmtTitle(player, text) {
+  const thIdx = getThemeIdx();
+  const xl = getFontMode(player) === "xl" ? "§x§r" : "";
+  return \`§\${thIdx}§r\${xl}\${text}\`;
+}
+
+function syncLiveHudTheme(themeIdx) {
+  try {
+    const sb = world.scoreboard;
+    if (!sb) return;
+    const cur = sb.getObjectiveAtDisplaySlot(DisplaySlotId.Sidebar);
+    if (cur && cur.objective && cur.objective.id !== "omnihud_ui") {
+      return;
+    }
+    try {
+      if (sb.getObjective("omnihud_ui")) sb.removeObjective("omnihud_ui");
+    } catch {}
+    const obj = sb.addObjective("omnihud_ui", \`§o§h§\${themeIdx}\`);
+    sb.setObjectiveAtDisplaySlot(DisplaySlotId.Sidebar, { objective: obj });
+  } catch {}
+}
+
+function prepareStack(stack, keepSafe, player = null) {
+  if (!stack) return stack;
+  // IMPORTANT: Always keep ItemLockMode.none so every item can move freely between all slots & storage chests!
+  // Dropping onto the ground is blocked via world.afterEvents.entityItemDrop instead.
+  try { stack.lockMode = ItemLockMode.none; } catch {}
+  if (keepSafe) {
+    try { stack.keepOnDeath = true; } catch {}
+  }
+  if (stack.typeId === "omnihud:tuner") {
+    try {
+      stack.nameTag = player
+        ? tr(player, "§b§lตั้งค่า OmniHUD (คลิกขวา / แตะ)", "§b§lOmniHUD Settings (Right-Click)")
+        : "§b§lตั้งค่า OmniHUD (คลิกขวา / แตะ)";
+    } catch {}
+  } else if (stack.typeId === "omnihud:bat") {
+    try { stack.nameTag = "§6bat"; } catch {}
+  } else if (stack.typeId === "omnihud:radarplayyer") {
+    try { stack.nameTag = "§eradarplayyer"; } catch {}
+  }
+  return stack;
+}
+
+function applyInventoryLock(player, keepSafe) {
+  try {
+    const inv = player.getComponent("minecraft:inventory")?.container;
+    if (!inv) return;
+    for (let i = 0; i < inv.size; i++) {
+      const item = inv.getItem(i);
+      if (!item) continue;
+      const isTuner = item.typeId === "omnihud:tuner";
+      try {
+        item.lockMode = ItemLockMode.none;
+        if (isTuner || keepSafe) item.keepOnDeath = true;
+        if (isTuner) {
+          item.nameTag = tr(player, "§b§lตั้งค่า OmniHUD (คลิกขวา / แตะ)", "§b§lOmniHUD Settings (Right-Click)");
+        }
+        inv.setItem(i, item);
+      } catch {}
+      try {
+        const slot = inv.getSlot(i);
+        if (slot && slot.hasItem) slot.lockMode = ItemLockMode.none;
+      } catch {}
+    }
+    const eq = player.getComponent("minecraft:equippable");
+    if (eq) {
+      for (const s of [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet, EquipmentSlot.Offhand]) {
+        try {
+          const piece = eq.getEquipment(s);
+          if (piece) {
+            piece.lockMode = ItemLockMode.none;
+            if (keepSafe) piece.keepOnDeath = true;
+            eq.setEquipment(s, piece);
+          }
+        } catch {}
+      }
+    }
+  } catch {}
+}
+
+function makeEnchantedItem(itemId, count, enchants, lockIt = false) {
   const stack = new ItemStack(itemId, count);
   try {
     const comp = stack.getComponent("minecraft:enchantable");
@@ -1209,41 +1851,203 @@ function makeEnchantedItem(itemId, count, enchants) {
       }
     }
   } catch {}
-  return stack;
+  return prepareStack(stack, lockIt);
 }
 
 function giveCrystalPvpKit(player) {
+  const lockKit = getBoolWorldProp(LOCK_ITEMS_WORLD_PROP, true);
   try {
     const eq = player.getComponent("minecraft:equippable");
     if (eq) {
-      eq.setEquipment(EquipmentSlot.Head, makeEnchantedItem("minecraft:netherite_helmet", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]]));
-      eq.setEquipment(EquipmentSlot.Chest, makeEnchantedItem("minecraft:netherite_chestplate", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]]));
-      eq.setEquipment(EquipmentSlot.Legs, makeEnchantedItem("minecraft:netherite_leggings", 1, [["blast_protection", 4], ["unbreaking", 3], ["mending", 1]]));
-      eq.setEquipment(EquipmentSlot.Feet, makeEnchantedItem("minecraft:netherite_boots", 1, [["protection", 4], ["feather_falling", 4], ["unbreaking", 3], ["mending", 1]]));
-      eq.setEquipment(EquipmentSlot.Offhand, new ItemStack("minecraft:totem_of_undying", 1));
+      eq.setEquipment(EquipmentSlot.Head, makeEnchantedItem("minecraft:netherite_helmet", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], lockKit));
+      eq.setEquipment(EquipmentSlot.Chest, makeEnchantedItem("minecraft:netherite_chestplate", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], lockKit));
+      eq.setEquipment(EquipmentSlot.Legs, makeEnchantedItem("minecraft:netherite_leggings", 1, [["blast_protection", 4], ["unbreaking", 3], ["mending", 1]], lockKit));
+      eq.setEquipment(EquipmentSlot.Feet, makeEnchantedItem("minecraft:netherite_boots", 1, [["protection", 4], ["feather_falling", 4], ["unbreaking", 3], ["mending", 1]], lockKit));
+      eq.setEquipment(EquipmentSlot.Offhand, prepareStack(new ItemStack("minecraft:totem_of_undying", 1), lockKit));
     }
     const inv = player.getComponent("minecraft:inventory")?.container;
     if (inv) {
-      inv.setItem(0, makeEnchantedItem("minecraft:netherite_sword", 1, [["sharpness", 5], ["unbreaking", 3], ["mending", 1], ["fire_aspect", 2]]));
-      inv.setItem(1, new ItemStack("minecraft:snowball", 64));
-      inv.setItem(2, new ItemStack("minecraft:end_crystal", 64));
-      inv.setItem(3, new ItemStack("minecraft:obsidian", 64));
-      inv.setItem(4, new ItemStack("minecraft:respawn_anchor", 64));
-      inv.setItem(5, new ItemStack("minecraft:glowstone", 64));
-      inv.setItem(6, new ItemStack("minecraft:enchanted_golden_apple", 64));
-      inv.setItem(7, new ItemStack("minecraft:ender_pearl", 16));
-      inv.setItem(8, new ItemStack("omnihud:tuner", 1));
-      inv.addItem(makeEnchantedItem("minecraft:netherite_pickaxe", 1, [["efficiency", 5], ["unbreaking", 3], ["mending", 1]]));
-      inv.addItem(makeEnchantedItem("minecraft:bow", 1, [["power", 5], ["unbreaking", 3], ["infinity", 1]]));
-      inv.addItem(new ItemStack("minecraft:arrow", 64));
-      inv.addItem(new ItemStack("minecraft:totem_of_undying", 2));
+      inv.setItem(0, makeEnchantedItem("minecraft:netherite_sword", 1, [["sharpness", 5], ["unbreaking", 3], ["mending", 1], ["fire_aspect", 2]], lockKit));
+      inv.setItem(1, prepareStack(new ItemStack("omnihud:bat", 1), lockKit));
+      inv.setItem(2, prepareStack(new ItemStack("minecraft:end_crystal", 64), lockKit));
+      inv.setItem(3, prepareStack(new ItemStack("minecraft:obsidian", 64), lockKit));
+      inv.setItem(4, prepareStack(new ItemStack("minecraft:respawn_anchor", 64), lockKit));
+      inv.setItem(5, prepareStack(new ItemStack("minecraft:glowstone", 64), lockKit));
+      inv.setItem(6, prepareStack(new ItemStack("minecraft:enchanted_golden_apple", 64), lockKit));
+      inv.setItem(7, prepareStack(new ItemStack("omnihud:radarplayyer", 16), lockKit));
+      inv.setItem(8, prepareStack(new ItemStack("omnihud:tuner", 1), true, player));
+      inv.addItem(prepareStack(new ItemStack("minecraft:ender_pearl", 16), lockKit));
+      inv.addItem(makeEnchantedItem("minecraft:netherite_pickaxe", 1, [["efficiency", 5], ["unbreaking", 3], ["mending", 1]], lockKit));
+      inv.addItem(makeEnchantedItem("minecraft:bow", 1, [["power", 5], ["unbreaking", 3], ["infinity", 1]], lockKit));
+      inv.addItem(prepareStack(new ItemStack("minecraft:arrow", 64), lockKit));
+      inv.addItem(prepareStack(new ItemStack("minecraft:totem_of_undying", 2), lockKit));
     }
+    applyInventoryLock(player, lockKit);
   } catch {}
 }
 
-const SNOWBALL_COOLDOWN = new Set();
+const RADAR_COOLDOWN = new Map();
 
-function applySnowballLethalCombo(target, attacker) {
+function triggerRadarPlayyer(player) {
+  const now = system.currentTick;
+  const prev = RADAR_COOLDOWN.get(player.id) || 0;
+  if (now - prev < 8) return;
+  RADAR_COOLDOWN.set(player.id, now);
+
+  const dim = player.dimension;
+  let targetPos = null;
+  try {
+    const hit = player.getBlockFromViewDirection({ maxDistance: 32 });
+    if (hit?.block) {
+      targetPos = { x: hit.block.x + 0.5, y: hit.block.y + 1.0, z: hit.block.z + 0.5 };
+    }
+  } catch {}
+  if (!targetPos) {
+    const dir = player.getViewDirection();
+    const loc = player.location;
+    targetPos = { x: loc.x + dir.x * 3.5, y: loc.y + 0.5, z: loc.z + dir.z * 3.5 };
+  }
+
+  try { player.playSound("note.pling", { pitch: 1.8, volume: 0.9 }); } catch {}
+  try { dim.spawnParticle("minecraft:basic_flame_particle", targetPos); } catch {}
+  try {
+    player.onScreenDisplay.setActionBar(tr(player, "§e[radarplayyer] ล็อกพิกัด! ระเบิดใน 5 วินาที...", "§e[radarplayyer] Target locked! Detonating in 5s..."));
+  } catch {}
+
+  for (let sec = 1; sec <= 4; sec++) {
+    system.runTimeout(() => {
+      try { dim.spawnParticle("minecraft:basic_flame_particle", targetPos); } catch {}
+      try { player.playSound("note.pling", { pitch: 1.2 + sec * 0.15, volume: 0.7 }); } catch {}
+    }, sec * 20);
+  }
+  system.runTimeout(() => {
+    try { dim.createExplosion(targetPos, 2.0, { breaksBlocks: true, causesFire: false }); } catch {}
+  }, 100);
+}
+
+function buildStockedHouse(player, bx = null, by = null, bz = null) {
+  if (!player) return;
+  const dim = player.dimension;
+  const hx = bx !== null ? bx : Math.floor(player.location.x) + 4;
+  const hy = by !== null ? by : Math.floor(player.location.y) - 1;
+  const hz = bz !== null ? bz : Math.floor(player.location.z) - 4;
+
+  const setBlk = (x, y, z, id) => {
+    try { dim.setBlockType({ x, y, z }, id); } catch {}
+  };
+
+  // Clear interior volume and terrain bump
+  for (let x = hx; x <= hx + 8; x++) {
+    for (let z = hz; z <= hz + 8; z++) {
+      for (let y = hy + 1; y <= hy + 5; y++) setBlk(x, y, z, "minecraft:air");
+      setBlk(x, hy, z, "minecraft:stone_bricks");
+    }
+  }
+  // Front stone step
+  setBlk(hx - 1, hy, hz + 4, "minecraft:stone_bricks");
+  setBlk(hx - 1, hy + 1, hz + 4, "minecraft:air");
+  setBlk(hx - 1, hy + 2, hz + 4, "minecraft:air");
+
+  // Walls, Oak Log corner pillars, Glass windows, and Roof with Glowstone lights
+  for (let y = hy + 1; y <= hy + 4; y++) {
+    for (let x = hx; x <= hx + 8; x++) {
+      for (let z = hz; z <= hz + 8; z++) {
+        const onEdgeX = x === hx || x === hx + 8;
+        const onEdgeZ = z === hz || z === hz + 8;
+        if (!onEdgeX && !onEdgeZ) continue;
+        if (onEdgeX && onEdgeZ) {
+          setBlk(x, y, z, "minecraft:oak_log");
+        } else if (x === hx && z === hz + 4 && (y === hy + 1 || y === hy + 2)) {
+          setBlk(x, y, z, "minecraft:air");
+        } else if ((y === hy + 2 || y === hy + 3) && (z === hz + 3 || z === hz + 4 || z === hz + 5 || x === hx + 3 || x === hx + 4 || x === hx + 5) && x !== hx) {
+          setBlk(x, y, z, "minecraft:glass");
+        } else {
+          setBlk(x, y, z, "minecraft:oak_planks");
+        }
+      }
+    }
+  }
+  for (let x = hx; x <= hx + 8; x++) {
+    for (let z = hz; z <= hz + 8; z++) {
+      const isEdge = x === hx || x === hx + 8 || z === hz || z === hz + 8;
+      const isLamp = (x === hx + 2 || x === hx + 6) && (z === hz + 2 || z === hz + 6);
+      setBlk(x, hy + 5, z, isLamp ? "minecraft:glowstone" : (isEdge ? "minecraft:stone_bricks" : "minecraft:oak_planks"));
+    }
+  }
+
+  // Complete 2-block Bed at (hx+6, hy+1, hz+6..7)
+  try {
+    const footPerm = BlockPermutation.resolve("minecraft:bed", { direction: 0, head_piece_bit: false, occupied_bit: false });
+    const headPerm = BlockPermutation.resolve("minecraft:bed", { direction: 0, head_piece_bit: true, occupied_bit: false });
+    dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 6 })?.setPermutation(footPerm);
+    dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 7 })?.setPermutation(headPerm);
+  } catch {
+    try { player.runCommand(\`setblock \${hx + 6} \${hy + 1} \${hz + 6} bed ["direction"=0,"head_piece_bit"=false]\`); } catch {}
+    try { player.runCommand(\`setblock \${hx + 6} \${hy + 1} \${hz + 7} bed ["direction"=0,"head_piece_bit"=true]\`); } catch {}
+  }
+
+  // Workstations + Extra Empty Storage Chests
+  setBlk(hx + 3, hy + 1, hz + 7, "minecraft:crafting_table");
+  setBlk(hx + 4, hy + 1, hz + 7, "minecraft:furnace");
+  setBlk(hx + 5, hy + 1, hz + 7, "minecraft:anvil");
+  setBlk(hx + 7, hy + 1, hz + 4, "minecraft:enchanting_table");
+  setBlk(hx + 7, hy + 1, hz + 5, "minecraft:ender_chest");
+  setBlk(hx + 2, hy + 1, hz + 1, "minecraft:chest");
+  setBlk(hx + 2, hy + 1, hz + 7, "minecraft:barrel");
+
+  // Stock Weapons Chest (hx+6, hy+1, hz+1) & Food/Supplies Chest (hx+6, hy+1, hz+2)
+  setBlk(hx + 6, hy + 1, hz + 1, "minecraft:chest");
+  setBlk(hx + 6, hy + 1, hz + 2, "minecraft:chest");
+
+  system.runTimeout(() => {
+    try {
+      const wc = dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 1 })?.getComponent("minecraft:inventory")?.container;
+      if (wc) {
+        wc.addItem(makeEnchantedItem("minecraft:netherite_sword", 1, [["sharpness", 5], ["unbreaking", 3], ["mending", 1], ["fire_aspect", 2]], false));
+        wc.addItem(prepareStack(new ItemStack("omnihud:bat", 1), false));
+        wc.addItem(prepareStack(new ItemStack("omnihud:radarplayyer", 16), false));
+        wc.addItem(makeEnchantedItem("minecraft:bow", 1, [["power", 5], ["unbreaking", 3], ["infinity", 1]], false));
+        wc.addItem(new ItemStack("minecraft:arrow", 64));
+        wc.addItem(new ItemStack("minecraft:end_crystal", 64));
+        wc.addItem(new ItemStack("minecraft:obsidian", 64));
+        wc.addItem(new ItemStack("minecraft:respawn_anchor", 64));
+        wc.addItem(new ItemStack("minecraft:glowstone", 64));
+        wc.addItem(makeEnchantedItem("minecraft:netherite_helmet", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], false));
+        wc.addItem(makeEnchantedItem("minecraft:netherite_chestplate", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], false));
+        wc.addItem(makeEnchantedItem("minecraft:netherite_leggings", 1, [["blast_protection", 4], ["unbreaking", 3], ["mending", 1]], false));
+        wc.addItem(makeEnchantedItem("minecraft:netherite_boots", 1, [["protection", 4], ["feather_falling", 4], ["unbreaking", 3], ["mending", 1]], false));
+        wc.addItem(new ItemStack("minecraft:totem_of_undying", 3));
+        wc.addItem(new ItemStack("minecraft:ender_pearl", 16));
+      }
+      const fc = dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 2 })?.getComponent("minecraft:inventory")?.container;
+      if (fc) {
+        fc.addItem(new ItemStack("minecraft:enchanted_golden_apple", 64));
+        fc.addItem(new ItemStack("minecraft:golden_apple", 64));
+        fc.addItem(new ItemStack("minecraft:golden_carrot", 64));
+        fc.addItem(new ItemStack("minecraft:cooked_beef", 64));
+        fc.addItem(new ItemStack("minecraft:cooked_porkchop", 64));
+        fc.addItem(new ItemStack("minecraft:bread", 64));
+        fc.addItem(new ItemStack("minecraft:baked_potato", 64));
+        fc.addItem(new ItemStack("minecraft:experience_bottle", 64));
+        fc.addItem(new ItemStack("minecraft:firework_rocket", 64));
+        fc.addItem(new ItemStack("minecraft:elytra", 1));
+        fc.addItem(new ItemStack("minecraft:oak_log", 64));
+        fc.addItem(new ItemStack("minecraft:torch", 64));
+        fc.addItem(new ItemStack("minecraft:water_bucket", 1));
+      }
+    } catch {}
+  }, 2);
+
+  player.sendMessage(tr(
+    player,
+    \`§a[OmniHUD] สร้างบ้านพร้อมเตียง + กล่องเก็บของ + เสบียง + อาวุธครบ ที่ (\${hx}, \${hy + 1}, \${hz}) แล้ว!\`,
+    \`§a[OmniHUD] Built stocked house (Bed + Chests + Food + Weapons) at (\${hx}, \${hy + 1}, \${hz})!\`
+  ));
+}
+
+const BAT_COOLDOWN = new Set();
+
+function applyBatLethalCombo(target, attacker) {
   if (!target) return;
   try {
     const valid = typeof target.isValid === "function" ? target.isValid() : target.isValid;
@@ -1251,25 +2055,25 @@ function applySnowballLethalCombo(target, attacker) {
   } catch { return; }
 
   const tid = target.id;
-  if (tid && SNOWBALL_COOLDOWN.has(tid)) return;
-  if (tid) SNOWBALL_COOLDOWN.add(tid);
+  if (tid && BAT_COOLDOWN.has(tid)) return;
+  if (tid) BAT_COOLDOWN.add(tid);
 
   try { target.addEffect("slowness", 80, { amplifier: 3, showParticles: true }); } catch {}
   try { target.setOnFire(5, true); } catch {}
   try { target.dimension.spawnEntity("minecraft:lightning_bolt", target.location); } catch {}
   try {
     if (attacker && attacker.typeId === "minecraft:player") {
-      attacker.playSound("random.orb", { pitch: 1.6, volume: 0.65 });
+      attacker.playSound("random.anvil_land", { pitch: 1.35, volume: 0.65 });
     }
   } catch {}
 
   system.runTimeout(() => {
-    if (tid) SNOWBALL_COOLDOWN.delete(tid);
+    if (tid) BAT_COOLDOWN.delete(tid);
     try {
       const ok = typeof target.isValid === "function" ? target.isValid() : target.isValid;
       if (ok) target.kill();
     } catch {}
-  }, 60);
+  }, 20);
 }
 
 function applySafeWorldRules() {
@@ -1284,7 +2088,7 @@ function runCmd(player, raw) {
   if (!clean) return;
   try {
     player.runCommand(clean);
-    player.sendMessage(\`§a[OK] รันคำสั่ง: /\${clean}\`);
+    player.sendMessage(tr(player, \`§a[OK] รันคำสั่ง: /\${clean}\`, \`§a[OK] Ran: /\${clean}\`));
   } catch (e) {
     player.sendMessage(\`§c[Error] /\${clean} -> \${e}\`);
   }
@@ -1309,49 +2113,130 @@ function savePlaylist(player, list) {
 }
 
 async function openMainMenu(player) {
+  const thIdx = getThemeIdx();
+  const lockKit = getBoolWorldProp(LOCK_ITEMS_WORLD_PROP, true);
+  const langName = getLang(player) === "en" ? "English" : "ภาษาไทย";
+  const fontName = getFontMode(player) === "xl" ? tr(player, "ใหญ่มาก (XL)", "Extra Large") : tr(player, "ใหญ่ (Large)", "Large");
   const nowPlaying = String(player.getDynamicProperty(NOW_PLAYING_PROP) || "");
+
+  const bodyText = tr(
+    player,
+    \`ธีม: \${THEME_NAMES[thIdx]} | ภาษา: \${langName} | ล็อกห้ามทิ้ง: \${lockKit ? "เปิด" : "ปิด"}\${nowPlaying ? "\\nเพลง: " + nowPlaying : ""}\`,
+    \`Theme: \${THEME_NAMES[thIdx]} | Lang: \${langName} | No-Drop Lock: \${lockKit ? "ON" : "OFF"}\${nowPlaying ? "\\nMusic: " + nowPlaying : ""}\`
+  );
+
   const form = new ActionFormData()
-    .title("OmniHUD v4.0 - เมนูคำสั่ง & ตั้งค่า")
-    .body(nowPlaying ? \`เพลงที่เลือก: \${nowPlaying}\` : "เลือกหมวดเมนูที่ต้องการใช้งาน:")
-    .button("1. เวลา / อากาศ / โหมดเกม / กฎเกม")
-    .button("2. เสกม็อบ (/summon ทุกตัว)")
-    .button("3. ชุด Crystal PvP / เสกของ / Enchant")
-    .button("4. วาร์ป / บัฟยา / จัดการโลก")
-    .button("5. พิมพ์คำสั่งอิสระ (ใช้ได้ทุกคำสั่ง)")
-    .button("6. วางลิงก์เพลง YouTube & เพลงในเกม")
-    .button("7. สลับธีม UI (6 แบบ) & ปุ่มมือถือ");
+    .title(fmtTitle(player, tr(player, "OmniHUD v5.3 - เมนูตั้งค่า & คำสั่ง", "OmniHUD v5.3 - Studio & Commands")))
+    .body(bodyText)
+    .button(tr(player, \`1. ภาษา & ขนาดตัวอักษร (\${langName} / \${fontName})\`, \`1. Language & Text Size (\${langName} / \${fontName})\`))
+    .button(tr(player, \`2. สลับธีม UI ทันที (\${THEME_NAMES[thIdx]})\`, \`2. Switch UI Theme Live (\${THEME_NAMES[thIdx]})\`))
+    .button(tr(player, \`3. ล็อกของห้ามทิ้ง (\${lockKit ? "เปิด" : "ปิด"}) & อาวุธ bat / radarplayyer\`, \`3. No-Drop Lock (\${lockKit ? "ON" : "OFF"}) & bat / radarplayyer\`))
+    .button(tr(player, "4. เวลา / อากาศ / โหมดเกม / กฎเกม", "4. Time / Weather / GameMode / Rules"))
+    .button(tr(player, "5. เสกม็อบ (/summon ทุกตัว)", "5. Summon Mobs (/summon)"))
+    .button(tr(player, "6. วาร์ป / บัฟยา / จัดการโลก", "6. Teleport / Effects / World Tools"))
+    .button(tr(player, "7. พิมพ์คำสั่งอิสระ (ใช้ได้ทุกคำสั่ง)", "7. Custom Command (/...)"))
+    .button(tr(player, "8. วางลิงก์เพลง YouTube & เพลงในเกม", "8. YouTube Music URL & Audio"))
+    .button(tr(player, "9. สร้างบ้านพร้อมเตียง/เสบียง/อาวุธตรงหน้า", "9. Build Stocked House (Bed + Chests + Gear)"));
 
   const res = await form.show(player);
   if (res.canceled) return;
-  if (res.selection === 0) await openTimeAndModeMenu(player);
-  else if (res.selection === 1) await openSummonMenu(player);
+  if (res.selection === 0) await openLanguageAndFontMenu(player);
+  else if (res.selection === 1) await openLiveThemeMenu(player);
   else if (res.selection === 2) await openGearMenu(player);
-  else if (res.selection === 3) await openWorldUtilityMenu(player);
-  else if (res.selection === 4) await openCustomCommandMenu(player);
-  else if (res.selection === 5) await openMusicUrlModal(player);
-  else if (res.selection === 6) await openThemeGuide(player);
+  else if (res.selection === 3) await openTimeAndModeMenu(player);
+  else if (res.selection === 4) await openSummonMenu(player);
+  else if (res.selection === 5) await openWorldUtilityMenu(player);
+  else if (res.selection === 6) await openCustomCommandMenu(player);
+  else if (res.selection === 7) await openMusicUrlModal(player);
+  else if (res.selection === 8) buildStockedHouse(player);
+}
+
+async function openLanguageAndFontMenu(player) {
+  const curLang = getLang(player);
+  const curFont = getFontMode(player);
+  const form = new ActionFormData()
+    .title(fmtTitle(player, tr(player, "ตั้งค่าภาษา & ขนาดตัวอักษร", "Language & Font Size")))
+    .body(tr(
+      player,
+      "กดเลือกภาษาหรือขนาดตัวหนังสือได้เลย (มีผลทันที):",
+      "Choose your preferred language and text size (applies immediately):"
+    ))
+    .button((curLang === "th" ? "* " : "") + "ภาษาไทย (Thai)")
+    .button((curLang === "en" ? "* " : "") + "English")
+    .button((curFont === "large" ? "* " : "") + tr(player, "ขนาดตัวอักษร: ใหญ่ (แนะนำ)", "Text Size: Large (Default)"))
+    .button((curFont === "xl" ? "* " : "") + tr(player, "ขนาดตัวอักษร: ใหญ่มาก (Extra Large)", "Text Size: Extra Large (XL)"))
+    .button(tr(player, "< กลับเมนูหลัก", "< Back"));
+
+  const res = await form.show(player);
+  if (res.canceled || res.selection === 4) {
+    if (!res.canceled) await openMainMenu(player);
+    return;
+  }
+  if (res.selection === 0) {
+    player.setDynamicProperty(LANG_PROP, "th");
+    applyInventoryLock(player, getBoolWorldProp(LOCK_ITEMS_WORLD_PROP, true));
+    player.sendMessage("§a[OmniHUD] เปลี่ยนภาษาเป็น: ภาษาไทย");
+  } else if (res.selection === 1) {
+    player.setDynamicProperty(LANG_PROP, "en");
+    applyInventoryLock(player, getBoolWorldProp(LOCK_ITEMS_WORLD_PROP, true));
+    player.sendMessage("§a[OmniHUD] Language switched to: English");
+  } else if (res.selection === 2) {
+    player.setDynamicProperty(FONT_PROP, "large");
+  } else if (res.selection === 3) {
+    player.setDynamicProperty(FONT_PROP, "xl");
+  }
+  await openMainMenu(player);
+}
+
+async function openLiveThemeMenu(player) {
+  const cur = getThemeIdx();
+  const form = new ActionFormData()
+    .title(fmtTitle(player, tr(player, "สลับธีม UI ทันที (ไม่ต้องออกหน้าหลัก)", "Switch UI Theme Live")))
+    .body(tr(
+      player,
+      "เลือกธีมที่ชอบเพื่อเปลี่ยนสีเมนู & แถบช่องของด้านล่าง (Hotbar) ทันที:",
+      "Select a theme to update menus & your bottom Hotbar right away:"
+    ));
+
+  for (let i = 1; i <= 6; i++) {
+    form.button((cur === i ? "* " : "") + THEME_NAMES[i]);
+  }
+  form.button(tr(player, "< กลับเมนูหลัก", "< Back"));
+
+  const res = await form.show(player);
+  if (res.canceled || res.selection === 6) {
+    if (!res.canceled) await openMainMenu(player);
+    return;
+  }
+  const picked = res.selection + 1;
+  world.setDynamicProperty(THEME_WORLD_PROP, picked);
+  syncLiveHudTheme(picked);
+  try { player.playSound("random.click", { pitch: 1.25, volume: 0.7 }); } catch {}
+  player.sendMessage(tr(player, \`§b[OmniHUD] เปลี่ยนธีมเป็น \${THEME_NAMES[picked]} แล้ว!\`, \`§b[OmniHUD] Switched theme to \${THEME_NAMES[picked]}!\`));
+  await openMainMenu(player);
 }
 
 async function openTimeAndModeMenu(player) {
   const actions = [
-    ["เวลา: เช้า (Sunrise)", "time set sunrise"],
-    ["เวลา: กลางวัน (Day)", "time set day"],
-    ["เวลา: เที่ยงตรง (Noon)", "time set noon"],
-    ["เวลา: เย็น (Sunset)", "time set sunset"],
-    ["เวลา: กลางคืน (Night)", "time set night"],
-    ["เวลา: เที่ยงคืน (Midnight)", "time set midnight"],
-    ["ล็อกกลางวันตลอด (Always Day ON)", "gamerule dodaylightcycle false"],
-    ["ปลดล็อกเวลาเดินปกติ", "gamerule dodaylightcycle true"],
-    ["โหมด Creative (อมตะ/บินได้)", "gamemode creative @s"],
-    ["โหมด Survival (เอาชีวิตรอด)", "gamemode survival @s"],
-    ["โหมด Adventure", "gamemode adventure @s"],
-    ["โหมด Spectator (ทะลุกำแพง)", "gamemode spectator @s"],
-    ["เปิดของไม่ตก (Keep Inventory ON)", "gamerule keepinventory true"],
-    ["อากาศแจ่มใส (Weather Clear)", "weather clear"],
-    ["ฝนตก (Weather Rain)", "weather rain"],
-    ["พายุฟ้าผ่า (Weather Thunder)", "weather thunder"]
+    [tr(player, "เวลา: เช้า (Sunrise)", "Time: Sunrise"), "time set sunrise"],
+    [tr(player, "เวลา: กลางวัน (Day)", "Time: Day"), "time set day"],
+    [tr(player, "เวลา: เที่ยงตรง (Noon)", "Time: Noon"), "time set noon"],
+    [tr(player, "เวลา: เย็น (Sunset)", "Time: Sunset"), "time set sunset"],
+    [tr(player, "เวลา: กลางคืน (Night)", "Time: Night"), "time set night"],
+    [tr(player, "ล็อกกลางวันตลอด (Always Day ON)", "Always Day: ON"), "gamerule dodaylightcycle false"],
+    [tr(player, "ปลดล็อกเวลาเดินปกติ", "Daylight Cycle: ON"), "gamerule dodaylightcycle true"],
+    [tr(player, "โหมด Creative (อมตะ/บินได้)", "GameMode: Creative"), "gamemode creative @s"],
+    [tr(player, "โหมด Survival (เอาชีวิตรอด)", "GameMode: Survival"), "gamemode survival @s"],
+    [tr(player, "โหมด Adventure", "GameMode: Adventure"), "gamemode adventure @s"],
+    [tr(player, "โหมด Spectator (ทะลุกำแพง)", "GameMode: Spectator"), "gamemode spectator @s"],
+    [tr(player, "เปิดของไม่ตก (Keep Inventory ON)", "Keep Inventory: ON"), "gamerule keepinventory true"],
+    [tr(player, "อากาศแจ่มใส (Weather Clear)", "Weather: Clear"), "weather clear"],
+    [tr(player, "ฝนตก (Weather Rain)", "Weather: Rain"), "weather rain"],
+    [tr(player, "พายุฟ้าผ่า (Weather Thunder)", "Weather: Thunder"), "weather thunder"]
   ];
-  const form = new ActionFormData().title("เวลา / โหมดเกม / กฎเกม").body("กดปุ่มเพื่อรันคำสั่งทันที:");
+  const form = new ActionFormData()
+    .title(fmtTitle(player, tr(player, "เวลา / โหมดเกม / กฎเกม", "Time / Mode / Rules")))
+    .body(tr(player, "กดปุ่มเพื่อรันคำสั่งทันที:", "Tap any action:"));
   for (const [label] of actions) form.button(label);
   const res = await form.show(player);
   if (res.canceled) return;
@@ -1361,9 +2246,9 @@ async function openTimeAndModeMenu(player) {
 
 async function openSummonMenu(player) {
   const mobs = [
-    ["พิมพ์ชื่อม็อบ / จำนวนเอง...", null],
-    ["End Crystal (คริสตัลระเบิด)", "end_crystal"],
-    ["Lightning Bolt (ฟ้าผ่า)", "lightning_bolt"],
+    [tr(player, "พิมพ์ชื่อม็อบ / จำนวนเอง...", "Custom /summon..."), null],
+    ["End Crystal", "end_crystal"],
+    ["Lightning Bolt", "lightning_bolt"],
     ["Iron Golem", "iron_golem"],
     ["Warden", "warden"],
     ["Wither", "wither"],
@@ -1375,18 +2260,20 @@ async function openSummonMenu(player) {
     ["Blaze", "blaze"],
     ["Allay", "allay"],
     ["Horse", "horse"],
-    ["TNT (จุดระเบิด)", "tnt"]
+    ["TNT", "tnt"]
   ];
-  const form = new ActionFormData().title("เสกม็อบ /summon").body("เลือกม็อบที่ต้องการเสกตรงหน้า:");
+  const form = new ActionFormData()
+    .title(fmtTitle(player, tr(player, "เสกม็อบ /summon", "Summon Entities")))
+    .body(tr(player, "เลือกม็อบที่ต้องการเสกตรงหน้า:", "Select entity to summon:"));
   for (const [label] of mobs) form.button(label);
   const res = await form.show(player);
   if (res.canceled) return;
   if (res.selection === 0) {
     const customForm = new ModalFormData()
-      .title("กำหนด /summon เอง")
-      .textField("ชื่อม็อบ / Entity ID (เช่น iron_golem, warden, end_crystal)", "iron_golem")
-      .slider("จำนวนที่เสก", 1, 20, { defaultValue: 1, valueStep: 1 })
-      .textField("พิกัด X Y Z (เว้นว่าง = ตรงหน้าผู้เล่น)", "~ ~ ~2");
+      .title(fmtTitle(player, tr(player, "กำหนด /summon เอง", "Custom /summon")))
+      .textField(tr(player, "ชื่อม็อบ / Entity ID", "Entity ID"), "iron_golem")
+      .slider(tr(player, "จำนวนที่เสก", "Count"), 1, 20, { defaultValue: 1, valueStep: 1 })
+      .textField(tr(player, "พิกัด X Y Z", "Coordinates X Y Z"), "~ ~ ~2");
     const cRes = await customForm.show(player);
     if (cRes.canceled) return;
     const entityId = String(cRes.formValues[0] || "").trim() || "iron_golem";
@@ -1403,34 +2290,49 @@ async function openSummonMenu(player) {
 
 async function openGearMenu(player) {
   const autoKit = getBoolWorldProp(AUTO_KIT_WORLD_PROP, true);
+  const lockKit = getBoolWorldProp(LOCK_ITEMS_WORLD_PROP, true);
   const form = new ActionFormData()
-    .title("อาวุธ PvP / เสกของ / Enchant")
-    .body(\`แจกชุด PvP อัตโนมัติตอนเข้าเกม: \${autoKit ? "เปิดอยู่" : "ปิดอยู่"}\`)
-    .button("รับชุดเต็ม Crystal PvP + Enchant ทันที")
-    .button(autoKit ? "ปิดแจกชุด PvP ตอนเข้าเกม" : "เปิดแจกชุด PvP ตอนเข้าเกม")
-    .button("เสกไอเทมตามชื่อ (/give)")
-    .button("Enchant ไอเทมในมือ: Sharpness 5")
-    .button("Enchant ไอเทมในมือ: Protection 4")
-    .button("Enchant ไอเทมในมือ: Blast Protection 4")
-    .button("Enchant ไอเทมในมือ: Unbreaking 3")
-    .button("Enchant ไอเทมในมือ: Mending 1")
-    .button("Enchant ไอเทมในมือ: Efficiency 5");
+    .title(fmtTitle(player, tr(player, "ล็อกของห้ามทิ้ง & อาวุธ PvP", "No-Drop Lock & PvP Kit")))
+    .body(tr(
+      player,
+      \`ล็อกของในกระเป๋าห้ามทิ้ง: \${lockKit ? "เปิด (ห้ามทิ้งทุกชิ้น)" : "ปิด (ล็อกเฉพาะตัวตั้งค่า)"}\\nแจกชุดอัตโนมัติ: \${autoKit ? "เปิด" : "ปิด"}\`,
+      \`No-Drop Inventory Lock: \${lockKit ? "ON (All Kit Locked)" : "OFF (Menu Item Always Locked)"}\\nAuto-Kit on Join: \${autoKit ? "ON" : "OFF"}\`
+    ))
+    .button(tr(player, \`ล็อกของในกระเป๋าห้ามทิ้ง: \${lockKit ? "เปิดอยู่ (กดปิด)" : "ปิดอยู่ (กดเปิด)"}\`, \`No-Drop Lock: \${lockKit ? "ON (Tap to Disable)" : "OFF (Tap to Enable)"}\`))
+    .button(tr(player, "รับชุด Crystal PvP + bat 3D + radarplayyer + ตั้งค่า", "Give Crystal PvP + bat 3D + radarplayyer + Settings"))
+    .button(autoKit ? tr(player, "ปิดแจกชุด PvP ตอนเข้าเกม", "Disable Auto-Kit on Join") : tr(player, "เปิดแจกชุด PvP ตอนเข้าเกม", "Enable Auto-Kit on Join"))
+    .button(tr(player, "เสกไอเทมตามชื่อ (/give)", "Give Custom Item (/give)"))
+    .button("Enchant: Sharpness 5")
+    .button("Enchant: Protection 4")
+    .button("Enchant: Blast Protection 4")
+    .button("Enchant: Unbreaking 3")
+    .button("Enchant: Mending 1")
+    .button("Enchant: Efficiency 5");
 
   const res = await form.show(player);
   if (res.canceled) return;
   if (res.selection === 0) {
-    giveCrystalPvpKit(player);
+    const next = !lockKit;
+    world.setDynamicProperty(LOCK_ITEMS_WORLD_PROP, next);
+    applyInventoryLock(player, next);
+    player.sendMessage(tr(
+      player,
+      \`§e[OmniHUD] ล็อกของในกระเป๋าห้ามทิ้ง: \${next ? "§aเปิด (ห้ามทิ้ง)" : "§7ปิด (ยังห้ามทิ้งไอเทมตั้งค่า)"}\`,
+      \`§e[OmniHUD] No-Drop Lock: \${next ? "§aON" : "§7OFF (Menu item remains locked)"}\`
+    ));
   } else if (res.selection === 1) {
+    giveCrystalPvpKit(player);
+  } else if (res.selection === 2) {
     const next = !autoKit;
     world.setDynamicProperty(AUTO_KIT_WORLD_PROP, next);
-    player.sendMessage(\`§e[OmniHUD] แจกชุด PvP ตอนเข้าเกม: \${next ? "§aเปิด" : "§7ปิด"}\`);
-  } else if (res.selection === 2) {
-    const items = ["end_crystal", "obsidian", "respawn_anchor", "glowstone", "enchanted_golden_apple", "totem_of_undying", "netherite_sword", "ender_pearl", "command_block", "barrier", "elytra"];
+    player.sendMessage(tr(player, \`§e[OmniHUD] แจกชุด PvP ตอนเข้าเกม: \${next ? "§aเปิด" : "§7ปิด"}\`, \`§e[OmniHUD] Auto PvP Kit: \${next ? "§aON" : "§7OFF"}\`));
+  } else if (res.selection === 3) {
+    const items = ["omnihud:bat", "omnihud:radarplayyer", "end_crystal", "obsidian", "respawn_anchor", "glowstone", "enchanted_golden_apple", "totem_of_undying", "netherite_sword", "ender_pearl", "command_block", "barrier", "elytra"];
     const gf = new ModalFormData()
-      .title("เสกไอเทม (/give)")
-      .dropdown("เลือกไอเทมยอดนิยม:", items, { defaultValueIndex: 0 })
-      .textField("หรือพิมพ์ Item ID เอง (ถ้าไม่ใช้ช่องบน):", "netherite_sword")
-      .slider("จำนวนที่เสก:", 1, 64, { defaultValue: 16, valueStep: 1 });
+      .title(fmtTitle(player, tr(player, "เสกไอเทม (/give)", "Give Item (/give)")))
+      .dropdown(tr(player, "เลือกไอเทมยอดนิยม:", "Popular Items:"), items, { defaultValueIndex: 0 })
+      .textField(tr(player, "หรือพิมพ์ Item ID เอง:", "Or custom Item ID:"), "netherite_sword")
+      .slider(tr(player, "จำนวนที่เสก:", "Count:"), 1, 64, { defaultValue: 16, valueStep: 1 });
     const gRes = await gf.show(player);
     if (gRes.canceled) return;
     const picked = items[Number(gRes.formValues[0] || 0)];
@@ -1440,7 +2342,7 @@ async function openGearMenu(player) {
     runCmd(player, \`give @s \${finalItem} \${amt}\`);
   } else {
     const enchCmds = [
-      null, null, null,
+      null, null, null, null,
       "enchant @s sharpness 5",
       "enchant @s protection 4",
       "enchant @s blast_protection 4",
@@ -1454,19 +2356,21 @@ async function openGearMenu(player) {
 
 async function openWorldUtilityMenu(player) {
   const cmds = [
-    ["บัฟ: Speed II + Strength II", ["effect @s speed 300 1", "effect @s strength 300 1"]],
-    ["บัฟ: Regeneration III + Resistance IV", ["effect @s regeneration 120 2", "effect @s resistance 300 3"]],
-    ["บัฟ: Night Vision + Fire Resistance", ["effect @s night_vision 600 0", "effect @s fire_resistance 600 0"]],
-    ["ล้างบัฟยาทั้งหมด (/effect clear)", ["effect @s clear"]],
-    ["เพิ่มเลเวล +100 Level (/xp 100L)", ["xp 100L @s"]],
-    ["ตั้งจุดเกิดโลกตรงนี้ (/setworldspawn)", ["setworldspawn ~ ~ ~"]],
-    ["ปูพื้นสนามประลอง Obsidian 11x11", ["fill ~-5 ~-1 ~-5 ~5 ~-1 ~5 obsidian"]],
-    ["ลบม็อบรอบตัวทั้งหมด (/kill @e[type=!player])", ["kill @e[type=!player]"]],
-    ["หาหมู่บ้านใกล้ที่สุด (/locate structure village)", ["locate structure village"]],
-    ["หา Ancient City (/locate structure ancient_city)", ["locate structure ancient_city"]],
-    ["วาร์ปไปพิกัด 0 100 0", ["tp @s 0 100 0"]]
+    [tr(player, "บัฟ: Speed II + Strength II", "Buff: Speed II + Strength II"), ["effect @s speed 300 1", "effect @s strength 300 1"]],
+    [tr(player, "บัฟ: Regeneration III + Resistance IV", "Buff: Regen III + Resistance IV"), ["effect @s regeneration 120 2", "effect @s resistance 300 3"]],
+    [tr(player, "บัฟ: Night Vision + Fire Resistance", "Buff: Night Vision + Fire Res"), ["effect @s night_vision 600 0", "effect @s fire_resistance 600 0"]],
+    [tr(player, "ล้างบัฟยาทั้งหมด (/effect clear)", "Clear Effects"), ["effect @s clear"]],
+    [tr(player, "เพิ่มเลเวล +100 Level (/xp 100L)", "Add +100 Levels"), ["xp 100L @s"]],
+    [tr(player, "ตั้งจุดเกิดโลกตรงนี้ (/setworldspawn)", "Set World Spawn Here"), ["setworldspawn ~ ~ ~"]],
+    [tr(player, "ปูพื้นสนามประลอง Obsidian 11x11", "Build 11x11 Obsidian Arena"), ["fill ~-5 ~-1 ~-5 ~5 ~-1 ~5 obsidian"]],
+    [tr(player, "ลบม็อบรอบตัวทั้งหมด (/kill @e[type=!player])", "Clear Non-Player Entities"), ["kill @e[type=!player]"]],
+    [tr(player, "หาหมู่บ้านใกล้ที่สุด (/locate structure village)", "Locate Village"), ["locate structure village"]],
+    [tr(player, "หา Ancient City (/locate structure ancient_city)", "Locate Ancient City"), ["locate structure ancient_city"]],
+    [tr(player, "วาร์ปไปพิกัด 0 100 0", "TP to 0 100 0"), ["tp @s 0 100 0"]]
   ];
-  const form = new ActionFormData().title("วาร์ป / บัฟยา / จัดการโลก").body("เลือกคำสั่งที่ต้องการ:");
+  const form = new ActionFormData()
+    .title(fmtTitle(player, tr(player, "วาร์ป / บัฟยา / จัดการโลก", "World & Effect Tools")))
+    .body(tr(player, "เลือกคำสั่งที่ต้องการ:", "Choose a command:"));
   for (const [label] of cmds) form.button(label);
   const res = await form.show(player);
   if (res.canceled) return;
@@ -1476,7 +2380,7 @@ async function openWorldUtilityMenu(player) {
 
 async function openCustomCommandMenu(player) {
   const templates = [
-    "(พิมพ์คำสั่งเองในช่องล่าง)",
+    tr(player, "(พิมพ์คำสั่งเองในช่องล่าง)", "(Type command below)"),
     "gamemode creative @s",
     "gamemode survival @s",
     "time set day",
@@ -1496,9 +2400,9 @@ async function openCustomCommandMenu(player) {
     "xp 100L @s"
   ];
   const form = new ModalFormData()
-    .title("รันคำสั่ง Minecraft ทุกคำสั่ง")
-    .dropdown("แม่แบบคำสั่งด่วน (หรือพิมพ์เองช่องล่าง):", templates, { defaultValueIndex: 0 })
-    .textField("พิมพ์คำสั่ง (ไม่ต้องใส่ / ก็ได้):", "เช่น /summon wither ~ ~ ~5 หรือ /time set noon");
+    .title(fmtTitle(player, tr(player, "รันคำสั่ง Minecraft ทุกคำสั่ง", "Run Any Minecraft Command")))
+    .dropdown(tr(player, "แม่แบบคำสั่งด่วน:", "Quick Template:"), templates, { defaultValueIndex: 0 })
+    .textField(tr(player, "พิมพ์คำสั่ง (ไม่ต้องใส่ / ก็ได้):", "Command:"), "/summon wither ~ ~ ~5");
   const res = await form.show(player);
   if (res.canceled) return;
   const tmpl = res.formValues[0] > 0 ? templates[res.formValues[0]] : "";
@@ -1511,14 +2415,14 @@ async function openMusicUrlModal(player) {
   const list = loadPlaylist(player);
   const curUrl = list[0]?.url || "https://www.youtube.com/watch?v=K4DyBUG242c";
   const form = new ModalFormData()
-    .title("OmniHUD - ใส่ลิงก์เพลง YouTube")
-    .textField("ช่องวางลิงก์ YouTube (วาง URL ตรงนี้):", "https://www.youtube.com/watch?v=...", { defaultValue: curUrl })
-    .textField("ชื่อเพลง (เว้นว่างได้):", "My Music Track")
-    .dropdown("การเล่นเพลง:", [
-      "บันทึกลิงก์เพลงนี้ (เปิดฟังต่อเนื่องผ่านเว็บ Companion)",
-      "เล่นเพลง Track 1 ในเกม (จาก .mcpack เพลง)",
-      "เล่นเพลง Track 2 ในเกม",
-      "หยุดเพลงทั้งหมด (Stop Sound)"
+    .title(fmtTitle(player, tr(player, "OmniHUD - ใส่ลิงก์เพลง YouTube", "OmniHUD - YouTube Music Link")))
+    .textField(tr(player, "ช่องวางลิงก์ YouTube:", "Paste YouTube URL:"), "https://www.youtube.com/watch?v=...", { defaultValue: curUrl })
+    .textField(tr(player, "ชื่อเพลง:", "Track Name:"), "My Music Track")
+    .dropdown(tr(player, "การเล่นเพลง:", "Action:"), [
+      tr(player, "บันทึกลิงก์เพลงนี้", "Save Link to Playlist"),
+      tr(player, "เล่นเพลง Track 1 ในเกม", "Play Track 1"),
+      tr(player, "เล่นเพลง Track 2 ในเกม", "Play Track 2"),
+      tr(player, "หยุดเพลงทั้งหมด", "Stop All Music")
     ], { defaultValueIndex: 0 });
 
   const res = await form.show(player);
@@ -1531,13 +2435,13 @@ async function openMusicUrlModal(player) {
     list.unshift({ name: title, url });
     savePlaylist(player, list);
     player.setDynamicProperty(NOW_PLAYING_PROP, title);
-    player.sendMessage(\`§b[OmniHUD Music] บันทึกลิงก์เพลงแล้ว: \${title}\`);
+    player.sendMessage(tr(player, \`§b[OmniHUD Music] บันทึกลิงก์เพลงแล้ว: \${title}\`, \`§b[OmniHUD Music] Saved track: \${title}\`));
   }
   if (mode === 1 || mode === 2) {
     try {
       player.runCommand("stopsound @s");
       player.playSound(\`omnihud.music.track\${mode}\`, { volume: 1.0, pitch: 1.0 });
-      player.sendMessage(\`§a[OmniHUD Music] กำลังเล่น Track \${mode}\`);
+      player.sendMessage(\`§a[OmniHUD Music] Playing Track \${mode}\`);
     } catch {}
   } else if (mode === 3) {
     try { player.runCommand("stopsound @s"); } catch {}
@@ -1545,19 +2449,12 @@ async function openMusicUrlModal(player) {
   }
 }
 
-async function openThemeGuide(player) {
-  const form = new ActionFormData()
-    .title("สลับธีม UI (6 แบบ) & ปุ่มมือถือ")
-    .body("1) สลับ 6 ธีมทั้งเกม: ออกไปหน้า Settings -> Global Resources -> กด OmniHUD Studio v4.0 -> กดรูปฟันเฟือง\\n2) ย้าย/ปรับขนาดปุ่มมือถือ: Settings -> Touch -> Customize Controls");
-  form.button("ปิด");
-  await form.show(player);
-}
-
 world.afterEvents.playerSpawn.subscribe((ev) => {
   if (!ev.initialSpawn || !ev.player) return;
   const player = ev.player;
   system.runTimeout(() => {
     applySafeWorldRules();
+    syncLiveHudTheme(getThemeIdx());
     if (IS_PREBUILT_CREATIVE_WORLD) {
       try { player.setGameMode(GameMode.creative); } catch {}
       try {
@@ -1568,6 +2465,12 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
     }
     if (getBoolWorldProp(AUTO_KIT_WORLD_PROP, true)) {
       giveCrystalPvpKit(player);
+    } else {
+      applyInventoryLock(player, getBoolWorldProp(LOCK_ITEMS_WORLD_PROP, true));
+    }
+    if (!getBoolWorldProp(HOUSE_BUILT_WORLD_PROP, false)) {
+      world.setDynamicProperty(HOUSE_BUILT_WORLD_PROP, true);
+      buildStockedHouse(player);
     }
   }, 12);
 });
@@ -1578,8 +2481,31 @@ world.afterEvents.itemUse.subscribe((ev) => {
   const id = itemStack.typeId;
   if (id === "omnihud:tuner" || (player.isSneaking && (id === "minecraft:compass" || id === "minecraft:clock"))) {
     system.run(() => openMainMenu(player));
+  } else if (id === "omnihud:radarplayyer") {
+    system.run(() => triggerRadarPlayyer(player));
   }
 });
+
+if (world.afterEvents.entityItemDrop) {
+  world.afterEvents.entityItemDrop.subscribe((ev) => {
+    const entity = ev.entity;
+    if (!entity || entity.typeId !== "minecraft:player") return;
+    const lockAll = getBoolWorldProp(LOCK_ITEMS_WORLD_PROP, true);
+    const inv = entity.getComponent("minecraft:inventory")?.container;
+    if (!inv) return;
+    for (const dropEnt of (ev.items || [])) {
+      try {
+        const comp = dropEnt.getComponent("minecraft:item");
+        const stack = comp?.itemStack;
+        if (!stack) continue;
+        if (lockAll || stack.typeId === "omnihud:tuner") {
+          inv.addItem(prepareStack(stack, true, entity));
+          dropEnt.remove();
+        }
+      } catch {}
+    }
+  });
+}
 
 world.afterEvents.entityHurt.subscribe((ev) => {
   const src = ev.damageSource;
@@ -1588,16 +2514,10 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   try {
     const eq = attacker.getComponent("minecraft:equippable");
     const held = eq?.getEquipment(EquipmentSlot.Mainhand);
-    if (held?.typeId === "minecraft:snowball") {
-      applySnowballLethalCombo(ev.hurtEntity, attacker);
+    if (held?.typeId === "omnihud:bat") {
+      applyBatLethalCombo(ev.hurtEntity, attacker);
     }
   } catch {}
-});
-
-world.afterEvents.projectileHitEntity.subscribe((ev) => {
-  if (ev.projectile?.typeId !== "minecraft:snowball") return;
-  const target = ev.getEntityHit()?.entity;
-  if (target) applySnowballLethalCombo(target, ev.source);
 });
 
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
@@ -1687,37 +2607,62 @@ function generateJavaPacksAndModAssets() {
     if (raw) decodedTemplates.set(rel, decodePngRGBA(raw));
   }
   const vanillaWidgets120 = decodePngRGBA(vanilla120Entries.get("assets/minecraft/textures/gui/widgets.png"));
-  const sbTex3d = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "snowball_3d_tex.png"));
-  const sbIcon = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "snowball_icon_16.png"));
-  const sbJavaModel = fs.readFileSync(path.join(BLENDER_SNOWBALL_DIR, "java_snowball_3d.json"));
+  const batTex3d = fs.readFileSync(path.join(BLENDER_BAT_DIR, "bat_3d_tex.png"));
+  const batIcon = fs.readFileSync(path.join(BLENDER_BAT_DIR, "bat_icon_16.png"));
+  const batJavaModel = fs.readFileSync(path.join(BLENDER_BAT_DIR, "java_bat_3d.json"));
+  const rdTex3d = fs.readFileSync(path.join(BLENDER_RADAR_DIR, "radar_3d_tex.png"));
+  const rdIcon = fs.readFileSync(path.join(BLENDER_RADAR_DIR, "radar_icon_16.png"));
+  const rdJavaModel = fs.readFileSync(path.join(BLENDER_RADAR_DIR, "java_radar_3d.json"));
 
   for (const resDir of targets) {
     const themesRoot = path.join(resDir, "assets", "omnihud", "textures", "themes");
     fs.rmSync(themesRoot, { recursive: true, force: true });
     writePng(path.join(resDir, "omnihud.png"), iconCanvas);
 
-    // Bundle Blender 3D Snowball model & Snowball sprite into each Java mod
+    // Clean up old snowball weapon overrides so vanilla snowballs remain untouched
+    for (const staleRel of [
+      path.join("assets", "omnihud", "textures", "item", "snowball_3d.png"),
+      path.join("assets", "omnihud", "models", "item", "snowball_3d.json"),
+      path.join("assets", "minecraft", "textures", "item", "snowball.png"),
+      path.join("assets", "minecraft", "models", "item", "snowball.json"),
+      path.join("assets", "minecraft", "items", "snowball.json")
+    ]) {
+      const stalePath = path.join(resDir, staleRel);
+      if (fs.existsSync(stalePath)) fs.unlinkSync(stalePath);
+    }
+
+    // Bundle Blender 3D bat + radarplayyer models & sprites into each Java mod
     fs.mkdirSync(path.join(resDir, "assets", "omnihud", "textures", "item"), { recursive: true });
     fs.mkdirSync(path.join(resDir, "assets", "minecraft", "textures", "item"), { recursive: true });
     fs.mkdirSync(path.join(resDir, "assets", "minecraft", "models", "item"), { recursive: true });
-    fs.writeFileSync(path.join(resDir, "assets", "omnihud", "textures", "item", "snowball_3d.png"), sbTex3d);
-    fs.writeFileSync(path.join(resDir, "assets", "minecraft", "textures", "item", "snowball.png"), sbIcon);
+    fs.writeFileSync(path.join(resDir, "assets", "omnihud", "textures", "item", "bat_3d.png"), batTex3d);
+    fs.writeFileSync(path.join(resDir, "assets", "minecraft", "textures", "item", "wooden_sword.png"), batIcon);
+    fs.writeFileSync(path.join(resDir, "assets", "omnihud", "textures", "item", "radarplayyer_3d.png"), rdTex3d);
+    fs.writeFileSync(path.join(resDir, "assets", "minecraft", "textures", "item", "recovery_compass.png"), rdIcon);
     if (resDir === JAVA_263_RES) {
       fs.mkdirSync(path.join(resDir, "assets", "omnihud", "models", "item"), { recursive: true });
       fs.mkdirSync(path.join(resDir, "assets", "minecraft", "items"), { recursive: true });
-      fs.writeFileSync(path.join(resDir, "assets", "omnihud", "models", "item", "snowball_3d.json"), sbJavaModel);
-      writeUtf8NoBom(path.join(resDir, "assets", "minecraft", "items", "snowball.json"), {
+      fs.writeFileSync(path.join(resDir, "assets", "omnihud", "models", "item", "bat_3d.json"), batJavaModel);
+      fs.writeFileSync(path.join(resDir, "assets", "omnihud", "models", "item", "radarplayyer_3d.json"), rdJavaModel);
+      writeUtf8NoBom(path.join(resDir, "assets", "minecraft", "items", "wooden_sword.json"), {
         model: {
           type: "minecraft:select",
           property: "minecraft:display_context",
           cases: [
-            { when: ["gui"], model: { type: "minecraft:model", model: "minecraft:item/snowball" } }
+            { when: ["gui"], model: { type: "minecraft:model", model: "minecraft:item/wooden_sword" } }
           ],
-          fallback: { type: "minecraft:model", model: "omnihud:item/snowball_3d" }
+          fallback: { type: "minecraft:model", model: "omnihud:item/bat_3d" }
+        }
+      });
+      writeUtf8NoBom(path.join(resDir, "assets", "minecraft", "items", "recovery_compass.json"), {
+        model: {
+          type: "minecraft:model",
+          model: "omnihud:item/radarplayyer_3d"
         }
       });
     } else {
-      fs.writeFileSync(path.join(resDir, "assets", "minecraft", "models", "item", "snowball.json"), sbJavaModel);
+      fs.writeFileSync(path.join(resDir, "assets", "minecraft", "models", "item", "wooden_sword.json"), batJavaModel);
+      fs.writeFileSync(path.join(resDir, "assets", "minecraft", "models", "item", "recovery_compass.json"), rdJavaModel);
     }
 
     for (const theme of Object.values(THEMES)) {
@@ -1780,12 +2725,24 @@ function generateJavaPacksAndModAssets() {
     writeUtf8NoBom(path.join(resDir, "assets", "omnihud", "lang", "en_us.json"), {
       "omnihud.title": "OmniHUD Studio",
       "omnihud.key.open": "Open OmniHUD Settings",
-      "omnihud.category": "OmniHUD Studio"
+      "omnihud.category": "OmniHUD Studio",
+      "item.minecraft.wooden_sword": "bat",
+      "item.minecraft.recovery_compass": "radarplayyer"
     });
     writeUtf8NoBom(path.join(resDir, "assets", "omnihud", "lang", "th_th.json"), {
       "omnihud.title": "ตั้งค่า OmniHUD Studio",
       "omnihud.key.open": "เปิดหน้าตั้งค่า OmniHUD",
-      "omnihud.category": "OmniHUD Studio"
+      "omnihud.category": "OmniHUD Studio",
+      "item.minecraft.wooden_sword": "bat",
+      "item.minecraft.recovery_compass": "radarplayyer"
+    });
+    writeUtf8NoBom(path.join(resDir, "assets", "minecraft", "lang", "en_us.json"), {
+      "item.minecraft.wooden_sword": "bat",
+      "item.minecraft.recovery_compass": "radarplayyer"
+    });
+    writeUtf8NoBom(path.join(resDir, "assets", "minecraft", "lang", "th_th.json"), {
+      "item.minecraft.wooden_sword": "bat",
+      "item.minecraft.recovery_compass": "radarplayyer"
     });
   }
   console.log(`Generated ${decodedTemplates.size} clean beveled container textures x 5 themes across all 3 Java resource trees.`);

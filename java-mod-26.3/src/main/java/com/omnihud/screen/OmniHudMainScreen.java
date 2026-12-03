@@ -56,7 +56,7 @@ public class OmniHudMainScreen extends Screen {
     protected void init() {
         this.clearWidgets();
 
-        this.sideW = this.width >= 440 ? 110 : 92;
+        this.sideW = this.width >= 430 ? 128 : 104;
         this.contentX = this.sideW + 14;
         this.contentW = Math.max(185, this.width - this.contentX - 14);
 
@@ -76,39 +76,52 @@ public class OmniHudMainScreen extends Screen {
                 if (this.cmdInputBox != null) this.savedCmdText = this.cmdInputBox.getValue();
                 this.activeTab = tabIdx;
                 this.init();
-            }).bounds(7, 36 + i * 22, btnW, 19).build());
+            }).bounds(7, 36 + i * 23, btnW, 20).build());
         }
 
-        int footY = this.height - 68;
+        String scaleTag = cfg.uiTextScale >= 1.30f ? cfg.tr("ใหญ่มาก", "XL") : (cfg.uiTextScale >= 1.15f ? cfg.tr("ใหญ่", "Large") : cfg.tr("ปกติ", "Normal"));
+        int footY = this.height - 90;
         this.addRenderableWidget(Button.builder(
-            Component.literal(cfg.englishUi ? "Lang: EN" : "ภาษา: ไทย"),
+            Component.literal(cfg.englishUi ? "Language: EN" : "ภาษา: ไทย"),
             b -> {
                 cfg.englishUi = !cfg.englishUi;
                 cfg.save();
                 this.init();
             }
-        ).bounds(7, footY, btnW, 18).build());
+        ).bounds(7, footY, btnW, 20).build());
+
+        this.addRenderableWidget(Button.builder(
+            Component.literal(cfg.tr("อักษร: ", "Text: ") + scaleTag),
+            b -> {
+                cfg.uiTextScale = cfg.uiTextScale < 1.15f ? 1.20f : (cfg.uiTextScale < 1.30f ? 1.35f : 1.00f);
+                cfg.save();
+                this.init();
+            }
+        ).bounds(7, footY + 22, btnW, 19).build());
 
         this.addRenderableWidget(Button.builder(
             Component.literal(cfg.tr("รีเซ็ตค่า", "Reset")),
             b -> {
                 cfg.theme = UiTheme.CYBER_NEON;
                 cfg.panelOpacity = 0.92f;
+                cfg.uiTextScale = 1.20f;
                 cfg.themeContainers = true;
                 cfg.themeHotbar = true;
                 cfg.themeButtons = true;
                 cfg.glowEffects = true;
                 cfg.autoGivePvpKit = true;
+                cfg.lockInventoryItems = true;
                 PvpKitHelper.autoGivePvpKit = true;
+                PvpKitHelper.lockInventoryItems = true;
                 cfg.applyPreset(HudPreset.PC_STANDARD);
                 this.init();
             }
-        ).bounds(7, footY + 21, btnW, 18).build());
+        ).bounds(7, footY + 43, btnW, 19).build());
 
         this.addRenderableWidget(Button.builder(
             Component.literal(cfg.tr("เสร็จสิ้น", "Done")),
             b -> this.onClose()
-        ).bounds(7, footY + 42, btnW, 20).build());
+        ).bounds(7, footY + 64, btnW, 20).build());
 
         if (activeTab == TAB_THEMES) {
             initThemesTab();
@@ -174,21 +187,26 @@ public class OmniHudMainScreen extends Screen {
         }).bounds(this.contentX + this.contentW - 52, y, 52, 20).build());
 
         int kitY = y + 23;
-        int halfW = (this.contentW - 6) / 2;
+        int w3 = (this.contentW - 8) / 3;
         this.addRenderableWidget(Button.builder(
-            Component.literal(cfg.tr("§6รับชุด Crystal PvP + Enchant", "§6Claim Crystal PvP Kit")),
+            Component.literal(cfg.tr("§6รับชุด PvP + อาวุธ", "§6Claim PvP Kit")),
             b -> this.cmdStatus = CommandExecutor.givePvpKitNow()
-        ).bounds(this.contentX, kitY, halfW, 18).build());
+        ).bounds(this.contentX, kitY, w3, 18).build());
 
         this.addRenderableWidget(Button.builder(
-            Component.literal(cfg.tr("แจก PvP ตอนเข้า: ", "Join Kit: ") + (cfg.autoGivePvpKit ? cfg.tr("§aเปิด", "§aON") : cfg.tr("§7ปิด", "§7OFF"))),
+            Component.literal(cfg.tr("§aสร้างบ้านพร้อมของ", "§aBuild House")),
+            b -> this.cmdStatus = CommandExecutor.buildHouseNow()
+        ).bounds(this.contentX + w3 + 4, kitY, w3, 18).build());
+
+        this.addRenderableWidget(Button.builder(
+            Component.literal(cfg.tr("แจกPvP: ", "Kit: ") + (cfg.autoGivePvpKit ? cfg.tr("§aเปิด", "§aON") : cfg.tr("§7ปิด", "§7OFF"))),
             b -> {
                 cfg.autoGivePvpKit = !cfg.autoGivePvpKit;
                 PvpKitHelper.autoGivePvpKit = cfg.autoGivePvpKit;
                 cfg.save();
                 this.init();
             }
-        ).bounds(this.contentX + halfW + 6, kitY, halfW, 18).build());
+        ).bounds(this.contentX + (w3 + 4) * 2, kitY, this.contentW - (w3 + 4) * 2, 18).build());
 
         String[] cats = {
             cfg.tr("เวลา/อากาศ", "Time/Wth"),
@@ -311,10 +329,10 @@ public class OmniHudMainScreen extends Screen {
     }
 
     private void initDisplayTab() {
-        int rowH = this.height >= 260 ? 22 : 19;
-        int gap = this.height >= 260 ? 4 : 3;
-        int y = 34;
-        int toggleW = 70;
+        int rowH = this.height >= 260 ? 21 : 18;
+        int gap = this.height >= 260 ? 3 : 2;
+        int y = 32;
+        int toggleW = 72;
         int toggleX = this.contentX + this.contentW - toggleW - 6;
 
         addToggleBtn(toggleX, y + 1, toggleW, rowH - 2, cfg.themeContainers, () -> { cfg.themeContainers = !cfg.themeContainers; cfg.save(); this.init(); });
@@ -326,6 +344,8 @@ public class OmniHudMainScreen extends Screen {
         addToggleBtn(toggleX, y + 1, toggleW, rowH - 2, cfg.glowEffects, () -> { cfg.glowEffects = !cfg.glowEffects; cfg.save(); this.init(); });
         y += rowH + gap;
         addToggleBtn(toggleX, y + 1, toggleW, rowH - 2, cfg.showContainerGearButton, () -> { cfg.showContainerGearButton = !cfg.showContainerGearButton; cfg.save(); this.init(); });
+        y += rowH + gap;
+        addToggleBtn(toggleX, y + 1, toggleW, rowH - 2, cfg.lockInventoryItems, () -> { cfg.lockInventoryItems = !cfg.lockInventoryItems; cfg.save(); this.init(); });
         y += rowH + gap;
 
         int chBtnW = Math.min(130, this.contentW / 2);
@@ -471,8 +491,8 @@ public class OmniHudMainScreen extends Screen {
         gg.fill(0, 0, this.sideW, this.height, 0xEE121620);
         gg.fill(this.sideW, 0, this.sideW + 1, this.height, 0xFF283040);
 
-        gg.text(this.font, "OmniHUD", 10, 10, 0xFFF1F5F9, true);
-        gg.text(this.font, "v4.0 Studio", 10, 21, t.isCustom() ? t.textAccent : 0xFF94A3B8, true);
+        drawScaledText(gg, "OmniHUD", 10, 9, 0xFFF1F5F9);
+        gg.text(this.font, "v5.3 Horizon", 10, 22, t.isCustom() ? t.textAccent : 0xFF94A3B8, true);
 
         if (activeTab == TAB_THEMES) {
             renderThemesTab(gg, t);
@@ -481,15 +501,28 @@ public class OmniHudMainScreen extends Screen {
         } else if (activeTab == TAB_DISPLAY) {
             renderDisplayTab(gg);
         } else if (activeTab == TAB_HUD) {
-            gg.text(this.font, cfg.tr("การจัดวางปุ่ม & แถบ HUD", "HUD Presets & Layout Editor"), this.contentX, 14, 0xFFF1F5F9, true);
+            drawScaledText(gg, cfg.tr("การจัดวางปุ่ม & แถบ HUD", "HUD Presets & Layout Editor"), this.contentX, 12, 0xFFF1F5F9);
             gg.text(this.font, cfg.tr("เลือก Preset สำหรับคอมหรือมือถือ หรือกดปุ่มด้านล่างเพื่อลากวางเอง:", "Pick a layout preset or open the drag editor below:"), this.contentX, 32, 0xFF94A3B8, true);
         } else {
             renderMusicTab(gg, t);
         }
     }
 
+    private void drawScaledText(GuiGraphicsExtractor gg, String text, int x, int y, int color) {
+        float s = Math.max(1.0f, Math.min(1.5f, cfg.uiTextScale));
+        if (Math.abs(s - 1.0f) < 0.02f) {
+            gg.text(this.font, text, x, y, color, true);
+            return;
+        }
+        gg.pose().pushMatrix();
+        gg.pose().translate(x, y);
+        gg.pose().scale(s, s);
+        gg.text(this.font, text, 0, 0, color, true);
+        gg.pose().popMatrix();
+    }
+
     private void renderCommandsTab(GuiGraphicsExtractor gg) {
-        gg.text(this.font, cfg.tr("ศูนย์รวมคำสั่ง Minecraft ทุกคำสั่ง + ชุด Crystal PvP", "All-Commands Center & Crystal PvP Kit"), this.contentX, 11, 0xFFF1F5F9, true);
+        drawScaledText(gg, cfg.tr("ศูนย์รวมคำสั่ง Minecraft & ชุด Crystal PvP", "All-Commands Center & Crystal PvP Kit"), this.contentX, 10, 0xFFF1F5F9);
         gg.text(this.font, cfg.tr("พิมพ์คำสั่งอิสระ (/time, /summon, /give, /tp) หรือกดปุ่มด่วนด้านล่าง:", "Type any /command or tap a quick action:"), this.contentX, 23, 0xFF94A3B8, true);
         ThemeRenderer.drawRectOutline(gg, this.contentX - 1, 33, this.contentW - 100, 22, 0xFF38BDF8);
         if (!cmdStatus.isEmpty()) {
@@ -498,7 +531,7 @@ public class OmniHudMainScreen extends Screen {
     }
 
     private void renderThemesTab(GuiGraphicsExtractor gg, UiTheme t) {
-        gg.text(this.font, cfg.tr("เลือกธีม UI ทั้งเกม (6 แบบ)", "Full-Game UI Themes (6 Presets)"), this.contentX, 14, 0xFFF1F5F9, true);
+        drawScaledText(gg, cfg.tr("เลือกธีม UI ทั้งเกม (6 แบบ)", "Full-Game UI Themes (6 Presets)"), this.contentX, 12, 0xFFF1F5F9);
 
         UiTheme[] themes = UiTheme.values();
         int cols = 2, gap = 8;
@@ -552,18 +585,19 @@ public class OmniHudMainScreen extends Screen {
     }
 
     private void renderDisplayTab(GuiGraphicsExtractor gg) {
-        gg.text(this.font, cfg.tr("ตั้งค่าการแสดงผล & ประสิทธิภาพ", "Display & Performance Options"), this.contentX, 14, 0xFFF1F5F9, true);
+        drawScaledText(gg, cfg.tr("ตั้งค่าการแสดงผล & ล็อกของห้ามทิ้ง", "Display & No-Drop Lock Options"), this.contentX, 12, 0xFFF1F5F9);
 
-        int rowH = this.height >= 260 ? 22 : 19;
-        int gap = this.height >= 260 ? 4 : 3;
-        int y = 34;
+        int rowH = this.height >= 260 ? 21 : 18;
+        int gap = this.height >= 260 ? 3 : 2;
+        int y = 32;
 
         String[] labels = {
             cfg.tr("ธีมกล่อง / โต๊ะคราฟต์ / กระเป๋า", "Container / Crafting Theme"),
             cfg.tr("ธีมแถบช่องเก็บของ (Hotbar)", "Hotbar Theme"),
             cfg.tr("ธีมปุ่มกดทั้งเกม", "Menu Buttons Theme"),
             cfg.tr("เส้นเน้นกรอบบนเมนู", "Subtle Header Accent"),
-            cfg.tr("ปุ่ม [HUD] มุมบนกระเป๋า", "Inventory [HUD] Button"),
+            cfg.tr("ปุ่มตั้งค่ามุมบนกระเป๋า", "Inventory Settings Button"),
+            cfg.tr("ล็อกของในกระเป๋าห้ามทิ้ง (No-Drop)", "Lock Inventory Items (No-Drop)"),
             cfg.tr("รูปแบบเป้าเล็ง (Crosshair)", "Crosshair Style")
         };
 
@@ -576,7 +610,7 @@ public class OmniHudMainScreen extends Screen {
     }
 
     private void renderMusicTab(GuiGraphicsExtractor gg, UiTheme t) {
-        gg.text(this.font, cfg.tr("เครื่องเล่นเพลง YouTube เต็มเพลง", "YouTube Full-Song Audio Player"), this.contentX, 12, 0xFFF1F5F9, true);
+        drawScaledText(gg, cfg.tr("เครื่องเล่นเพลง YouTube เต็มเพลง", "YouTube Full-Song Audio Player"), this.contentX, 11, 0xFFF1F5F9);
         gg.text(this.font, cfg.tr("ช่องวางลิงก์ YouTube (คลิกช่องล่างแล้วกด Ctrl+V หรือ 'วางลิงก์'):", "Paste YouTube link below (Ctrl+V or 'Paste'):"), this.contentX, 28, 0xFF38BDF8, true);
         ThemeRenderer.drawRectOutline(gg, this.contentX - 1, 39, this.contentW - 106, 22, 0xFF38BDF8);
 

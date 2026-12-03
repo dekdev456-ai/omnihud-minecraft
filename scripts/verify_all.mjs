@@ -4,8 +4,8 @@ import zlib from "node:zlib";
 
 const ROOT = "D:/Modminecraft-bedrock-Java";
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const V5_RP_UUID = "f69a5e30-ac74-4b20-d530-202605000001";
-const SB_RP_UUID = "a19b6f40-bd85-4c30-e640-202605000011";
+const V5_RP_UUID = "c92d8f70-df07-4e50-a860-202605300001";
+const SB_RP_UUID = "d19b6f40-bd85-4c30-e640-202605300011";
 
 function readZipEntries(zipPath) {
   const buf = fs.readFileSync(zipPath);
@@ -79,19 +79,24 @@ function verifyJavaJar(jarPath, loaderType, requireRefmap) {
     "com/omnihud/screen/YouTubeMusicScreen.class",
     "com/omnihud/command/PvpKitHelper.class",
     "com/omnihud/command/CommandExecutor.class",
-    "com/omnihud/command/SnowballWeaponHelper.class",
+    "com/omnihud/command/BatWeaponHelper.class",
+    "com/omnihud/command/RadarWeaponHelper.class",
+    "com/omnihud/command/StarterHouseHelper.class",
     "com/omnihud/hud/MotionHudHelper.class",
     "com/omnihud/mixin/PlayerListMixin.class",
-    "com/omnihud/mixin/SnowballAttackMixin.class",
-    "com/omnihud/mixin/SnowballProjectileMixin.class",
-    "com/omnihud/mixin/SnowballServerTickMixin.class",
+    "com/omnihud/mixin/BatAttackMixin.class",
+    "com/omnihud/mixin/WeaponServerTickMixin.class",
+    "com/omnihud/mixin/RadarItemUseMixin.class",
+    "com/omnihud/mixin/CreativeInventoryNoDropMixin.class",
     "com/omnihud/theme/ThemeTextureRemapper.class",
     "com/omnihud/mixin/GuiGraphicsThemeMixin.class",
     "com/omnihud/audio/YouTubeAudioPlayer.class",
     "com/omnihud/audio/Fmp4AacDemuxer.class",
     "net/sourceforge/jaad/aac/Decoder.class",
-    "assets/omnihud/textures/item/snowball_3d.png",
-    "assets/minecraft/textures/item/snowball.png",
+    "assets/omnihud/textures/item/bat_3d.png",
+    "assets/minecraft/textures/item/wooden_sword.png",
+    "assets/omnihud/textures/item/radarplayyer_3d.png",
+    "assets/minecraft/textures/item/recovery_compass.png",
     "assets/omnihud/textures/themes/cyber_neon/hotbar.png",
     "assets/omnihud/textures/themes/cyber_neon/container/crafting_table.png",
     "assets/omnihud/textures/themes/cyber_neon/container/inventory.png",
@@ -105,13 +110,20 @@ function verifyJavaJar(jarPath, loaderType, requireRefmap) {
   for (const r of required) {
     if (!entries.has(r)) throw new Error(`Missing ${r} in ${path.basename(jarPath)}`);
   }
-  for (const forbidden of ["com/omnihud/mixin/AbstractButtonMixin.class", "com/omnihud/mixin/ScreenBackgroundMixin.class"]) {
-    if (entries.has(forbidden)) throw new Error(`Removed Horizon-perf class still present: ${forbidden} in ${path.basename(jarPath)}`);
+  for (const forbidden of [
+    "com/omnihud/mixin/AbstractButtonMixin.class",
+    "com/omnihud/mixin/ScreenBackgroundMixin.class",
+    "com/omnihud/command/SnowballWeaponHelper.class",
+    "com/omnihud/mixin/SnowballAttackMixin.class",
+    "com/omnihud/mixin/SnowballProjectileMixin.class",
+    "assets/omnihud/textures/item/snowball_3d.png"
+  ]) {
+    if (entries.has(forbidden)) throw new Error(`Removed class/asset still present: ${forbidden} in ${path.basename(jarPath)}`);
   }
 
   assertPngDims(entries.get("omnihud.png"), `${jarPath}:omnihud.png`, 256, 256);
-  assertPngDims(entries.get("assets/omnihud/textures/item/snowball_3d.png"), `${jarPath}:snowball_3d.png`, 16, 16);
-  assertPngDims(entries.get("assets/minecraft/textures/item/snowball.png"), `${jarPath}:snowball.png`, 16, 16);
+  assertPngDims(entries.get("assets/omnihud/textures/item/bat_3d.png"), `${jarPath}:bat_3d.png`, 16, 16);
+  assertPngDims(entries.get("assets/minecraft/textures/item/wooden_sword.png"), `${jarPath}:wooden_sword.png`, 16, 16);
   assertPngDims(entries.get("assets/omnihud/textures/themes/cyber_neon/hotbar.png"), `${jarPath}:cyber_neon/hotbar.png`, 182, 22);
   assertPngDims(entries.get("assets/omnihud/textures/themes/cyber_neon/container/crafting_table.png"), `${jarPath}:crafting_table.png`, 256, 256);
 
@@ -122,7 +134,7 @@ function verifyJavaJar(jarPath, loaderType, requireRefmap) {
   for (const rm of ["AbstractButtonMixin", "ScreenBackgroundMixin"]) {
     if (mixins.client.includes(rm)) throw new Error(`Removed mixin ${rm} still listed in ${path.basename(jarPath)}`);
   }
-  for (const reqM of ["PlayerListMixin", "SnowballAttackMixin", "SnowballProjectileMixin", "SnowballServerTickMixin"]) {
+  for (const reqM of ["PlayerListMixin", "BatAttackMixin", "WeaponServerTickMixin", "RadarItemUseMixin"]) {
     if (!mixins.mixins || !mixins.mixins.includes(reqM)) {
       throw new Error(`${reqM} missing from omnihud.mixins.json in ${path.basename(jarPath)}`);
     }
@@ -149,7 +161,7 @@ function verifyJavaJar(jarPath, loaderType, requireRefmap) {
     if (!refmap.mappings || Object.keys(refmap.mappings).length === 0) {
       throw new Error(`Empty mappings in omnihud.refmap.json of ${path.basename(jarPath)}`);
     }
-    for (const k of ["com/omnihud/mixin/GuiGraphicsThemeMixin", "com/omnihud/mixin/PlayerListMixin", "com/omnihud/mixin/SnowballAttackMixin", "com/omnihud/mixin/SnowballProjectileMixin"]) {
+    for (const k of ["com/omnihud/mixin/GuiGraphicsThemeMixin", "com/omnihud/mixin/PlayerListMixin", "com/omnihud/mixin/BatAttackMixin", "com/omnihud/mixin/WeaponServerTickMixin"]) {
       if (!refmap.mappings[k]) {
         throw new Error(`Missing ${k} refmap in ${path.basename(jarPath)}`);
       }
@@ -166,24 +178,27 @@ function verifyStandaloneJavaJar(jarPath, requireRefmap) {
   const entries = readZipEntries(jarPath);
 
   const required = [
-    "com/omnihud/command/SnowballWeaponHelper.class",
-    "com/omnihud/mixin/SnowballAttackMixin.class",
-    "com/omnihud/mixin/SnowballProjectileMixin.class",
-    "com/omnihud/mixin/SnowballServerTickMixin.class",
-    "assets/omnihud/textures/item/snowball_3d.png",
-    "assets/minecraft/textures/item/snowball.png",
-    "snowball.mixins.json",
+    "com/omnihud/command/BatWeaponHelper.class",
+    "com/omnihud/command/RadarWeaponHelper.class",
+    "com/omnihud/mixin/BatAttackMixin.class",
+    "com/omnihud/mixin/WeaponServerTickMixin.class",
+    "com/omnihud/mixin/RadarItemUseMixin.class",
+    "assets/omnihud/textures/item/bat_3d.png",
+    "assets/minecraft/textures/item/wooden_sword.png",
+    "assets/omnihud/textures/item/radarplayyer_3d.png",
+    "assets/minecraft/textures/item/recovery_compass.png",
+    "weapons.mixins.json",
     "fabric.mod.json"
   ];
   for (const r of required) {
     if (!entries.has(r)) throw new Error(`Missing ${r} in ${path.basename(jarPath)}`);
   }
   const fmj = assertJsonValid(entries.get("fabric.mod.json"), `${jarPath}:fabric.mod.json`);
-  if (fmj.id !== "snowballweapon") throw new Error(`Unexpected standalone mod id: ${fmj.id}`);
+  if (fmj.id !== "batradarweapons") throw new Error(`Unexpected standalone mod id: ${fmj.id}`);
 
-  const mixins = assertJsonValid(entries.get("snowball.mixins.json"), `${jarPath}:snowball.mixins.json`);
-  for (const m of ["SnowballAttackMixin", "SnowballProjectileMixin", "SnowballServerTickMixin"]) {
-    if (!mixins.mixins?.includes(m)) throw new Error(`Missing ${m} in ${path.basename(jarPath)} snowball.mixins.json`);
+  const mixins = assertJsonValid(entries.get("weapons.mixins.json"), `${jarPath}:weapons.mixins.json`);
+  for (const m of ["BatAttackMixin", "WeaponServerTickMixin", "RadarItemUseMixin"]) {
+    if (!mixins.mixins?.includes(m)) throw new Error(`Missing ${m} in ${path.basename(jarPath)} weapons.mixins.json`);
   }
   if (requireRefmap) {
     if (!mixins.refmap || !entries.has(mixins.refmap)) {
@@ -191,7 +206,7 @@ function verifyStandaloneJavaJar(jarPath, requireRefmap) {
     }
   }
 
-  console.log(`[PASS] Java Standalone Snowball: ${path.basename(jarPath)} (${(stat.size / 1024).toFixed(1)} KB, ${entries.size} entries)`);
+  console.log(`[PASS] Java Standalone Bat+Radar: ${path.basename(jarPath)} (${(stat.size / 1024).toFixed(1)} KB, ${entries.size} entries)`);
   return stat.size;
 }
 
@@ -218,9 +233,9 @@ function verifyBedrockPack(packPath, mode) {
   if (JSON.stringify(rpManifest.header.min_engine_version) !== "[1,20,0]") {
     throw new Error(`Expected RP min_engine_version [1,20,0] in ${path.basename(packPath)}`);
   }
-  const lastSub = rpManifest.subpacks[rpManifest.subpacks.length - 1];
-  if (lastSub.folder_name !== "cyber_neon_mobile" || lastSub.memory_tier !== 0) {
-    throw new Error(`Expected last subpack to be cyber_neon_mobile with memory_tier=0 in ${path.basename(packPath)}`);
+  const firstSub = rpManifest.subpacks[0];
+  if (firstSub.folder_name !== "cyber_neon_mobile" || firstSub.memory_tier !== 0) {
+    throw new Error(`Expected first subpack (subpacks[0]) to be cyber_neon_mobile with memory_tier=0 in ${path.basename(packPath)}, got ${firstSub?.folder_name}`);
   }
 
   for (const reqAsset of [
@@ -230,11 +245,21 @@ function verifyBedrockPack(packPath, mode) {
     "textures/ui/hotbar_0.png",
     "textures/ui/hotbar_start_cap.png",
     "textures/ui/selected_hotbar_slot.png",
-    "textures/entity/snowball_3d.png",
-    "textures/items/snowball.png",
-    "models/entity/snowball_hand.geo.json",
-    "attachables/snowball.entity.json",
-    "animations/snowball_hand.animation.json",
+    "textures/ui/themes/cyber_neon/dialog_bg.png",
+    "textures/ui/themes/sakura_pastel/dialog_bg.png",
+    "ui/hud_screen.json",
+    "ui/scoreboards.json",
+    "ui/server_form.json",
+    "textures/entity/bat_3d.png",
+    "textures/items/bat.png",
+    "models/entity/bat_hand.geo.json",
+    "attachables/bat.entity.json",
+    "animations/bat_hand.animation.json",
+    "textures/entity/radar_3d.png",
+    "textures/items/radarplayyer.png",
+    "models/entity/radar_hand.geo.json",
+    "attachables/radarplayyer.entity.json",
+    "animations/radar_hand.animation.json",
     "sounds/sound_definitions.json"
   ]) {
     if (!entries.has(`${rpPrefix}${reqAsset}`)) {
@@ -252,14 +277,24 @@ function verifyBedrockPack(packPath, mode) {
     const hasRpDep = (bpManifest.dependencies || []).some((d) => d.uuid === rpManifest.header.uuid);
     if (!hasRpDep) throw new Error("BP manifest missing RP UUID dependency");
     const mainJs = entries.get(`${bpPrefix}scripts/main.js`)?.toString("utf8") || "";
-    if (!mainJs.includes("giveCrystalPvpKit") || !mainJs.includes("openMusicUrlModal") || !mainJs.includes("applySnowballLethalCombo")) {
-      throw new Error(`BP main.js missing v5.0 functions in ${path.basename(packPath)}`);
+    if (!mainJs.includes("giveCrystalPvpKit") || !mainJs.includes("openMusicUrlModal") || !mainJs.includes("applyBatLethalCombo") || !mainJs.includes("ItemLockMode.none") || !mainJs.includes("entityItemDrop") || !mainJs.includes("triggerRadarPlayyer") || !mainJs.includes("buildStockedHouse") || !mainJs.includes("openLanguageAndFontMenu") || !mainJs.includes("openLiveThemeMenu")) {
+      throw new Error(`BP main.js missing v5.3 functions in ${path.basename(packPath)}`);
+    }
+    if (!entries.has(`${bpPrefix}items/bat.json`) || !entries.has(`${bpPrefix}items/radarplayyer.json`)) {
+      throw new Error(`Missing bat/radarplayyer item definitions in ${path.basename(packPath)}`);
+    }
+    if (mainJs.includes("Global Resources")) {
+      throw new Error(`BP main.js should no longer tell users to open Global Resources in ${path.basename(packPath)}`);
     }
   }
 
   if (mode === "mcworld") {
     for (const reqWorldFile of ["level.dat", "levelname.txt", "db/CURRENT", "world_resource_packs.json", "world_behavior_packs.json"]) {
       if (!entries.has(reqWorldFile)) throw new Error(`Missing ${reqWorldFile} in ${path.basename(packPath)}`);
+    }
+    const wrp = JSON.parse(entries.get("world_resource_packs.json").toString("utf8"));
+    if (!wrp[0] || wrp[0].subpack !== "cyber_neon_mobile") {
+      throw new Error(`world_resource_packs.json must specify subpack=cyber_neon_mobile in ${path.basename(packPath)}`);
     }
     const levelDat = entries.get("level.dat");
     if (levelDat.length < 100 || levelDat.readInt32LE(4) !== levelDat.length - 8) {
@@ -275,25 +310,32 @@ function verifyBedrockStandalone(packPath) {
   if (!fs.existsSync(packPath)) throw new Error(`Missing Bedrock Standalone: ${packPath}`);
   const stat = fs.statSync(packPath);
   const entries = readZipEntries(packPath);
-  const rpManifest = JSON.parse(entries.get("Snowball_RP/manifest.json").toString("utf8"));
+  const rpManifest = JSON.parse(entries.get("BatRadar_RP/manifest.json").toString("utf8"));
   if (rpManifest.header.uuid !== SB_RP_UUID) {
-    throw new Error(`Expected Standalone Snowball RP UUID, got ${rpManifest.header.uuid}`);
+    throw new Error(`Expected Standalone BatRadar RP UUID, got ${rpManifest.header.uuid}`);
   }
   for (const req of [
-    "Snowball_RP/textures/entity/snowball_3d.png",
-    "Snowball_RP/textures/items/snowball.png",
-    "Snowball_RP/models/entity/snowball_hand.geo.json",
-    "Snowball_RP/attachables/snowball.entity.json",
-    "Snowball_RP/animations/snowball_hand.animation.json",
-    "Snowball_BP/scripts/main.js"
+    "BatRadar_RP/textures/entity/bat_3d.png",
+    "BatRadar_RP/textures/items/bat.png",
+    "BatRadar_RP/models/entity/bat_hand.geo.json",
+    "BatRadar_RP/attachables/bat.entity.json",
+    "BatRadar_RP/animations/bat_hand.animation.json",
+    "BatRadar_RP/textures/entity/radar_3d.png",
+    "BatRadar_RP/textures/items/radarplayyer.png",
+    "BatRadar_RP/models/entity/radar_hand.geo.json",
+    "BatRadar_RP/attachables/radarplayyer.entity.json",
+    "BatRadar_RP/animations/radar_hand.animation.json",
+    "BatRadar_BP/items/bat.json",
+    "BatRadar_BP/items/radarplayyer.json",
+    "BatRadar_BP/scripts/main.js"
   ]) {
-    if (!entries.has(req)) throw new Error(`Missing ${req} in Snowball-Weapon-Bedrock.mcaddon`);
+    if (!entries.has(req)) throw new Error(`Missing ${req} in Bat-Radar-Weapons-Bedrock.mcaddon`);
   }
-  const mainJs = entries.get("Snowball_BP/scripts/main.js").toString("utf8");
-  if (!mainJs.includes("triggerSnowballCombo")) {
-    throw new Error("Snowball_BP main.js missing triggerSnowballCombo");
+  const mainJs = entries.get("BatRadar_BP/scripts/main.js").toString("utf8");
+  if (!mainJs.includes("triggerBatCombo") || !mainJs.includes("triggerRadarPlayyer")) {
+    throw new Error("BatRadar_BP main.js missing triggerBatCombo/triggerRadarPlayyer");
   }
-  console.log(`[PASS] Bedrock Standalone Snowball: ${path.basename(packPath)} (${(stat.size / 1024).toFixed(1)} KB)`);
+  console.log(`[PASS] Bedrock Standalone bat+radarplayyer: ${path.basename(packPath)} (${(stat.size / 1024).toFixed(1)} KB)`);
   return stat.size;
 }
 
@@ -306,13 +348,17 @@ function verifyPublicMirror(filename, expectedSize) {
 
 // 1. Verify Blender 3D & Offline PWA web files
 for (const reqFile of [
-  "assets-3d/snowball/snowball.blend",
-  "assets-3d/snowball/snowball.glb",
-  "assets-3d/snowball/snowball_3d_tex.png",
-  "assets-3d/snowball/snowball_icon_16.png",
+  "assets-3d/bat/bat.blend",
+  "assets-3d/bat/bat.glb",
+  "assets-3d/bat/bat_3d_tex.png",
+  "assets-3d/bat/bat_icon_16.png",
+  "assets-3d/radar/radarplayyer.blend",
+  "assets-3d/radar/radarplayyer.glb",
+  "assets-3d/radar/radar_3d_tex.png",
+  "assets-3d/radar/radar_icon_16.png",
   "public/sw.js",
   "public/manifest.webmanifest",
-  "public/assets/snowball-icon.png"
+  "public/assets/bat-icon.png"
 ]) {
   const full = path.join(ROOT, reqFile);
   if (!fs.existsSync(full) || fs.statSync(full).size < 100) {
@@ -333,11 +379,11 @@ for (const [name, loader, refmap] of javaAllInOne) {
   verifyPublicMirror(name, verifyJavaJar(path.join(ROOT, "dist", "java", name), loader, refmap));
 }
 
-// 3. Verify 3 Java Standalone Snowball JARs
+// 3. Verify 3 Java Standalone bat + radarplayyer JARs
 for (const [name, refmap] of [
-  ["Snowball-Weapon-Java-26.x-Latest.jar", false],
-  ["Snowball-Weapon-Java-1.21.x.jar", true],
-  ["Snowball-Weapon-Java-1.20.x.jar", true]
+  ["Bat-Radar-Weapons-Java-26.x-Latest.jar", false],
+  ["Bat-Radar-Weapons-Java-1.21.x.jar", true],
+  ["Bat-Radar-Weapons-Java-1.20.x.jar", true]
 ]) {
   verifyPublicMirror(name, verifyStandaloneJavaJar(path.join(ROOT, "dist", "java", name), refmap));
 }
@@ -346,7 +392,7 @@ for (const [name, refmap] of [
 verifyPublicMirror("OmniHUD-PvP-Creative-World.mcworld", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-PvP-Creative-World.mcworld"), "mcworld"));
 verifyPublicMirror("OmniHUD-Bedrock-AllInOne.mcaddon", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-Bedrock-AllInOne.mcaddon"), "mcaddon"));
 verifyPublicMirror("OmniHUD-Bedrock-GlobalPack.mcpack", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-Bedrock-GlobalPack.mcpack"), "mcpack"));
-verifyPublicMirror("Snowball-Weapon-Bedrock.mcaddon", verifyBedrockStandalone(path.join(ROOT, "dist", "bedrock", "Snowball-Weapon-Bedrock.mcaddon")));
+verifyPublicMirror("Bat-Radar-Weapons-Bedrock.mcaddon", verifyBedrockStandalone(path.join(ROOT, "dist", "bedrock", "Bat-Radar-Weapons-Bedrock.mcaddon")));
 
 // 5. Clean Branding & Emoji audit
 const cleanFiles = [

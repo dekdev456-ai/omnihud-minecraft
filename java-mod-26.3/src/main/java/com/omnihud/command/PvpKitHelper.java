@@ -1,7 +1,9 @@
 package com.omnihud.command;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -11,12 +13,26 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /**
- * Grants a complete, enchanted End-Crystal PvP Kit to any player joining the world (Minecraft 26.3).
+ * Grants a complete, enchanted End-Crystal PvP Kit + OmniHUD Settings item (Minecraft 26.3).
  */
 public final class PvpKitHelper {
     public static volatile boolean autoGivePvpKit = true;
+    public static volatile boolean lockInventoryItems = true;
 
     private PvpKitHelper() {}
+
+    public static ItemStack createSettingsItem(boolean english) {
+        ItemStack stack = new ItemStack(Items.NETHER_STAR, 1);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(
+            english ? "§b§lOmniHUD Settings (Right-Click)" : "§b§lตั้งค่า OmniHUD (คลิกขวา)"
+        ));
+        return stack;
+    }
+
+    public static boolean isOmniHudMenuItem(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.is(Items.NETHER_STAR)
+            && stack.getHoverName().getString().contains("OmniHUD");
+    }
 
     public static void giveFullCrystalPvpKit(ServerPlayer player) {
         if (player == null) return;
@@ -55,19 +71,21 @@ public final class PvpKitHelper {
         enchant(reg, sword, Enchantments.MENDING, 1);
         enchant(reg, sword, Enchantments.FIRE_ASPECT, 2);
         giveSlot(player, 0, sword);
-        giveSlot(player, 1, new ItemStack(Items.SNOWBALL, 64));
+        giveSlot(player, 1, BatWeaponHelper.createBatItem());
         giveSlot(player, 2, new ItemStack(Items.END_CRYSTAL, 64));
         giveSlot(player, 3, new ItemStack(Items.OBSIDIAN, 64));
         giveSlot(player, 4, new ItemStack(Items.RESPAWN_ANCHOR, 64));
         giveSlot(player, 5, new ItemStack(Items.GLOWSTONE, 64));
         giveSlot(player, 6, new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, 64));
-        giveSlot(player, 7, new ItemStack(Items.ENDER_PEARL, 16));
+        giveSlot(player, 7, RadarWeaponHelper.createRadarItem(16));
+        giveSlot(player, 8, createSettingsItem(false));
+        player.getInventory().add(new ItemStack(Items.ENDER_PEARL, 16));
 
         ItemStack bow = new ItemStack(Items.BOW);
         enchant(reg, bow, Enchantments.POWER, 5);
         enchant(reg, bow, Enchantments.UNBREAKING, 3);
         enchant(reg, bow, Enchantments.INFINITY, 1);
-        giveSlot(player, 8, bow);
+        player.getInventory().add(bow);
 
         ItemStack pick = new ItemStack(Items.NETHERITE_PICKAXE);
         enchant(reg, pick, Enchantments.EFFICIENCY, 5);

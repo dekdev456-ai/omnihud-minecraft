@@ -42,9 +42,11 @@ public class OmniHudConfig {
     public boolean glowEffects = true;
     public boolean showContainerGearButton = true;
     public boolean autoGivePvpKit = true;
+    public boolean lockInventoryItems = true;
     public boolean smoothMotionEffects = true;
     public boolean snapToGrid = true;
     public boolean englishUi = false;
+    public float uiTextScale = 1.20f;
     public float panelOpacity = 0.92f;
     public float musicVolume = 0.85f;
     public boolean musicLoop = false;
@@ -108,6 +110,8 @@ public class OmniHudConfig {
             savedCommands.add("/summon minecraft:end_crystal ~ ~ ~2");
         }
         PvpKitHelper.autoGivePvpKit = this.autoGivePvpKit;
+        PvpKitHelper.lockInventoryItems = this.lockInventoryItems;
+        uiTextScale = Math.max(1.0f, Math.min(1.5f, uiTextScale));
 
         HudElementId[] vals = HudElementId.ALL;
         if (fastElements == null || fastElements.length != vals.length) {

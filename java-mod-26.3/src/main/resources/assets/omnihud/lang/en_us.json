@@ -1,5 +1,7 @@
 {
   "omnihud.title": "OmniHUD Studio",
   "omnihud.key.open": "Open OmniHUD Settings",
-  "omnihud.category": "OmniHUD Studio"
+  "omnihud.category": "OmniHUD Studio",
+  "item.minecraft.wooden_sword": "bat",
+  "item.minecraft.recovery_compass": "radarplayyer"
 }

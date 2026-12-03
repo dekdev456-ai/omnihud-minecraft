@@ -1,4 +1,4 @@
-const CACHE_NAME = "omnihud-v5-offline-1";
+const CACHE_NAME = "omnihud-v5-3-offline";
 
 const CORE_ASSETS = [
   "/",
@@ -6,23 +6,23 @@ const CORE_ASSETS = [
   "/styles.css",
   "/app.js",
   "/manifest.webmanifest",
-  "/assets/snowball-icon.png"
+  "/assets/bat-icon.png"
 ];
 
 const DOWNLOAD_FILES = [
   "/downloads/OmniHUD-PvP-Creative-World.mcworld",
   "/downloads/OmniHUD-Bedrock-AllInOne.mcaddon",
   "/downloads/OmniHUD-Bedrock-GlobalPack.mcpack",
-  "/downloads/Snowball-Weapon-Bedrock.mcaddon",
+  "/downloads/Bat-Radar-Weapons-Bedrock.mcaddon",
   "/downloads/OmniHUD-Fabric-26.x-Latest.jar",
   "/downloads/OmniHUD-Fabric-Quilt-1.21.x.jar",
   "/downloads/OmniHUD-Forge-1.21.x.jar",
   "/downloads/OmniHUD-NeoForge-1.21.x.jar",
   "/downloads/OmniHUD-Fabric-Quilt-1.20.x.jar",
   "/downloads/OmniHUD-Forge-1.20.1.jar",
-  "/downloads/Snowball-Weapon-Java-26.x-Latest.jar",
-  "/downloads/Snowball-Weapon-Java-1.21.x.jar",
-  "/downloads/Snowball-Weapon-Java-1.20.x.jar"
+  "/downloads/Bat-Radar-Weapons-Java-26.x-Latest.jar",
+  "/downloads/Bat-Radar-Weapons-Java-1.21.x.jar",
+  "/downloads/Bat-Radar-Weapons-Java-1.20.x.jar"
 ];
 
 self.addEventListener("install", (event) => {

@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "OmniHUD Studio v5.0 (Horizon)",
-    "description": "Horizon 100+ FPS In-Game Dark-Mode UI, Vanilla Main Menu & Blender 3D Snowball Weapon (1.20 - 26.x).",
-    "uuid": "f69a5e30-ac74-4b20-d530-202605000001",
+    "name": "OmniHUD Studio v5.3 (Horizon)",
+    "description": "Horizon 100+ FPS Dark-Mode UI, Free-Move No-Drop Lock, Blender 3D bat + radarplayyer & Stocked House.",
+    "uuid": "c92d8f70-df07-4e50-a860-202605300001",
     "version": [
       5,
-      0,
+      3,
       0
     ],
     "min_engine_version": [
@@ -18,43 +18,18 @@
   "modules": [
     {
       "type": "resources",
-      "uuid": "f69a5e30-ac74-4b20-d530-202605000002",
+      "uuid": "c92d8f70-df07-4e50-a860-202605300002",
       "version": [
         5,
-        0,
+        3,
         0
       ]
     }
   ],
   "subpacks": [
     {
-      "folder_name": "vanilla_mobile",
-      "name": "Vanilla Classic + Mobile HUD",
-      "memory_tier": 0
-    },
-    {
-      "folder_name": "sakura_pastel",
-      "name": "Sakura Night + Balanced HUD",
-      "memory_tier": 0
-    },
-    {
-      "folder_name": "royal_gold",
-      "name": "Nordic Gold + Balanced HUD",
-      "memory_tier": 0
-    },
-    {
-      "folder_name": "crimson_fire",
-      "name": "Crimson Velvet + Mobile HUD",
-      "memory_tier": 0
-    },
-    {
-      "folder_name": "dark_glass",
-      "name": "Obsidian Dark + Balanced HUD",
-      "memory_tier": 0
-    },
-    {
-      "folder_name": "cyber_neon_pc",
-      "name": "Midnight Slate + PC HUD",
+      "folder_name": "cyber_neon_mobile",
+      "name": "Midnight Slate + Mobile HUD (Default)",
       "memory_tier": 0
     },
     {
@@ -63,8 +38,33 @@
       "memory_tier": 0
     },
     {
-      "folder_name": "cyber_neon_mobile",
-      "name": "Midnight Slate + Mobile HUD",
+      "folder_name": "cyber_neon_pc",
+      "name": "Midnight Slate + PC HUD",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "dark_glass",
+      "name": "Obsidian Dark + Balanced HUD",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "crimson_fire",
+      "name": "Crimson Velvet + Mobile HUD",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "royal_gold",
+      "name": "Nordic Gold + Balanced HUD",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "sakura_pastel",
+      "name": "Sakura Night + Balanced HUD",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "vanilla_mobile",
+      "name": "Vanilla Classic + Mobile HUD",
       "memory_tier": 0
     }
   ]
