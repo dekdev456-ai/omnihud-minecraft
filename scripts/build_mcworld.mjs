@@ -166,7 +166,7 @@ export async function buildMcworld() {
   const parsed = readBedrockLevelDat(levelDatRaw);
   const rootMap = parsed.root.val;
 
-  const worldTitle = "OmniHUD v5.4 Creative PvP";
+  const worldTitle = "OmniHUD v5.5 Creative PvP";
   rootMap.set("LevelName", { type: 8, val: worldTitle });
   rootMap.set("GameType", { type: 3, val: 1 }); // Creative
   rootMap.set("ForceGameType", { type: 1, val: 1 });
@@ -193,8 +193,8 @@ export async function buildMcworld() {
   outEntries.push({ name: "level.dat_old", data: newLevelDat });
   outEntries.push({ name: "levelname.txt", data: Buffer.from(worldTitle, "utf8") });
 
-  const rpActivation = [{ pack_id: RP_HEADER_UUID, subpack: "cyber_neon_mobile", version: [5, 4, 0] }];
-  const bpActivation = [{ pack_id: BP_HEADER_UUID, version: [5, 4, 0] }];
+  const rpActivation = [{ pack_id: RP_HEADER_UUID, subpack: "cyber_neon_mobile", version: [5, 5, 0] }];
+  const bpActivation = [{ pack_id: BP_HEADER_UUID, version: [5, 5, 0] }];
   outEntries.push({ name: "world_resource_packs.json", data: Buffer.from(JSON.stringify(rpActivation, null, 2), "utf8") });
   outEntries.push({ name: "world_behavior_packs.json", data: Buffer.from(JSON.stringify(bpActivation, null, 2), "utf8") });
 

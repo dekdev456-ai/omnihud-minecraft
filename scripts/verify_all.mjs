@@ -4,8 +4,8 @@ import zlib from "node:zlib";
 
 const ROOT = "D:/Modminecraft-bedrock-Java";
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const V5_RP_UUID = "e43a9f80-fa18-4f60-b970-202605400001";
-const SB_RP_UUID = "f28c7e50-ce96-4d40-a750-202605400011";
+const V5_RP_UUID = "a54b8e90-ab29-4a70-c880-202605500001";
+const SB_RP_UUID = "b39d8f60-df07-4e50-b860-202605500011";
 
 function readZipEntries(zipPath) {
   const buf = fs.readFileSync(zipPath);

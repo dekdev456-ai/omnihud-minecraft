@@ -3,7 +3,7 @@
   "header": {
     "name": "OmniHUD Studio v5.4 (Horizon)",
     "description": "Horizon 100+ FPS Dark-Mode UI, Free-Move No-Drop Lock, Blender 3D bat + radarplayyer & Stocked House.",
-    "uuid": "e43a9f80-fa18-4f60-b970-202605400001",
+    "uuid": "a54b8e90-ab29-4a70-c880-202605500001",
     "version": [
       5,
       4,
@@ -18,7 +18,7 @@
   "modules": [
     {
       "type": "resources",
-      "uuid": "e43a9f80-fa18-4f60-b970-202605400002",
+      "uuid": "a54b8e90-ab29-4a70-c880-202605500002",
       "version": [
         5,
         4,

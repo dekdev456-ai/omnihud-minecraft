@@ -134,8 +134,24 @@ function applyInventoryLock(player, keepSafe) {
   } catch {}
 }
 
+function safeCreateItem(id, count, fallbackId = null, nameTag = null) {
+  let stack = null;
+  try {
+    stack = new ItemStack(id, count);
+  } catch {
+    if (fallbackId) {
+      try { stack = new ItemStack(fallbackId, count); } catch {}
+    }
+  }
+  if (stack && nameTag) {
+    try { stack.nameTag = nameTag; } catch {}
+  }
+  return stack;
+}
+
 function makeEnchantedItem(itemId, count, enchants, lockIt = false) {
-  const stack = new ItemStack(itemId, count);
+  const stack = safeCreateItem(itemId, count);
+  if (!stack) return null;
   try {
     const comp = stack.getComponent("minecraft:enchantable");
     if (comp) {
@@ -152,31 +168,39 @@ function makeEnchantedItem(itemId, count, enchants, lockIt = false) {
 
 function giveCrystalPvpKit(player) {
   const lockKit = getBoolWorldProp(LOCK_ITEMS_WORLD_PROP, true);
+  const putSlot = (inv, slot, stack) => {
+    if (!stack) return;
+    try { inv.setItem(slot, stack); } catch {}
+  };
+  const addSafe = (inv, stack) => {
+    if (!stack) return;
+    try { inv.addItem(stack); } catch {}
+  };
   try {
     const eq = player.getComponent("minecraft:equippable");
     if (eq) {
-      eq.setEquipment(EquipmentSlot.Head, makeEnchantedItem("minecraft:netherite_helmet", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], lockKit));
-      eq.setEquipment(EquipmentSlot.Chest, makeEnchantedItem("minecraft:netherite_chestplate", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], lockKit));
-      eq.setEquipment(EquipmentSlot.Legs, makeEnchantedItem("minecraft:netherite_leggings", 1, [["blast_protection", 4], ["unbreaking", 3], ["mending", 1]], lockKit));
-      eq.setEquipment(EquipmentSlot.Feet, makeEnchantedItem("minecraft:netherite_boots", 1, [["protection", 4], ["feather_falling", 4], ["unbreaking", 3], ["mending", 1]], lockKit));
-      eq.setEquipment(EquipmentSlot.Offhand, prepareStack(new ItemStack("minecraft:totem_of_undying", 1), lockKit));
+      try { eq.setEquipment(EquipmentSlot.Head, makeEnchantedItem("minecraft:netherite_helmet", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], lockKit)); } catch {}
+      try { eq.setEquipment(EquipmentSlot.Chest, makeEnchantedItem("minecraft:netherite_chestplate", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], lockKit)); } catch {}
+      try { eq.setEquipment(EquipmentSlot.Legs, makeEnchantedItem("minecraft:netherite_leggings", 1, [["blast_protection", 4], ["unbreaking", 3], ["mending", 1]], lockKit)); } catch {}
+      try { eq.setEquipment(EquipmentSlot.Feet, makeEnchantedItem("minecraft:netherite_boots", 1, [["protection", 4], ["feather_falling", 4], ["unbreaking", 3], ["mending", 1]], lockKit)); } catch {}
+      try { eq.setEquipment(EquipmentSlot.Offhand, prepareStack(safeCreateItem("minecraft:totem_of_undying", 1), lockKit)); } catch {}
     }
     const inv = player.getComponent("minecraft:inventory")?.container;
     if (inv) {
-      inv.setItem(0, makeEnchantedItem("minecraft:netherite_sword", 1, [["sharpness", 5], ["unbreaking", 3], ["mending", 1], ["fire_aspect", 2]], lockKit));
-      inv.setItem(1, prepareStack(new ItemStack("omnihud:bat", 1), lockKit));
-      inv.setItem(2, prepareStack(new ItemStack("minecraft:end_crystal", 64), lockKit));
-      inv.setItem(3, prepareStack(new ItemStack("minecraft:obsidian", 64), lockKit));
-      inv.setItem(4, prepareStack(new ItemStack("minecraft:respawn_anchor", 64), lockKit));
-      inv.setItem(5, prepareStack(new ItemStack("minecraft:glowstone", 64), lockKit));
-      inv.setItem(6, prepareStack(new ItemStack("minecraft:enchanted_golden_apple", 64), lockKit));
-      inv.setItem(7, prepareStack(new ItemStack("omnihud:radarplayyer", 16), lockKit));
-      inv.setItem(8, prepareStack(new ItemStack("omnihud:tuner", 1), true, player));
-      inv.addItem(prepareStack(new ItemStack("minecraft:ender_pearl", 16), lockKit));
-      inv.addItem(makeEnchantedItem("minecraft:netherite_pickaxe", 1, [["efficiency", 5], ["unbreaking", 3], ["mending", 1]], lockKit));
-      inv.addItem(makeEnchantedItem("minecraft:bow", 1, [["power", 5], ["unbreaking", 3], ["infinity", 1]], lockKit));
-      inv.addItem(prepareStack(new ItemStack("minecraft:arrow", 64), lockKit));
-      inv.addItem(prepareStack(new ItemStack("minecraft:totem_of_undying", 2), lockKit));
+      putSlot(inv, 0, makeEnchantedItem("minecraft:netherite_sword", 1, [["sharpness", 5], ["unbreaking", 3], ["mending", 1], ["fire_aspect", 2]], lockKit));
+      putSlot(inv, 1, prepareStack(safeCreateItem("omnihud:bat", 1, "minecraft:wooden_sword", "§6bat"), lockKit));
+      putSlot(inv, 2, prepareStack(safeCreateItem("minecraft:end_crystal", 64), lockKit));
+      putSlot(inv, 3, prepareStack(safeCreateItem("minecraft:obsidian", 64), lockKit));
+      putSlot(inv, 4, prepareStack(safeCreateItem("minecraft:respawn_anchor", 64), lockKit));
+      putSlot(inv, 5, prepareStack(safeCreateItem("minecraft:glowstone", 64), lockKit));
+      putSlot(inv, 6, prepareStack(safeCreateItem("minecraft:enchanted_golden_apple", 64), lockKit));
+      putSlot(inv, 7, prepareStack(safeCreateItem("omnihud:radarplayyer", 16, "minecraft:recovery_compass", "§eradarplayyer"), lockKit));
+      putSlot(inv, 8, prepareStack(safeCreateItem("omnihud:tuner", 1, "minecraft:nether_star", "§bตั้งค่า OmniHUD"), true, player));
+      addSafe(inv, prepareStack(safeCreateItem("minecraft:ender_pearl", 16), lockKit));
+      addSafe(inv, makeEnchantedItem("minecraft:netherite_pickaxe", 1, [["efficiency", 5], ["unbreaking", 3], ["mending", 1]], lockKit));
+      addSafe(inv, makeEnchantedItem("minecraft:bow", 1, [["power", 5], ["unbreaking", 3], ["infinity", 1]], lockKit));
+      addSafe(inv, prepareStack(safeCreateItem("minecraft:arrow", 64), lockKit));
+      addSafe(inv, prepareStack(safeCreateItem("minecraft:totem_of_undying", 2), lockKit));
     }
     applyInventoryLock(player, lockKit);
   } catch {}
@@ -409,42 +433,53 @@ function savePlaylist(player, list) {
 }
 
 async function openMainMenu(player) {
-  const thIdx = getThemeIdx();
   const lockKit = getBoolWorldProp(LOCK_ITEMS_WORLD_PROP, true);
-  const langName = getLang(player) === "en" ? "English" : "ภาษาไทย";
-  const fontName = getFontMode(player) === "xl" ? tr(player, "ใหญ่มาก (XL)", "Extra Large") : tr(player, "ใหญ่ (Large)", "Large");
-  const nowPlaying = String(player.getDynamicProperty(NOW_PLAYING_PROP) || "");
-
-  const bodyText = tr(
-    player,
-    `ธีม: ${THEME_NAMES[thIdx]} | ภาษา: ${langName} | ล็อกห้ามทิ้ง: ${lockKit ? "เปิด" : "ปิด"}${nowPlaying ? "\nเพลง: " + nowPlaying : ""}`,
-    `Theme: ${THEME_NAMES[thIdx]} | Lang: ${langName} | No-Drop Lock: ${lockKit ? "ON" : "OFF"}${nowPlaying ? "\nMusic: " + nowPlaying : ""}`
-  );
-
   const form = new ActionFormData()
-    .title(fmtTitle(player, tr(player, "OmniHUD v5.3 - เมนูตั้งค่า & คำสั่ง", "OmniHUD v5.3 - Studio & Commands")))
-    .body(bodyText)
-    .button(tr(player, `1. ภาษา & ขนาดตัวอักษร (${langName} / ${fontName})`, `1. Language & Text Size (${langName} / ${fontName})`))
-    .button(tr(player, `2. สลับธีม UI ทันที (${THEME_NAMES[thIdx]})`, `2. Switch UI Theme Live (${THEME_NAMES[thIdx]})`))
-    .button(tr(player, `3. ล็อกของห้ามทิ้ง (${lockKit ? "เปิด" : "ปิด"}) & อาวุธ bat / radarplayyer`, `3. No-Drop Lock (${lockKit ? "ON" : "OFF"}) & bat / radarplayyer`))
-    .button(tr(player, "4. เวลา / อากาศ / โหมดเกม / กฎเกม", "4. Time / Weather / GameMode / Rules"))
-    .button(tr(player, "5. เสกม็อบ (/summon ทุกตัว)", "5. Summon Mobs (/summon)"))
-    .button(tr(player, "6. วาร์ป / บัฟยา / จัดการโลก", "6. Teleport / Effects / World Tools"))
-    .button(tr(player, "7. พิมพ์คำสั่งอิสระ (ใช้ได้ทุกคำสั่ง)", "7. Custom Command (/...)"))
-    .button(tr(player, "8. วางลิงก์เพลง YouTube & เพลงในเกม", "8. YouTube Music URL & Audio"))
-    .button(tr(player, "9. สร้างบ้านพร้อมเตียง/เสบียง/อาวุธตรงหน้า", "9. Build Stocked House (Bed + Chests + Gear)"));
+    .title(fmtTitle(player, "OmniHUD"))
+    .button(tr(player, "รับอาวุธ bat + radarplayyer + ชุด PvP", "Get Weapons & PvP Kit"))
+    .button(tr(player, "สร้างบ้านพร้อมของครบ", "Build Stocked House"))
+    .button(tr(player, "คำสั่งเกม (เวลา / โหมด / เสกม็อบ / พิมพ์เอง)", "Commands"))
+    .button(tr(player, "เพลง (> เล่น / หยุด / ใส่ลิงก์)", "Music"))
+    .button(tr(player, "ธีม / ภาษา / ตัวอักษร", "Theme & Language"))
+    .button(tr(player, `ล็อกห้ามทิ้งของ: ${lockKit ? "เปิด" : "ปิด"}`, `No-Drop Lock: ${lockKit ? "ON" : "OFF"}`));
 
   const res = await showFormSafe(player, form);
   if (res.canceled) return;
-  if (res.selection === 0) await openLanguageAndFontMenu(player);
-  else if (res.selection === 1) await openLiveThemeMenu(player);
-  else if (res.selection === 2) await openGearMenu(player);
-  else if (res.selection === 3) await openTimeAndModeMenu(player);
-  else if (res.selection === 4) await openSummonMenu(player);
-  else if (res.selection === 5) await openWorldUtilityMenu(player);
-  else if (res.selection === 6) await openCustomCommandMenu(player);
-  else if (res.selection === 7) await openMusicUrlModal(player);
-  else if (res.selection === 8) buildStockedHouse(player);
+  if (res.selection === 0) giveCrystalPvpKit(player);
+  else if (res.selection === 1) buildStockedHouse(player);
+  else if (res.selection === 2) {
+    const cf = new ActionFormData()
+      .title(fmtTitle(player, tr(player, "คำสั่งเกม", "Commands")))
+      .button(tr(player, "เวลา / โหมดเกม / กฎเกม", "Time / Mode / Rules"))
+      .button(tr(player, "เสกม็อบ (/summon)", "Summon Mobs"))
+      .button(tr(player, "พิมพ์คำสั่งอิสระ (/...)", "Custom Command"))
+      .button(tr(player, "วาร์ป / บัฟยา / จัดการโลก", "World & Effects"))
+      .button(tr(player, "< กลับ", "< Back"));
+    const cr = await showFormSafe(player, cf);
+    if (cr.canceled || cr.selection === 4) { if (!cr.canceled) await openMainMenu(player); return; }
+    if (cr.selection === 0) await openTimeAndModeMenu(player);
+    else if (cr.selection === 1) await openSummonMenu(player);
+    else if (cr.selection === 2) await openCustomCommandMenu(player);
+    else if (cr.selection === 3) await openWorldUtilityMenu(player);
+  }
+  else if (res.selection === 3) await openMusicUrlModal(player);
+  else if (res.selection === 4) {
+    const tf = new ActionFormData()
+      .title(fmtTitle(player, tr(player, "ธีม & ภาษา", "Theme & Language")))
+      .button(tr(player, "สลับธีม UI", "Switch UI Theme"))
+      .button(tr(player, "ภาษา & ขนาดตัวอักษร", "Language & Text Size"))
+      .button(tr(player, "< กลับ", "< Back"));
+    const trRes = await showFormSafe(player, tf);
+    if (trRes.canceled || trRes.selection === 2) { if (!trRes.canceled) await openMainMenu(player); return; }
+    if (trRes.selection === 0) await openLiveThemeMenu(player);
+    else if (trRes.selection === 1) await openLanguageAndFontMenu(player);
+  }
+  else if (res.selection === 5) {
+    const next = !lockKit;
+    world.setDynamicProperty(LOCK_ITEMS_WORLD_PROP, next);
+    applyInventoryLock(player, next);
+    player.sendMessage(tr(player, `§e[OmniHUD] ล็อกห้ามทิ้ง: ${next ? "§aเปิด" : "§7ปิด"}`, `§e[OmniHUD] No-Drop Lock: ${next ? "§aON" : "§7OFF"}`));
+  }
 }
 
 async function openLanguageAndFontMenu(player) {
@@ -906,7 +941,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   try {
     const eq = attacker.getComponent("minecraft:equippable");
     const held = eq?.getEquipment(EquipmentSlot.Mainhand);
-    if (held?.typeId === "omnihud:bat") {
+    if (held?.typeId === "omnihud:bat" || (held?.typeId === "minecraft:wooden_sword" && String(held?.nameTag || "").includes("bat"))) {
       applyBatLethalCombo(ev.hurtEntity, attacker);
     }
   } catch {}

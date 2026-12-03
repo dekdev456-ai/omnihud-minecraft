@@ -41,7 +41,7 @@ public abstract class ScreenAddButtonMixin {
     @Unique
     private void omnihud$maybeAddButton() {
         Screen self = (Screen) (Object) this;
-        if (self instanceof VideoSettingsScreen || self instanceof PauseScreen) {
+        if (self instanceof PauseScreen) {
             for (GuiEventListener child : this.children) {
                 if (child instanceof Button b && b.getMessage().getString().contains("OmniHUD")) {
                     return;

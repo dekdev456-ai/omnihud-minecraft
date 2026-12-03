@@ -33,7 +33,7 @@ public final class PvpKitHelper {
 
     public static void scheduleJoinTasks(ServerPlayer player) {
         if (player == null || !(player.level() instanceof ServerLevel sl)) return;
-        PENDING_JOINS.put(player.getUUID(), sl.getGameTime() + 30L);
+        PENDING_JOINS.put(player.getUUID(), sl.getGameTime() + 12L);
     }
 
     public static void tickServer(MinecraftServer server) {
@@ -139,10 +139,9 @@ public final class PvpKitHelper {
 
     private static void giveSlot(ServerPlayer player, int slot, ItemStack item) {
         ItemStack existing = player.getInventory().getItem(slot);
-        if (existing.isEmpty() || existing.is(item.getItem())) {
-            player.getInventory().setItem(slot, item);
-        } else {
-            player.getInventory().add(item);
+        if (!existing.isEmpty() && !existing.is(item.getItem())) {
+            player.getInventory().add(existing.copy());
         }
+        player.getInventory().setItem(slot, item);
     }
 }

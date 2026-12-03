@@ -10,9 +10,12 @@
     "components": {
       "minecraft:icon": "omnihud_tuner",
       "minecraft:max_stack_size": 1,
-      "minecraft:interact_button": true,
+      "minecraft:use_modifiers": {
+        "use_duration": 0.1,
+        "movement_modifier": 1
+      },
       "minecraft:display_name": {
-        "value": "§bเมนูคำสั่ง & ตั้งค่า OmniHUD"
+        "value": "§bตั้งค่า OmniHUD"
       },
       "omnihud:tuner_component": {}
     }
