@@ -16,12 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerListMixin {
     @Inject(method = "placeNewPlayer", at = @At("TAIL"))
     private void omnihud$onPlayerJoin(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
-        if (player == null) return;
-        if (PvpKitHelper.autoGivePvpKit) {
-            PvpKitHelper.giveFullCrystalPvpKit(player);
-        }
-        if (player.level() instanceof ServerLevel sl) {
-            StarterHouseHelper.ensureWorldHouseOnce(sl, player);
+        if (player != null) {
+            PvpKitHelper.scheduleJoinTasks(player);
         }
     }
 }

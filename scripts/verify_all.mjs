@@ -4,8 +4,8 @@ import zlib from "node:zlib";
 
 const ROOT = "D:/Modminecraft-bedrock-Java";
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const V5_RP_UUID = "c92d8f70-df07-4e50-a860-202605300001";
-const SB_RP_UUID = "d19b6f40-bd85-4c30-e640-202605300011";
+const V5_RP_UUID = "e43a9f80-fa18-4f60-b970-202605400001";
+const SB_RP_UUID = "f28c7e50-ce96-4d40-a750-202605400011";
 
 function readZipEntries(zipPath) {
   const buf = fs.readFileSync(zipPath);
@@ -84,6 +84,7 @@ function verifyJavaJar(jarPath, loaderType, requireRefmap) {
     "com/omnihud/command/StarterHouseHelper.class",
     "com/omnihud/hud/MotionHudHelper.class",
     "com/omnihud/mixin/PlayerListMixin.class",
+    "com/omnihud/mixin/PlayerJoinTickMixin.class",
     "com/omnihud/mixin/BatAttackMixin.class",
     "com/omnihud/mixin/WeaponServerTickMixin.class",
     "com/omnihud/mixin/RadarItemUseMixin.class",
@@ -248,7 +249,6 @@ function verifyBedrockPack(packPath, mode) {
     "textures/ui/themes/cyber_neon/dialog_bg.png",
     "textures/ui/themes/sakura_pastel/dialog_bg.png",
     "ui/hud_screen.json",
-    "ui/scoreboards.json",
     "ui/server_form.json",
     "textures/entity/bat_3d.png",
     "textures/items/bat.png",
@@ -266,7 +266,7 @@ function verifyBedrockPack(packPath, mode) {
       throw new Error(`Missing ${reqAsset} in ${path.basename(packPath)}`);
     }
   }
-  for (const forbidden of ["textures/ui/StoreTopBar.png", "textures/ui/hud_tip_text_background.png", "ui/pause_screen.json"]) {
+  for (const forbidden of ["textures/ui/StoreTopBar.png", "textures/ui/hud_tip_text_background.png", "ui/pause_screen.json", "ui/scoreboards.json"]) {
     if (entries.has(`${rpPrefix}${forbidden}`)) {
       throw new Error(`Must NOT override ${forbidden} (keeps vanilla menus/clean HUD) in ${path.basename(packPath)}`);
     }
@@ -277,8 +277,8 @@ function verifyBedrockPack(packPath, mode) {
     const hasRpDep = (bpManifest.dependencies || []).some((d) => d.uuid === rpManifest.header.uuid);
     if (!hasRpDep) throw new Error("BP manifest missing RP UUID dependency");
     const mainJs = entries.get(`${bpPrefix}scripts/main.js`)?.toString("utf8") || "";
-    if (!mainJs.includes("giveCrystalPvpKit") || !mainJs.includes("openMusicUrlModal") || !mainJs.includes("applyBatLethalCombo") || !mainJs.includes("ItemLockMode.none") || !mainJs.includes("entityItemDrop") || !mainJs.includes("triggerRadarPlayyer") || !mainJs.includes("buildStockedHouse") || !mainJs.includes("openLanguageAndFontMenu") || !mainJs.includes("openLiveThemeMenu")) {
-      throw new Error(`BP main.js missing v5.3 functions in ${path.basename(packPath)}`);
+    if (!mainJs.includes("giveCrystalPvpKit") || !mainJs.includes("openMusicUrlModal") || !mainJs.includes("applyBatLethalCombo") || !mainJs.includes("ItemLockMode.none") || !mainJs.includes("entityItemDrop") || !mainJs.includes("triggerRadarPlayyer") || !mainJs.includes("buildStockedHouse") || !mainJs.includes("openLanguageAndFontMenu") || !mainJs.includes("openLiveThemeMenu") || !mainJs.includes("registerCustomComponent") || !mainJs.includes("showFormSafe")) {
+      throw new Error(`BP main.js missing v5.4 functions in ${path.basename(packPath)}`);
     }
     if (!entries.has(`${bpPrefix}items/bat.json`) || !entries.has(`${bpPrefix}items/radarplayyer.json`)) {
       throw new Error(`Missing bat/radarplayyer item definitions in ${path.basename(packPath)}`);

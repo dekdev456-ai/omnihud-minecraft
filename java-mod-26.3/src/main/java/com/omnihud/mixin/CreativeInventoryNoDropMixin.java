@@ -1,5 +1,6 @@
 package com.omnihud.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.omnihud.command.PvpKitHelper;
 import com.omnihud.config.OmniHudConfig;
 import com.omnihud.screen.OmniHudMainScreen;
@@ -25,7 +26,7 @@ public abstract class CreativeInventoryNoDropMixin extends Screen {
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void omnihud$creativeRightClickSettings(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
-        if (event != null && event.button() == 1 && this.minecraft != null && this instanceof AbstractContainerScreenAccessor acc) {
+        if (event != null && event.button() == InputConstants.MOUSE_BUTTON_RIGHT && this.minecraft != null && this instanceof AbstractContainerScreenAccessor acc) {
             Slot hovered = acc.getHoveredSlot();
             if (hovered != null && PvpKitHelper.isOmniHudMenuItem(hovered.getItem())) {
                 this.minecraft.gui.setScreen(new OmniHudMainScreen(this));

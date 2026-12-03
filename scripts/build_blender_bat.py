@@ -253,21 +253,18 @@ def build_blender_scene():
     with open(os.path.join(OUT_DIR, "java_bat_3d.json"), "w", encoding="utf-8") as f:
         json.dump(java_model, f, indent=2)
 
-    bedrock_cubes = []
-    for (x1, y1, z1, x2, y2, z2, uv_y1, uv_y2) in cubes_mc:
-        uv_face = {"uv": [0, uv_y1], "uv_size": [16, uv_y2 - uv_y1]}
-        bedrock_cubes.append({
-            "origin": [x1 - 8, y1 - 8, z1 - 8],
-            "size": [x2 - x1, y2 - y1, z2 - z1],
-            "uv": {
-                "north": uv_face,
-                "east": uv_face,
-                "south": uv_face,
-                "west": uv_face,
-                "up": uv_face,
-                "down": uv_face,
-            },
-        })
+    bedrock_int_cubes = [
+        (-1, -7, -1, 2, 1, 2),  # pommel knob
+        (-1, -6, -1, 2, 5, 2),  # leather grip
+        (-2, -1, -2, 4, 1, 4),  # collar ring
+        (-1,  0, -1, 2, 3, 2),  # tapered neck
+        (-2,  3, -2, 4, 5, 4),  # heavy barrel
+        (-1,  8, -1, 2, 1, 2),  # rounded cap
+    ]
+    bedrock_cubes = [
+        {"origin": [ox, oy, oz], "size": [sx, sy, sz], "uv": [0, 0]}
+        for (ox, oy, oz, sx, sy, sz) in bedrock_int_cubes
+    ]
 
     bedrock_geo = {
         "format_version": "1.16.0",

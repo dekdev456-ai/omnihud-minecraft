@@ -1,4 +1,4 @@
-const CACHE_NAME = "omnihud-v5-3-offline";
+const CACHE_NAME = "omnihud-v5-4-offline";
 
 const CORE_ASSETS = [
   "/",

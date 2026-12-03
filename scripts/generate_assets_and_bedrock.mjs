@@ -14,19 +14,19 @@ const JAVA_120_RES = path.join(ROOT, "java-mod-1.20.1", "common", "src", "main",
 const JAR_263 = "C:/Users/dekde/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar";
 const JAR_120 = "C:/Users/dekde/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.20.1-loom.mappings.1_20_1.layered+hash.2198-v2/minecraft-merged-1.20.1-loom.mappings.1_20_1.layered+hash.2198-v2.jar";
 
-// Fresh v5.3.0 deterministic UUIDs (Hex 0-9 a-f ONLY! Blender 3D bat + radarplayyer + Stocked House + Free-Move No-Drop)
-export const RP_HEADER_UUID = "c92d8f70-df07-4e50-a860-202605300001";
-const RP_MODULE_UUID = "c92d8f70-df07-4e50-a860-202605300002";
-export const BP_HEADER_UUID = "c92d8f70-df07-4e50-a860-202605300003";
-const BP_DATA_UUID   = "c92d8f70-df07-4e50-a860-202605300004";
-const BP_SCRIPT_UUID = "c92d8f70-df07-4e50-a860-202605300005";
+// Fresh v5.4.0 deterministic UUIDs (Hex 0-9 a-f ONLY! Fix Multiplayer Crash/Kick & Right-Click Menu Open)
+export const RP_HEADER_UUID = "e43a9f80-fa18-4f60-b970-202605400001";
+const RP_MODULE_UUID = "e43a9f80-fa18-4f60-b970-202605400002";
+export const BP_HEADER_UUID = "e43a9f80-fa18-4f60-b970-202605400003";
+const BP_DATA_UUID   = "e43a9f80-fa18-4f60-b970-202605400004";
+const BP_SCRIPT_UUID = "e43a9f80-fa18-4f60-b970-202605400005";
 
 // Standalone bat + radarplayyer Weapon UUIDs
-const SB_RP_HEADER_UUID = "d19b6f40-bd85-4c30-e640-202605300011";
-const SB_RP_MODULE_UUID = "d19b6f40-bd85-4c30-e640-202605300012";
-const SB_BP_HEADER_UUID = "d19b6f40-bd85-4c30-e640-202605300013";
-const SB_BP_DATA_UUID   = "d19b6f40-bd85-4c30-e640-202605300014";
-const SB_BP_SCRIPT_UUID = "d19b6f40-bd85-4c30-e640-202605300015";
+const SB_RP_HEADER_UUID = "f28c7e50-ce96-4d40-a750-202605400011";
+const SB_RP_MODULE_UUID = "f28c7e50-ce96-4d40-a750-202605400012";
+const SB_BP_HEADER_UUID = "f28c7e50-ce96-4d40-a750-202605400013";
+const SB_BP_DATA_UUID   = "f28c7e50-ce96-4d40-a750-202605400014";
+const SB_BP_SCRIPT_UUID = "f28c7e50-ce96-4d40-a750-202605400015";
 const BLENDER_BAT_DIR = path.join(ROOT, "assets-3d", "bat");
 const BLENDER_RADAR_DIR = path.join(ROOT, "assets-3d", "radar");
 
@@ -901,17 +901,17 @@ function generateBedrockPacks() {
   const rpManifest = {
     format_version: 2,
     header: {
-      name: "OmniHUD Studio v5.3 (Horizon)",
+      name: "OmniHUD Studio v5.4 (Horizon)",
       description: "Horizon 100+ FPS Dark-Mode UI, Free-Move No-Drop Lock, Blender 3D bat + radarplayyer & Stocked House.",
       uuid: RP_HEADER_UUID,
-      version: [5, 3, 0],
+      version: [5, 4, 0],
       min_engine_version: [1, 20, 0]
     },
     modules: [
       {
         type: "resources",
         uuid: RP_MODULE_UUID,
-        version: [5, 3, 0]
+        version: [5, 4, 0]
       }
     ],
     subpacks: subpacks.map((sp) => ({
@@ -954,27 +954,9 @@ function generateBedrockPacks() {
     );
   }
 
-  // UI definitions: HUD + silent scoreboard probe hiding + Large-Font & Theme-aware Server Forms
+  // UI definitions: Pure crash-free HUD offsets + Mojang-compliant Large-Font Server Forms (zero custom view bindings!)
   writeUtf8NoBom(path.join(RP_DIR, "ui", "_ui_defs.json"), {
-    ui_defs: ["ui/hud_screen.json", "ui/scoreboards.json", "ui/server_form.json"]
-  });
-
-  const makeLiveHudThemeOverlay = (idx, texturePath, layer) => ({
-    [`live_theme_${idx}`]: {
-      type: "image",
-      texture: texturePath,
-      size: ["100%", "100%"],
-      layer,
-      bindings: [
-        {
-          binding_type: "view",
-          source_control_name: "omnihud_cfg_probe",
-          resolve_sibling_scope: true,
-          source_property_name: `(not (#text - '§o§h§${idx}' = #text))`,
-          target_property_name: "#visible"
-        }
-      ]
-    }
+    ui_defs: ["ui/hud_screen.json", "ui/server_form.json"]
   });
 
   writeUtf8NoBom(path.join(RP_DIR, "ui", "hud_screen.json"), {
@@ -984,241 +966,16 @@ function generateBedrockPacks() {
     },
     hud_player_renderer: {
       offset: "$omnihud_paperdoll_offset"
-    },
-    omnihud_cfg_probe: {
-      type: "label",
-      size: [0, 0],
-      alpha: 0.0,
-      text: "#objective_sidebar_name",
-      bindings: [{ binding_name: "#objective_sidebar_name", binding_type: "global" }]
-    },
-    hotbar_slot_image: {
-      controls: [
-        { "omnihud_cfg_probe@hud.omnihud_cfg_probe": {} },
-        makeLiveHudThemeOverlay(2, "textures/ui/themes/dark_glass/hotbar_cell", 2),
-        makeLiveHudThemeOverlay(3, "textures/ui/themes/crimson_fire/hotbar_cell", 2),
-        makeLiveHudThemeOverlay(4, "textures/ui/themes/royal_gold/hotbar_cell", 2),
-        makeLiveHudThemeOverlay(5, "textures/ui/themes/sakura_pastel/hotbar_cell", 2),
-        makeLiveHudThemeOverlay(6, "textures/ui/themes/vanilla_classic/hotbar_cell", 2)
-      ]
-    },
-    hotbar_slot_selected_image: {
-      controls: [
-        { "omnihud_cfg_probe@hud.omnihud_cfg_probe": {} },
-        makeLiveHudThemeOverlay(2, "textures/ui/themes/dark_glass/selected_hotbar_slot", 9),
-        makeLiveHudThemeOverlay(3, "textures/ui/themes/crimson_fire/selected_hotbar_slot", 9),
-        makeLiveHudThemeOverlay(4, "textures/ui/themes/royal_gold/selected_hotbar_slot", 9),
-        makeLiveHudThemeOverlay(5, "textures/ui/themes/sakura_pastel/selected_hotbar_slot", 9),
-        makeLiveHudThemeOverlay(6, "textures/ui/themes/vanilla_classic/selected_hotbar_slot", 9)
-      ]
-    }
-  });
-
-  writeUtf8NoBom(path.join(RP_DIR, "ui", "scoreboards.json"), {
-    namespace: "scoreboard",
-    scoreboard_sidebar: {
-      type: "panel",
-      size: ["100%cm", "100%c"],
-      anchor_from: "right_middle",
-      anchor_to: "right_middle",
-      controls: [
-        {
-          main: {
-            type: "image",
-            texture: "textures/ui/Black",
-            alpha: "#alpha",
-            size: ["100%cm + 4px", "100%c"],
-            anchor_from: "top_middle",
-            anchor_to: "top_middle",
-            bindings: [
-              { binding_name: "#objective_background_opacity", binding_name_override: "#alpha" },
-              { binding_name: "#objective_sidebar_name", binding_type: "global" },
-              {
-                binding_type: "view",
-                source_property_name: "(#objective_sidebar_name - '§o§h' = #objective_sidebar_name)",
-                target_property_name: "#visible"
-              }
-            ],
-            controls: [
-              {
-                displayed_objective: {
-                  type: "label",
-                  size: ["default", 10],
-                  max_size: [170, 10],
-                  text: "#objective_sidebar_name",
-                  anchor_from: "top_middle",
-                  anchor_to: "top_middle",
-                  text_alignment: "center",
-                  locked_alpha: 1.0,
-                  layer: 2,
-                  color: "$objective_title_color",
-                  localize: false,
-                  bindings: [{ binding_name: "#objective_sidebar_name", binding_type: "global" }]
-                }
-              },
-              {
-                lists: {
-                  type: "panel",
-                  anchor_from: "top_middle",
-                  anchor_to: "top_middle",
-                  inherit_max_sibling_width: true,
-                  offset: [0, 10],
-                  size: ["100%c", "100%cm"],
-                  controls: [
-                    {
-                      players: {
-                        type: "stack_panel",
-                        anchor_from: "top_left",
-                        anchor_to: "top_left",
-                        size: ["100%cm", "100%c"],
-                        orientation: "vertical",
-                        collection_name: "scoreboard_players",
-                        factory: { name: "player_list_factory", control_name: "scoreboard.scoreboard_sidebar_player" },
-                        bindings: [{ binding_name: "#scoreboard_sidebar_size", binding_type: "global", binding_name_override: "#collection_length" }]
-                      }
-                    },
-                    { horizontal_padding: { type: "panel", size: [10, "100%c"] } },
-                    {
-                      scores: {
-                        type: "stack_panel",
-                        anchor_from: "top_right",
-                        anchor_to: "top_right",
-                        size: ["100%cm", "100%c"],
-                        orientation: "vertical",
-                        use_child_anchors: true,
-                        collection_name: "scoreboard_scores",
-                        factory: { name: "player_score_factory", control_name: "scoreboard.scoreboard_sidebar_score" },
-                        bindings: [{ binding_name: "#scoreboard_sidebar_size", binding_type: "global", binding_name_override: "#collection_length" }]
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        {
-          displayed_objective_background: {
-            type: "image",
-            texture: "textures/ui/Black",
-            alpha: "#alpha",
-            size: ["100%sm", 9],
-            anchor_from: "top_middle",
-            anchor_to: "top_middle",
-            layer: 1,
-            bindings: [
-              { binding_name: "#scoreboard_objective_background_opacity", binding_name_override: "#alpha" },
-              { binding_name: "#objective_sidebar_name", binding_type: "global" },
-              {
-                binding_type: "view",
-                source_property_name: "(#objective_sidebar_name - '§o§h' = #objective_sidebar_name)",
-                target_property_name: "#visible"
-              }
-            ]
-          }
-        }
-      ]
-    }
-  });
-
-  const makeDialogBgImage = (idx, slug) => ({
-    [`bg_${idx}`]: {
-      type: "image",
-      texture: `textures/ui/themes/${slug}/dialog_bg`,
-      size: ["100%", "100%"],
-      layer: 1,
-      bindings: [
-        {
-          binding_type: "view",
-          source_control_name: "title_probe",
-          resolve_sibling_scope: true,
-          source_property_name:
-            idx === 1
-              ? "((#text - '§2§r' = #text) and (#text - '§3§r' = #text) and (#text - '§4§r' = #text) and (#text - '§5§r' = #text) and (#text - '§6§r' = #text))"
-              : `(not (#text - '§${idx}§r' = #text))`,
-          target_property_name: "#visible"
-        }
-      ]
     }
   });
 
   writeUtf8NoBom(path.join(RP_DIR, "ui", "server_form.json"), {
     namespace: "server_form",
-    omnihud_themed_dialog_bg: {
-      type: "panel",
-      size: ["100%", "100%"],
-      controls: [
-        {
-          title_probe: {
-            type: "label",
-            size: [0, 0],
-            alpha: 0.0,
-            text: "#title_text",
-            bindings: [{ binding_name: "#title_text" }]
-          }
-        },
-        makeDialogBgImage(1, "cyber_neon"),
-        makeDialogBgImage(2, "dark_glass"),
-        makeDialogBgImage(3, "crimson_fire"),
-        makeDialogBgImage(4, "royal_gold"),
-        makeDialogBgImage(5, "sakura_pastel"),
-        makeDialogBgImage(6, "vanilla_classic")
-      ]
-    },
-    omnihud_large_title_label: {
-      type: "panel",
-      size: ["100%", 16],
-      controls: [
-        {
-          title_std: {
-            type: "label",
-            size: ["default", 14],
-            max_size: ["100%", 16],
-            font_scale_factor: 1.32,
-            color: [0.96, 0.98, 1.0],
-            shadow: true,
-            text: "#title_text",
-            layer: 4,
-            bindings: [
-              { binding_name: "#title_text" },
-              {
-                binding_type: "view",
-                source_property_name: "(#text - '§x§r' = #text)",
-                target_property_name: "#visible"
-              }
-            ]
-          }
-        },
-        {
-          title_xl: {
-            type: "label",
-            size: ["default", 16],
-            max_size: ["100%", 18],
-            font_scale_factor: 1.48,
-            color: [0.96, 0.98, 1.0],
-            shadow: true,
-            text: "#title_text",
-            layer: 4,
-            bindings: [
-              { binding_name: "#title_text" },
-              {
-                binding_type: "view",
-                source_property_name: "(not (#text - '§x§r' = #text))",
-                target_property_name: "#visible"
-              }
-            ]
-          }
-        }
-      ]
-    },
     "long_form@common_dialogs.main_panel_no_buttons": {
       "$title_panel": "common_dialogs.standard_title_label",
-      "$use_custom_title_control": true,
-      "$custom_title_label": "server_form.omnihud_large_title_label",
-      "$custom_background": "server_form.omnihud_themed_dialog_bg",
-      "$title_size": ["100% - 24px", 16],
-      "$title_max_size": ["100% - 24px", 16],
-      "size": [312, 228],
+      "$title_size": ["100% - 18px", 12],
+      "$title_max_size": ["100% - 18px", 12],
+      "size": [292, 220],
       "max_size": ["94%", "92%"],
       "$text_name": "#title_text",
       "$title_text_binding_type": "none",
@@ -1227,12 +984,9 @@ function generateBedrockPacks() {
     },
     "custom_form@common_dialogs.main_panel_no_buttons": {
       "$title_panel": "common_dialogs.standard_title_label",
-      "$use_custom_title_control": true,
-      "$custom_title_label": "server_form.omnihud_large_title_label",
-      "$custom_background": "server_form.omnihud_themed_dialog_bg",
-      "$title_size": ["100% - 24px", 16],
-      "$title_max_size": ["100% - 24px", 16],
-      "size": [312, 228],
+      "$title_size": ["100% - 18px", 12],
+      "$title_max_size": ["100% - 18px", 12],
+      "size": [292, 220],
       "max_size": ["94%", "92%"],
       "$text_name": "#title_text",
       "$title_text_binding_type": "none",
@@ -1255,8 +1009,8 @@ function generateBedrockPacks() {
                 main_label: {
                   type: "label",
                   offset: [4, 4],
-                  font_scale_factor: 1.28,
-                  color: [0.92, 0.96, 1.0],
+                  font_scale_factor: 1.2,
+                  color: "$main_header_text_color",
                   shadow: true,
                   size: ["100% - 8px", "default"],
                   anchor_from: "top_left",
@@ -1279,13 +1033,13 @@ function generateBedrockPacks() {
     },
     dynamic_button: {
       type: "stack_panel",
-      size: ["100%", 36],
+      size: ["100%", 34],
       orientation: "horizontal",
       controls: [
         {
           panel_name: {
             type: "panel",
-            size: [36, "100%c"],
+            size: [34, "100%c"],
             bindings: [
               {
                 binding_type: "view",
@@ -1301,7 +1055,7 @@ function generateBedrockPacks() {
                   type: "image",
                   layer: 2,
                   size: [32, 32],
-                  offset: [0, 2],
+                  offset: [0, 1],
                   bindings: [
                     { binding_name: "#form_button_texture", binding_name_override: "#texture", binding_type: "collection", binding_collection_name: "form_buttons" },
                     { binding_name: "#form_button_texture_file_system", binding_name_override: "#texture_file_system", binding_type: "collection", binding_collection_name: "form_buttons" },
@@ -1326,12 +1080,12 @@ function generateBedrockPacks() {
             "$pressed_button_name": "button.form_button_click",
             "anchor_from": "top_left",
             "anchor_to": "top_left",
-            "size": ["fill", 36],
+            "size": ["fill", 34],
             "$button_text": "#form_button_text",
-            "$button_font_scale_factor": 1.25,
+            "$button_font_scale_factor": 1.18,
             "$button_text_binding_type": "collection",
             "$button_text_grid_collection_name": "form_buttons",
-            "$button_text_max_size": ["100% - 12px", 28],
+            "$button_text_max_size": ["100% - 8px", 24],
             "bindings": [{ binding_type: "collection_details", binding_collection_name: "form_buttons" }]
           }
         }
@@ -1351,10 +1105,10 @@ function generateBedrockPacks() {
             "$pressed_button_name": "button.submit_custom_form",
             "anchor_from": "top_left",
             "anchor_to": "top_left",
-            "size": ["100%", 36],
+            "size": ["100%", 34],
             "$button_text": "#submit_text",
-            "$button_font_scale_factor": 1.25,
-            "$button_text_max_size": ["100% - 12px", 28],
+            "$button_font_scale_factor": 1.18,
+            "$button_text_max_size": ["100% - 8px", 24],
             "$button_text_binding_type": "global",
             "$button_binding_condition": "once",
             "bindings": [{ binding_name: "#submit_button_visible", binding_name_override: "#visible" }]
@@ -1432,10 +1186,10 @@ function generateBedrockPacks() {
   const bpManifest = {
     format_version: 2,
     header: {
-      name: "OmniHUD Studio v5.3 - Command, PvP Kit, bat, radarplayyer & House",
+      name: "OmniHUD Studio v5.4 - Command, PvP Kit, bat, radarplayyer & House",
       description: "Horizon 100+ FPS Controller, Live Theme/Lang/Font Menu, Free-Move No-Drop, bat 3D 1-Hit Kill, radarplayyer 5s Bomb & Stocked House.",
       uuid: BP_HEADER_UUID,
-      version: [5, 3, 0],
+      version: [5, 4, 0],
       min_engine_version: [1, 21, 90]
     },
     modules: [
@@ -1445,13 +1199,13 @@ function generateBedrockPacks() {
     dependencies: [
       { module_name: "@minecraft/server", version: "2.0.0" },
       { module_name: "@minecraft/server-ui", version: "2.0.0" },
-      { uuid: RP_HEADER_UUID, version: [5, 3, 0] }
+      { uuid: RP_HEADER_UUID, version: [5, 4, 0] }
     ]
   };
   writeUtf8NoBom(path.join(BP_DIR, "manifest.json"), bpManifest);
 
   const batItemDef = {
-    format_version: "1.21.10",
+    format_version: "1.21.90",
     "minecraft:item": {
       description: {
         identifier: "omnihud:bat",
@@ -1463,14 +1217,15 @@ function generateBedrockPacks() {
         "minecraft:hand_equipped": true,
         "minecraft:display_name": {
           value: "§6bat"
-        }
+        },
+        "omnihud:bat_component": {}
       }
     }
   };
   writeUtf8NoBom(path.join(BP_DIR, "items", "bat.json"), batItemDef);
 
   const radarItemDef = {
-    format_version: "1.21.10",
+    format_version: "1.21.90",
     "minecraft:item": {
       description: {
         identifier: "omnihud:radarplayyer",
@@ -1479,16 +1234,18 @@ function generateBedrockPacks() {
       components: {
         "minecraft:icon": "radarplayyer",
         "minecraft:max_stack_size": 64,
+        "minecraft:interact_button": true,
         "minecraft:display_name": {
           value: "§eradarplayyer"
-        }
+        },
+        "omnihud:radar_component": {}
       }
     }
   };
   writeUtf8NoBom(path.join(BP_DIR, "items", "radarplayyer.json"), radarItemDef);
 
   writeUtf8NoBom(path.join(BP_DIR, "items", "omnihud_tuner.json"), {
-    format_version: "1.21.10",
+    format_version: "1.21.90",
     "minecraft:item": {
       description: {
         identifier: "omnihud:tuner",
@@ -1497,9 +1254,11 @@ function generateBedrockPacks() {
       components: {
         "minecraft:icon": "omnihud_tuner",
         "minecraft:max_stack_size": 1,
+        "minecraft:interact_button": true,
         "minecraft:display_name": {
           value: "§bเมนูคำสั่ง & ตั้งค่า OmniHUD"
-        }
+        },
+        "omnihud:tuner_component": {}
       }
     }
   });
@@ -1556,10 +1315,10 @@ function generateBedrockPacks() {
       name: "bat & radarplayyer 3D Weapons (Blender Edition)",
       description: "Standalone Blender 3D bat (1-hit Slow+Fire+Lightning Kill) & radarplayyer (5s small-crater bomb).",
       uuid: SB_RP_HEADER_UUID,
-      version: [5, 3, 0],
+      version: [5, 4, 0],
       min_engine_version: [1, 20, 0]
     },
-    modules: [{ type: "resources", uuid: SB_RP_MODULE_UUID, version: [5, 3, 0] }]
+    modules: [{ type: "resources", uuid: SB_RP_MODULE_UUID, version: [5, 4, 0] }]
   });
   writeUtf8NoBom(path.join(sbBp, "manifest.json"), {
     format_version: 2,
@@ -1567,7 +1326,7 @@ function generateBedrockPacks() {
       name: "bat & radarplayyer 3D - Behavior",
       description: "Standalone bat (1-hit Slow+Fire+Lightning Kill) + radarplayyer (5s bomb).",
       uuid: SB_BP_HEADER_UUID,
-      version: [5, 3, 0],
+      version: [5, 4, 0],
       min_engine_version: [1, 21, 90]
     },
     modules: [
@@ -1576,7 +1335,7 @@ function generateBedrockPacks() {
     ],
     dependencies: [
       { module_name: "@minecraft/server", version: "2.0.0" },
-      { uuid: SB_RP_HEADER_UUID, version: [5, 3, 0] }
+      { uuid: SB_RP_HEADER_UUID, version: [5, 4, 0] }
     ]
   });
   writeUtf8NoBom(path.join(sbBp, "items", "bat.json"), batItemDef);
@@ -1585,6 +1344,22 @@ function generateBedrockPacks() {
 
 const MARKED_TARGETS = new Set();
 const RADAR_CD = new Map();
+
+system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
+  itemComponentRegistry.registerCustomComponent("omnihud:radar_component", {
+    onUse(ev) {
+      if (ev.source) system.run(() => triggerRadarPlayyer(ev.source));
+    },
+    onUseOn(ev) {
+      if (ev.source) system.run(() => triggerRadarPlayyer(ev.source));
+    }
+  });
+  itemComponentRegistry.registerCustomComponent("omnihud:bat_component", {
+    onHitEntity(ev) {
+      if (ev.hitEntity) triggerBatCombo(ev.hitEntity, ev.attackingEntity);
+    }
+  });
+});
 
 function triggerBatCombo(target, attacker) {
   if (!target) return;
@@ -1757,26 +1532,21 @@ function tr(player, th, en) {
   return getLang(player) === "en" ? en : th;
 }
 
+const THEME_COLORS = ["", "§b§l", "§f§l", "§c§l", "§6§l", "§d§l", "§a§l"];
+
 function fmtTitle(player, text) {
   const thIdx = getThemeIdx();
-  const xl = getFontMode(player) === "xl" ? "§x§r" : "";
-  return \`§\${thIdx}§r\${xl}\${text}\`;
+  const c = THEME_COLORS[thIdx] || "§b§l";
+  return \`\${c}\${text}\`;
 }
 
-function syncLiveHudTheme(themeIdx) {
-  try {
-    const sb = world.scoreboard;
-    if (!sb) return;
-    const cur = sb.getObjectiveAtDisplaySlot(DisplaySlotId.Sidebar);
-    if (cur && cur.objective && cur.objective.id !== "omnihud_ui") {
-      return;
-    }
-    try {
-      if (sb.getObjective("omnihud_ui")) sb.removeObjective("omnihud_ui");
-    } catch {}
-    const obj = sb.addObjective("omnihud_ui", \`§o§h§\${themeIdx}\`);
-    sb.setObjectiveAtDisplaySlot(DisplaySlotId.Sidebar, { objective: obj });
-  } catch {}
+async function showFormSafe(player, form, retries = 8) {
+  const res = await showFormSafe(player, form);
+  if (res && res.canceled && res.cancelationReason === "UserBusy" && retries > 0) {
+    await new Promise((resolve) => system.runTimeout(resolve, 3));
+    return showFormSafe(player, form, retries - 1);
+  }
+  return res;
 }
 
 function prepareStack(stack, keepSafe, player = null) {
@@ -2138,7 +1908,7 @@ async function openMainMenu(player) {
     .button(tr(player, "8. วางลิงก์เพลง YouTube & เพลงในเกม", "8. YouTube Music URL & Audio"))
     .button(tr(player, "9. สร้างบ้านพร้อมเตียง/เสบียง/อาวุธตรงหน้า", "9. Build Stocked House (Bed + Chests + Gear)"));
 
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   if (res.selection === 0) await openLanguageAndFontMenu(player);
   else if (res.selection === 1) await openLiveThemeMenu(player);
@@ -2167,7 +1937,7 @@ async function openLanguageAndFontMenu(player) {
     .button((curFont === "xl" ? "* " : "") + tr(player, "ขนาดตัวอักษร: ใหญ่มาก (Extra Large)", "Text Size: Extra Large (XL)"))
     .button(tr(player, "< กลับเมนูหลัก", "< Back"));
 
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled || res.selection === 4) {
     if (!res.canceled) await openMainMenu(player);
     return;
@@ -2203,14 +1973,13 @@ async function openLiveThemeMenu(player) {
   }
   form.button(tr(player, "< กลับเมนูหลัก", "< Back"));
 
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled || res.selection === 6) {
     if (!res.canceled) await openMainMenu(player);
     return;
   }
   const picked = res.selection + 1;
   world.setDynamicProperty(THEME_WORLD_PROP, picked);
-  syncLiveHudTheme(picked);
   try { player.playSound("random.click", { pitch: 1.25, volume: 0.7 }); } catch {}
   player.sendMessage(tr(player, \`§b[OmniHUD] เปลี่ยนธีมเป็น \${THEME_NAMES[picked]} แล้ว!\`, \`§b[OmniHUD] Switched theme to \${THEME_NAMES[picked]}!\`));
   await openMainMenu(player);
@@ -2238,7 +2007,7 @@ async function openTimeAndModeMenu(player) {
     .title(fmtTitle(player, tr(player, "เวลา / โหมดเกม / กฎเกม", "Time / Mode / Rules")))
     .body(tr(player, "กดปุ่มเพื่อรันคำสั่งทันที:", "Tap any action:"));
   for (const [label] of actions) form.button(label);
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   const cmd = actions[res.selection]?.[1];
   if (cmd) runCmd(player, cmd);
@@ -2266,7 +2035,7 @@ async function openSummonMenu(player) {
     .title(fmtTitle(player, tr(player, "เสกม็อบ /summon", "Summon Entities")))
     .body(tr(player, "เลือกม็อบที่ต้องการเสกตรงหน้า:", "Select entity to summon:"));
   for (const [label] of mobs) form.button(label);
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   if (res.selection === 0) {
     const customForm = new ModalFormData()
@@ -2274,7 +2043,7 @@ async function openSummonMenu(player) {
       .textField(tr(player, "ชื่อม็อบ / Entity ID", "Entity ID"), "iron_golem")
       .slider(tr(player, "จำนวนที่เสก", "Count"), 1, 20, { defaultValue: 1, valueStep: 1 })
       .textField(tr(player, "พิกัด X Y Z", "Coordinates X Y Z"), "~ ~ ~2");
-    const cRes = await customForm.show(player);
+    const cRes = await showFormSafe(player, customForm);
     if (cRes.canceled) return;
     const entityId = String(cRes.formValues[0] || "").trim() || "iron_golem";
     const count = Math.max(1, Math.min(20, Number(cRes.formValues[1] || 1)));
@@ -2309,7 +2078,7 @@ async function openGearMenu(player) {
     .button("Enchant: Mending 1")
     .button("Enchant: Efficiency 5");
 
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   if (res.selection === 0) {
     const next = !lockKit;
@@ -2333,7 +2102,7 @@ async function openGearMenu(player) {
       .dropdown(tr(player, "เลือกไอเทมยอดนิยม:", "Popular Items:"), items, { defaultValueIndex: 0 })
       .textField(tr(player, "หรือพิมพ์ Item ID เอง:", "Or custom Item ID:"), "netherite_sword")
       .slider(tr(player, "จำนวนที่เสก:", "Count:"), 1, 64, { defaultValue: 16, valueStep: 1 });
-    const gRes = await gf.show(player);
+    const gRes = await showFormSafe(player, gf);
     if (gRes.canceled) return;
     const picked = items[Number(gRes.formValues[0] || 0)];
     const customId = String(gRes.formValues[1] || "").trim();
@@ -2372,7 +2141,7 @@ async function openWorldUtilityMenu(player) {
     .title(fmtTitle(player, tr(player, "วาร์ป / บัฟยา / จัดการโลก", "World & Effect Tools")))
     .body(tr(player, "เลือกคำสั่งที่ต้องการ:", "Choose a command:"));
   for (const [label] of cmds) form.button(label);
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   const list = cmds[res.selection]?.[1];
   if (list) for (const c of list) runCmd(player, c);
@@ -2403,7 +2172,7 @@ async function openCustomCommandMenu(player) {
     .title(fmtTitle(player, tr(player, "รันคำสั่ง Minecraft ทุกคำสั่ง", "Run Any Minecraft Command")))
     .dropdown(tr(player, "แม่แบบคำสั่งด่วน:", "Quick Template:"), templates, { defaultValueIndex: 0 })
     .textField(tr(player, "พิมพ์คำสั่ง (ไม่ต้องใส่ / ก็ได้):", "Command:"), "/summon wither ~ ~ ~5");
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   const tmpl = res.formValues[0] > 0 ? templates[res.formValues[0]] : "";
   const typed = String(res.formValues[1] || "").trim();
@@ -2411,21 +2180,71 @@ async function openCustomCommandMenu(player) {
   if (cmd) runCmd(player, cmd);
 }
 
+function playBedrockMusicChoice(player, choiceIdx) {
+  try { player.runCommand("music stop 0"); } catch {}
+  try { player.runCommand("stopsound @s"); } catch {}
+  if (choiceIdx === 1) {
+    try { player.runCommand("music play record.creator 1.0 1 loop"); } catch {}
+    try { player.playSound("omnihud.music.track1", { volume: 1.0, pitch: 1.0 }); } catch {}
+  } else if (choiceIdx === 2) {
+    try { player.runCommand("music play record.pigstep 1.0 1 loop"); } catch {}
+  } else if (choiceIdx === 3) {
+    try { player.runCommand("music play record.otherside 1.0 1 loop"); } catch {}
+  } else if (choiceIdx === 4) {
+    try { player.runCommand("music play record.precipice 1.0 1 loop"); } catch {}
+  } else if (choiceIdx === 5) {
+    try { player.playSound("omnihud.music.track1", { volume: 1.0, pitch: 1.0 }); } catch {}
+  }
+}
+
 async function openMusicUrlModal(player) {
   const list = loadPlaylist(player);
   const curUrl = list[0]?.url || "https://www.youtube.com/watch?v=K4DyBUG242c";
+  const curTitle = String(player.getDynamicProperty(NOW_PLAYING_PROP) || list[0]?.name || "None");
+  const hub = new ActionFormData()
+    .title(fmtTitle(player, tr(player, "OmniHUD - เครื่องเล่นเพลง & ลิงก์ YouTube", "OmniHUD - Music Player")))
+    .body(tr(player, \`เพลงล่าสุด: \${curTitle}\\nลิงก์: \${curUrl}\`, \`Last Track: \${curTitle}\\nURL: \${curUrl}\`))
+    .button(tr(player, "> ใส่ลิงก์เพลง YouTube & กดเล่นทันที", "> Paste YouTube URL & Play Now"))
+    .button(tr(player, "> กดเล่นเพลงตอนนี้เลย (Creator Beat)", "> Play Music Now (Creator Beat)"))
+    .button(tr(player, "> เล่นเพลง Pigstep (PvP Beat)", "> Play Pigstep (PvP Beat)"))
+    .button(tr(player, "> เล่นเพลง Otherside", "> Play Otherside"))
+    .button(tr(player, "> เล่นเพลง Precipice", "> Play Precipice"))
+    .button(tr(player, "> เล่นเพลงจากแพ็ก .mcpack (Track 1)", "> Play Pack Track 1 (.mcpack)"))
+    .button(tr(player, "หยุดเล่นเพลงทั้งหมด (Stop)", "Stop All Music"))
+    .button(tr(player, "< กลับเมนูหลัก", "< Back"));
+
+  const pick = await showFormSafe(player, hub);
+  if (pick.canceled || pick.selection === 7) {
+    if (!pick.canceled) await openMainMenu(player);
+    return;
+  }
+  if (pick.selection >= 1 && pick.selection <= 5) {
+    playBedrockMusicChoice(player, pick.selection);
+    player.sendMessage(tr(player, "§a[OmniHUD Music] กำลังเล่นเพลงในเกมแล้ว!", "§a[OmniHUD Music] Playing music now!"));
+    return;
+  }
+  if (pick.selection === 6) {
+    playBedrockMusicChoice(player, 0);
+    player.setDynamicProperty(NOW_PLAYING_PROP, "");
+    player.sendMessage(tr(player, "§e[OmniHUD Music] หยุดเล่นเพลงแล้ว", "§e[OmniHUD Music] Stopped music"));
+    return;
+  }
+
   const form = new ModalFormData()
-    .title(fmtTitle(player, tr(player, "OmniHUD - ใส่ลิงก์เพลง YouTube", "OmniHUD - YouTube Music Link")))
+    .title(fmtTitle(player, tr(player, "ใส่ลิงก์เพลง YouTube & กดเล่น", "YouTube Music Link & Play")))
     .textField(tr(player, "ช่องวางลิงก์ YouTube:", "Paste YouTube URL:"), "https://www.youtube.com/watch?v=...", { defaultValue: curUrl })
     .textField(tr(player, "ชื่อเพลง:", "Track Name:"), "My Music Track")
-    .dropdown(tr(player, "การเล่นเพลง:", "Action:"), [
-      tr(player, "บันทึกลิงก์เพลงนี้", "Save Link to Playlist"),
-      tr(player, "เล่นเพลง Track 1 ในเกม", "Play Track 1"),
-      tr(player, "เล่นเพลง Track 2 ในเกม", "Play Track 2"),
-      tr(player, "หยุดเพลงทั้งหมด", "Stop All Music")
-    ], { defaultValueIndex: 0 });
+    .dropdown(tr(player, "เลือกเสียงเพลงที่จะเล่น:", "Music Track:"), [
+      tr(player, "> เล่นเพลงทันที (Creator Beat)", "> Play Immediately (Creator Beat)"),
+      tr(player, "> เล่นเพลง Pigstep (PvP)", "> Play Pigstep (PvP)"),
+      tr(player, "> เล่นเพลง Otherside", "> Play Otherside"),
+      tr(player, "> เล่นเพลง Precipice", "> Play Precipice"),
+      tr(player, "> เล่นเพลงจากแพ็ก .mcpack", "> Play Pack Track 1"),
+      tr(player, "หยุดเพลง", "Stop Music")
+    ], { defaultValueIndex: 0 })
+    .submitButton(tr(player, "> กดเล่นเพลงทันที", "> Play Music Now"));
 
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   const url = String(res.formValues[0] || "").trim();
   const title = String(res.formValues[1] || "").trim() || url || "YouTube Track";
@@ -2435,26 +2254,60 @@ async function openMusicUrlModal(player) {
     list.unshift({ name: title, url });
     savePlaylist(player, list);
     player.setDynamicProperty(NOW_PLAYING_PROP, title);
-    player.sendMessage(tr(player, \`§b[OmniHUD Music] บันทึกลิงก์เพลงแล้ว: \${title}\`, \`§b[OmniHUD Music] Saved track: \${title}\`));
   }
-  if (mode === 1 || mode === 2) {
-    try {
-      player.runCommand("stopsound @s");
-      player.playSound(\`omnihud.music.track\${mode}\`, { volume: 1.0, pitch: 1.0 });
-      player.sendMessage(\`§a[OmniHUD Music] Playing Track \${mode}\`);
-    } catch {}
-  } else if (mode === 3) {
-    try { player.runCommand("stopsound @s"); } catch {}
+  if (mode === 5) {
+    playBedrockMusicChoice(player, 0);
     player.setDynamicProperty(NOW_PLAYING_PROP, "");
+  } else {
+    playBedrockMusicChoice(player, mode + 1);
+    player.sendMessage(tr(player, \`§a[OmniHUD Music] บันทึก & กำลังเล่นเพลง: \${title}\`, \`§a[OmniHUD Music] Saved & Playing: \${title}\`));
   }
 }
+
+const MENU_OPEN_CD = new Map();
+
+function triggerOpenMenu(player) {
+  if (!player) return;
+  const now = system.currentTick;
+  const prev = MENU_OPEN_CD.get(player.id) || 0;
+  if (now - prev < 6) return;
+  MENU_OPEN_CD.set(player.id, now);
+  system.run(() => openMainMenu(player));
+}
+
+system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
+  itemComponentRegistry.registerCustomComponent("omnihud:tuner_component", {
+    onUse(ev) {
+      if (ev.source) triggerOpenMenu(ev.source);
+    },
+    onUseOn(ev) {
+      if (ev.source) triggerOpenMenu(ev.source);
+    }
+  });
+  itemComponentRegistry.registerCustomComponent("omnihud:radar_component", {
+    onUse(ev) {
+      if (ev.source) system.run(() => triggerRadarPlayyer(ev.source));
+    },
+    onUseOn(ev) {
+      if (ev.source) system.run(() => triggerRadarPlayyer(ev.source));
+    }
+  });
+  itemComponentRegistry.registerCustomComponent("omnihud:bat_component", {
+    onHitEntity(ev) {
+      if (ev.hitEntity) applyBatLethalCombo(ev.hitEntity, ev.attackingEntity);
+    }
+  });
+});
 
 world.afterEvents.playerSpawn.subscribe((ev) => {
   if (!ev.initialSpawn || !ev.player) return;
   const player = ev.player;
   system.runTimeout(() => {
+    try {
+      const ok = typeof player.isValid === "function" ? player.isValid() : player.isValid;
+      if (!ok) return;
+    } catch { return; }
     applySafeWorldRules();
-    syncLiveHudTheme(getThemeIdx());
     if (IS_PREBUILT_CREATIVE_WORLD) {
       try { player.setGameMode(GameMode.creative); } catch {}
       try {
@@ -2470,21 +2323,34 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
     }
     if (!getBoolWorldProp(HOUSE_BUILT_WORLD_PROP, false)) {
       world.setDynamicProperty(HOUSE_BUILT_WORLD_PROP, true);
-      buildStockedHouse(player);
+      system.runTimeout(() => buildStockedHouse(player), 20);
     }
-  }, 12);
+  }, 30);
 });
 
 world.afterEvents.itemUse.subscribe((ev) => {
   const { source: player, itemStack } = ev;
   if (!player || !itemStack) return;
   const id = itemStack.typeId;
-  if (id === "omnihud:tuner" || (player.isSneaking && (id === "minecraft:compass" || id === "minecraft:clock"))) {
-    system.run(() => openMainMenu(player));
+  if (id === "omnihud:tuner" || (player.isSneaking && (id === "minecraft:compass" || id === "minecraft:clock" || id === "minecraft:nether_star"))) {
+    triggerOpenMenu(player);
   } else if (id === "omnihud:radarplayyer") {
     system.run(() => triggerRadarPlayyer(player));
   }
 });
+
+if (world.afterEvents.itemUseOn) {
+  world.afterEvents.itemUseOn.subscribe((ev) => {
+    const { source: player, itemStack } = ev;
+    if (!player || !itemStack) return;
+    const id = itemStack.typeId;
+    if (id === "omnihud:tuner") {
+      triggerOpenMenu(player);
+    } else if (id === "omnihud:radarplayyer") {
+      system.run(() => triggerRadarPlayyer(player));
+    }
+  });
+}
 
 if (world.afterEvents.entityItemDrop) {
   world.afterEvents.entityItemDrop.subscribe((ev) => {

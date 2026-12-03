@@ -7,6 +7,7 @@ import com.omnihud.input.VirtualButtonManager;
 import com.omnihud.screen.OmniHudMainScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -53,7 +54,8 @@ public abstract class KeyboardMouseMixin {
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void omnihud$openMenuWithSettingsItem(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
-        if (mc.player != null && (PvpKitHelper.isOmniHudMenuItem(mc.player.getMainHandItem()) || PvpKitHelper.isOmniHudMenuItem(mc.player.getOffhandItem()))) {
+        if (mc.player != null && (mc.player.getMainHandItem().is(Items.NETHER_STAR) || PvpKitHelper.isOmniHudMenuItem(mc.player.getOffhandItem()))) {
+            while (mc.options.keyUse.consumeClick()) {}
             VirtualButtonManager.releaseAll(mc);
             mc.setScreen(new OmniHudMainScreen(null));
             ci.cancel();

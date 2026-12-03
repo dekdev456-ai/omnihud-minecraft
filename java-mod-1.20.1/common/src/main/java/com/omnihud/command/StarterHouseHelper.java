@@ -14,20 +14,28 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Builds a complete Oak & Stone Brick starter/PvP base (9x9x6) with Bed, Storage Chests,
  * Food & Supplies Chest, Weapons Chest (including bat & radarplayyer), and Workstations (1.20.1).
  */
 public final class StarterHouseHelper {
+    private static final Set<String> BUILT_WORLDS = ConcurrentHashMap.newKeySet();
+
     private StarterHouseHelper() {}
 
     public static void ensureWorldHouseOnce(ServerLevel level, ServerPlayer player) {
         if (level == null || player == null) return;
+        String key = level.dimension().location() + "@" + level.getSeed();
+        if (!BUILT_WORLDS.add(key)) return;
         BlockPos origin = player.blockPosition();
-        for (int dx = -24; dx <= 24; dx += 2) {
-            for (int dz = -24; dz <= 24; dz += 2) {
-                for (int dy = -6; dy <= 6; dy++) {
+        for (int dx = -16; dx <= 16; dx += 4) {
+            for (int dz = -16; dz <= 16; dz += 4) {
+                for (int dy = -6; dy <= 6; dy += 2) {
                     BlockPos probe = origin.offset(dx, dy, dz);
+                    if (!level.hasChunkAt(probe)) continue;
                     if (level.getBlockState(probe).is(Blocks.CHISELED_STONE_BRICKS)) {
                         return;
                     }

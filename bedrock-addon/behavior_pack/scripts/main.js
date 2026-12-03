@@ -58,26 +58,21 @@ function tr(player, th, en) {
   return getLang(player) === "en" ? en : th;
 }
 
+const THEME_COLORS = ["", "§b§l", "§f§l", "§c§l", "§6§l", "§d§l", "§a§l"];
+
 function fmtTitle(player, text) {
   const thIdx = getThemeIdx();
-  const xl = getFontMode(player) === "xl" ? "§x§r" : "";
-  return `§${thIdx}§r${xl}${text}`;
+  const c = THEME_COLORS[thIdx] || "§b§l";
+  return `${c}${text}`;
 }
 
-function syncLiveHudTheme(themeIdx) {
-  try {
-    const sb = world.scoreboard;
-    if (!sb) return;
-    const cur = sb.getObjectiveAtDisplaySlot(DisplaySlotId.Sidebar);
-    if (cur && cur.objective && cur.objective.id !== "omnihud_ui") {
-      return;
-    }
-    try {
-      if (sb.getObjective("omnihud_ui")) sb.removeObjective("omnihud_ui");
-    } catch {}
-    const obj = sb.addObjective("omnihud_ui", `§o§h§${themeIdx}`);
-    sb.setObjectiveAtDisplaySlot(DisplaySlotId.Sidebar, { objective: obj });
-  } catch {}
+async function showFormSafe(player, form, retries = 8) {
+  const res = await showFormSafe(player, form);
+  if (res && res.canceled && res.cancelationReason === "UserBusy" && retries > 0) {
+    await new Promise((resolve) => system.runTimeout(resolve, 3));
+    return showFormSafe(player, form, retries - 1);
+  }
+  return res;
 }
 
 function prepareStack(stack, keepSafe, player = null) {
@@ -439,7 +434,7 @@ async function openMainMenu(player) {
     .button(tr(player, "8. วางลิงก์เพลง YouTube & เพลงในเกม", "8. YouTube Music URL & Audio"))
     .button(tr(player, "9. สร้างบ้านพร้อมเตียง/เสบียง/อาวุธตรงหน้า", "9. Build Stocked House (Bed + Chests + Gear)"));
 
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   if (res.selection === 0) await openLanguageAndFontMenu(player);
   else if (res.selection === 1) await openLiveThemeMenu(player);
@@ -468,7 +463,7 @@ async function openLanguageAndFontMenu(player) {
     .button((curFont === "xl" ? "* " : "") + tr(player, "ขนาดตัวอักษร: ใหญ่มาก (Extra Large)", "Text Size: Extra Large (XL)"))
     .button(tr(player, "< กลับเมนูหลัก", "< Back"));
 
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled || res.selection === 4) {
     if (!res.canceled) await openMainMenu(player);
     return;
@@ -504,14 +499,13 @@ async function openLiveThemeMenu(player) {
   }
   form.button(tr(player, "< กลับเมนูหลัก", "< Back"));
 
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled || res.selection === 6) {
     if (!res.canceled) await openMainMenu(player);
     return;
   }
   const picked = res.selection + 1;
   world.setDynamicProperty(THEME_WORLD_PROP, picked);
-  syncLiveHudTheme(picked);
   try { player.playSound("random.click", { pitch: 1.25, volume: 0.7 }); } catch {}
   player.sendMessage(tr(player, `§b[OmniHUD] เปลี่ยนธีมเป็น ${THEME_NAMES[picked]} แล้ว!`, `§b[OmniHUD] Switched theme to ${THEME_NAMES[picked]}!`));
   await openMainMenu(player);
@@ -539,7 +533,7 @@ async function openTimeAndModeMenu(player) {
     .title(fmtTitle(player, tr(player, "เวลา / โหมดเกม / กฎเกม", "Time / Mode / Rules")))
     .body(tr(player, "กดปุ่มเพื่อรันคำสั่งทันที:", "Tap any action:"));
   for (const [label] of actions) form.button(label);
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   const cmd = actions[res.selection]?.[1];
   if (cmd) runCmd(player, cmd);
@@ -567,7 +561,7 @@ async function openSummonMenu(player) {
     .title(fmtTitle(player, tr(player, "เสกม็อบ /summon", "Summon Entities")))
     .body(tr(player, "เลือกม็อบที่ต้องการเสกตรงหน้า:", "Select entity to summon:"));
   for (const [label] of mobs) form.button(label);
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   if (res.selection === 0) {
     const customForm = new ModalFormData()
@@ -575,7 +569,7 @@ async function openSummonMenu(player) {
       .textField(tr(player, "ชื่อม็อบ / Entity ID", "Entity ID"), "iron_golem")
       .slider(tr(player, "จำนวนที่เสก", "Count"), 1, 20, { defaultValue: 1, valueStep: 1 })
       .textField(tr(player, "พิกัด X Y Z", "Coordinates X Y Z"), "~ ~ ~2");
-    const cRes = await customForm.show(player);
+    const cRes = await showFormSafe(player, customForm);
     if (cRes.canceled) return;
     const entityId = String(cRes.formValues[0] || "").trim() || "iron_golem";
     const count = Math.max(1, Math.min(20, Number(cRes.formValues[1] || 1)));
@@ -610,7 +604,7 @@ async function openGearMenu(player) {
     .button("Enchant: Mending 1")
     .button("Enchant: Efficiency 5");
 
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   if (res.selection === 0) {
     const next = !lockKit;
@@ -634,7 +628,7 @@ async function openGearMenu(player) {
       .dropdown(tr(player, "เลือกไอเทมยอดนิยม:", "Popular Items:"), items, { defaultValueIndex: 0 })
       .textField(tr(player, "หรือพิมพ์ Item ID เอง:", "Or custom Item ID:"), "netherite_sword")
       .slider(tr(player, "จำนวนที่เสก:", "Count:"), 1, 64, { defaultValue: 16, valueStep: 1 });
-    const gRes = await gf.show(player);
+    const gRes = await showFormSafe(player, gf);
     if (gRes.canceled) return;
     const picked = items[Number(gRes.formValues[0] || 0)];
     const customId = String(gRes.formValues[1] || "").trim();
@@ -673,7 +667,7 @@ async function openWorldUtilityMenu(player) {
     .title(fmtTitle(player, tr(player, "วาร์ป / บัฟยา / จัดการโลก", "World & Effect Tools")))
     .body(tr(player, "เลือกคำสั่งที่ต้องการ:", "Choose a command:"));
   for (const [label] of cmds) form.button(label);
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   const list = cmds[res.selection]?.[1];
   if (list) for (const c of list) runCmd(player, c);
@@ -704,7 +698,7 @@ async function openCustomCommandMenu(player) {
     .title(fmtTitle(player, tr(player, "รันคำสั่ง Minecraft ทุกคำสั่ง", "Run Any Minecraft Command")))
     .dropdown(tr(player, "แม่แบบคำสั่งด่วน:", "Quick Template:"), templates, { defaultValueIndex: 0 })
     .textField(tr(player, "พิมพ์คำสั่ง (ไม่ต้องใส่ / ก็ได้):", "Command:"), "/summon wither ~ ~ ~5");
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   const tmpl = res.formValues[0] > 0 ? templates[res.formValues[0]] : "";
   const typed = String(res.formValues[1] || "").trim();
@@ -712,21 +706,71 @@ async function openCustomCommandMenu(player) {
   if (cmd) runCmd(player, cmd);
 }
 
+function playBedrockMusicChoice(player, choiceIdx) {
+  try { player.runCommand("music stop 0"); } catch {}
+  try { player.runCommand("stopsound @s"); } catch {}
+  if (choiceIdx === 1) {
+    try { player.runCommand("music play record.creator 1.0 1 loop"); } catch {}
+    try { player.playSound("omnihud.music.track1", { volume: 1.0, pitch: 1.0 }); } catch {}
+  } else if (choiceIdx === 2) {
+    try { player.runCommand("music play record.pigstep 1.0 1 loop"); } catch {}
+  } else if (choiceIdx === 3) {
+    try { player.runCommand("music play record.otherside 1.0 1 loop"); } catch {}
+  } else if (choiceIdx === 4) {
+    try { player.runCommand("music play record.precipice 1.0 1 loop"); } catch {}
+  } else if (choiceIdx === 5) {
+    try { player.playSound("omnihud.music.track1", { volume: 1.0, pitch: 1.0 }); } catch {}
+  }
+}
+
 async function openMusicUrlModal(player) {
   const list = loadPlaylist(player);
   const curUrl = list[0]?.url || "https://www.youtube.com/watch?v=K4DyBUG242c";
+  const curTitle = String(player.getDynamicProperty(NOW_PLAYING_PROP) || list[0]?.name || "None");
+  const hub = new ActionFormData()
+    .title(fmtTitle(player, tr(player, "OmniHUD - เครื่องเล่นเพลง & ลิงก์ YouTube", "OmniHUD - Music Player")))
+    .body(tr(player, `เพลงล่าสุด: ${curTitle}\nลิงก์: ${curUrl}`, `Last Track: ${curTitle}\nURL: ${curUrl}`))
+    .button(tr(player, "> ใส่ลิงก์เพลง YouTube & กดเล่นทันที", "> Paste YouTube URL & Play Now"))
+    .button(tr(player, "> กดเล่นเพลงตอนนี้เลย (Creator Beat)", "> Play Music Now (Creator Beat)"))
+    .button(tr(player, "> เล่นเพลง Pigstep (PvP Beat)", "> Play Pigstep (PvP Beat)"))
+    .button(tr(player, "> เล่นเพลง Otherside", "> Play Otherside"))
+    .button(tr(player, "> เล่นเพลง Precipice", "> Play Precipice"))
+    .button(tr(player, "> เล่นเพลงจากแพ็ก .mcpack (Track 1)", "> Play Pack Track 1 (.mcpack)"))
+    .button(tr(player, "หยุดเล่นเพลงทั้งหมด (Stop)", "Stop All Music"))
+    .button(tr(player, "< กลับเมนูหลัก", "< Back"));
+
+  const pick = await showFormSafe(player, hub);
+  if (pick.canceled || pick.selection === 7) {
+    if (!pick.canceled) await openMainMenu(player);
+    return;
+  }
+  if (pick.selection >= 1 && pick.selection <= 5) {
+    playBedrockMusicChoice(player, pick.selection);
+    player.sendMessage(tr(player, "§a[OmniHUD Music] กำลังเล่นเพลงในเกมแล้ว!", "§a[OmniHUD Music] Playing music now!"));
+    return;
+  }
+  if (pick.selection === 6) {
+    playBedrockMusicChoice(player, 0);
+    player.setDynamicProperty(NOW_PLAYING_PROP, "");
+    player.sendMessage(tr(player, "§e[OmniHUD Music] หยุดเล่นเพลงแล้ว", "§e[OmniHUD Music] Stopped music"));
+    return;
+  }
+
   const form = new ModalFormData()
-    .title(fmtTitle(player, tr(player, "OmniHUD - ใส่ลิงก์เพลง YouTube", "OmniHUD - YouTube Music Link")))
+    .title(fmtTitle(player, tr(player, "ใส่ลิงก์เพลง YouTube & กดเล่น", "YouTube Music Link & Play")))
     .textField(tr(player, "ช่องวางลิงก์ YouTube:", "Paste YouTube URL:"), "https://www.youtube.com/watch?v=...", { defaultValue: curUrl })
     .textField(tr(player, "ชื่อเพลง:", "Track Name:"), "My Music Track")
-    .dropdown(tr(player, "การเล่นเพลง:", "Action:"), [
-      tr(player, "บันทึกลิงก์เพลงนี้", "Save Link to Playlist"),
-      tr(player, "เล่นเพลง Track 1 ในเกม", "Play Track 1"),
-      tr(player, "เล่นเพลง Track 2 ในเกม", "Play Track 2"),
-      tr(player, "หยุดเพลงทั้งหมด", "Stop All Music")
-    ], { defaultValueIndex: 0 });
+    .dropdown(tr(player, "เลือกเสียงเพลงที่จะเล่น:", "Music Track:"), [
+      tr(player, "> เล่นเพลงทันที (Creator Beat)", "> Play Immediately (Creator Beat)"),
+      tr(player, "> เล่นเพลง Pigstep (PvP)", "> Play Pigstep (PvP)"),
+      tr(player, "> เล่นเพลง Otherside", "> Play Otherside"),
+      tr(player, "> เล่นเพลง Precipice", "> Play Precipice"),
+      tr(player, "> เล่นเพลงจากแพ็ก .mcpack", "> Play Pack Track 1"),
+      tr(player, "หยุดเพลง", "Stop Music")
+    ], { defaultValueIndex: 0 })
+    .submitButton(tr(player, "> กดเล่นเพลงทันที", "> Play Music Now"));
 
-  const res = await form.show(player);
+  const res = await showFormSafe(player, form);
   if (res.canceled) return;
   const url = String(res.formValues[0] || "").trim();
   const title = String(res.formValues[1] || "").trim() || url || "YouTube Track";
@@ -736,26 +780,60 @@ async function openMusicUrlModal(player) {
     list.unshift({ name: title, url });
     savePlaylist(player, list);
     player.setDynamicProperty(NOW_PLAYING_PROP, title);
-    player.sendMessage(tr(player, `§b[OmniHUD Music] บันทึกลิงก์เพลงแล้ว: ${title}`, `§b[OmniHUD Music] Saved track: ${title}`));
   }
-  if (mode === 1 || mode === 2) {
-    try {
-      player.runCommand("stopsound @s");
-      player.playSound(`omnihud.music.track${mode}`, { volume: 1.0, pitch: 1.0 });
-      player.sendMessage(`§a[OmniHUD Music] Playing Track ${mode}`);
-    } catch {}
-  } else if (mode === 3) {
-    try { player.runCommand("stopsound @s"); } catch {}
+  if (mode === 5) {
+    playBedrockMusicChoice(player, 0);
     player.setDynamicProperty(NOW_PLAYING_PROP, "");
+  } else {
+    playBedrockMusicChoice(player, mode + 1);
+    player.sendMessage(tr(player, `§a[OmniHUD Music] บันทึก & กำลังเล่นเพลง: ${title}`, `§a[OmniHUD Music] Saved & Playing: ${title}`));
   }
 }
+
+const MENU_OPEN_CD = new Map();
+
+function triggerOpenMenu(player) {
+  if (!player) return;
+  const now = system.currentTick;
+  const prev = MENU_OPEN_CD.get(player.id) || 0;
+  if (now - prev < 6) return;
+  MENU_OPEN_CD.set(player.id, now);
+  system.run(() => openMainMenu(player));
+}
+
+system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
+  itemComponentRegistry.registerCustomComponent("omnihud:tuner_component", {
+    onUse(ev) {
+      if (ev.source) triggerOpenMenu(ev.source);
+    },
+    onUseOn(ev) {
+      if (ev.source) triggerOpenMenu(ev.source);
+    }
+  });
+  itemComponentRegistry.registerCustomComponent("omnihud:radar_component", {
+    onUse(ev) {
+      if (ev.source) system.run(() => triggerRadarPlayyer(ev.source));
+    },
+    onUseOn(ev) {
+      if (ev.source) system.run(() => triggerRadarPlayyer(ev.source));
+    }
+  });
+  itemComponentRegistry.registerCustomComponent("omnihud:bat_component", {
+    onHitEntity(ev) {
+      if (ev.hitEntity) applyBatLethalCombo(ev.hitEntity, ev.attackingEntity);
+    }
+  });
+});
 
 world.afterEvents.playerSpawn.subscribe((ev) => {
   if (!ev.initialSpawn || !ev.player) return;
   const player = ev.player;
   system.runTimeout(() => {
+    try {
+      const ok = typeof player.isValid === "function" ? player.isValid() : player.isValid;
+      if (!ok) return;
+    } catch { return; }
     applySafeWorldRules();
-    syncLiveHudTheme(getThemeIdx());
     if (IS_PREBUILT_CREATIVE_WORLD) {
       try { player.setGameMode(GameMode.creative); } catch {}
       try {
@@ -771,21 +849,34 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
     }
     if (!getBoolWorldProp(HOUSE_BUILT_WORLD_PROP, false)) {
       world.setDynamicProperty(HOUSE_BUILT_WORLD_PROP, true);
-      buildStockedHouse(player);
+      system.runTimeout(() => buildStockedHouse(player), 20);
     }
-  }, 12);
+  }, 30);
 });
 
 world.afterEvents.itemUse.subscribe((ev) => {
   const { source: player, itemStack } = ev;
   if (!player || !itemStack) return;
   const id = itemStack.typeId;
-  if (id === "omnihud:tuner" || (player.isSneaking && (id === "minecraft:compass" || id === "minecraft:clock"))) {
-    system.run(() => openMainMenu(player));
+  if (id === "omnihud:tuner" || (player.isSneaking && (id === "minecraft:compass" || id === "minecraft:clock" || id === "minecraft:nether_star"))) {
+    triggerOpenMenu(player);
   } else if (id === "omnihud:radarplayyer") {
     system.run(() => triggerRadarPlayyer(player));
   }
 });
+
+if (world.afterEvents.itemUseOn) {
+  world.afterEvents.itemUseOn.subscribe((ev) => {
+    const { source: player, itemStack } = ev;
+    if (!player || !itemStack) return;
+    const id = itemStack.typeId;
+    if (id === "omnihud:tuner") {
+      triggerOpenMenu(player);
+    } else if (id === "omnihud:radarplayyer") {
+      system.run(() => triggerRadarPlayyer(player));
+    }
+  });
+}
 
 if (world.afterEvents.entityItemDrop) {
   world.afterEvents.entityItemDrop.subscribe((ev) => {

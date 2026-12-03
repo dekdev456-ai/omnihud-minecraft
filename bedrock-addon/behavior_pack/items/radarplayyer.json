@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.10",
+  "format_version": "1.21.90",
   "minecraft:item": {
     "description": {
       "identifier": "omnihud:radarplayyer",
@@ -10,9 +10,11 @@
     "components": {
       "minecraft:icon": "radarplayyer",
       "minecraft:max_stack_size": 64,
+      "minecraft:interact_button": true,
       "minecraft:display_name": {
         "value": "§eradarplayyer"
-      }
+      },
+      "omnihud:radar_component": {}
     }
   }
 }

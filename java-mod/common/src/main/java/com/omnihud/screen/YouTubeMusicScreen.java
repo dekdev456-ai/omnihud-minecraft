@@ -41,7 +41,7 @@ public class YouTubeMusicScreen extends Screen {
         int y = panelY + 38;
 
         String prevText = this.urlBox != null ? this.urlBox.getValue() : player.getCurrentUrl();
-        this.urlBox = new EditBox(this.font, ix, y, iw - 114, 20, Component.literal("YouTube URL"));
+        this.urlBox = new EditBox(this.font, ix, y, iw - 166, 20, Component.literal("YouTube URL"));
         this.urlBox.setMaxLength(512);
         this.urlBox.setBordered(true);
         this.urlBox.setTextColor(0xFFFFFFFF);
@@ -52,6 +52,17 @@ public class YouTubeMusicScreen extends Screen {
         this.addRenderableWidget(this.urlBox);
         this.setInitialFocus(this.urlBox);
 
+        this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("> เล่น", "> Play")), b -> {
+            String url = this.urlBox.getValue().trim();
+            if (url.isEmpty() && !cfg.playlist.isEmpty()) {
+                url = cfg.playlist.get(0).url;
+                this.urlBox.setValue(url);
+            }
+            if (!url.isEmpty()) {
+                player.playUrl(url, null);
+            }
+        }).bounds(ix + iw - 162, y, 52, 20).build());
+
         this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("วางลิงก์", "Paste")), b -> {
             if (this.minecraft != null) {
                 String clip = this.minecraft.keyboardHandler.getClipboard();
@@ -59,7 +70,7 @@ public class YouTubeMusicScreen extends Screen {
                     this.urlBox.setValue(clip.trim());
                 }
             }
-        }).bounds(ix + iw - 110, y, 56, 20).build());
+        }).bounds(ix + iw - 108, y, 56, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("บันทึก", "Save")), b -> {
             String url = this.urlBox.getValue().trim();
@@ -145,7 +156,7 @@ public class YouTubeMusicScreen extends Screen {
         int ix = panelX + 14;
         int iw = panelW - 28;
         gg.drawString(this.font, cfg.tr("ช่องวางลิงก์ YouTube (คลิกแล้ว Ctrl+V หรือกด 'วางลิงก์'):", "Paste YouTube URL:"), ix, panelY + 26, 0xFF38BDF8, true);
-        ThemeRenderer.drawRectOutline(gg, ix - 1, panelY + 37, iw - 112, 22, 0xFF38BDF8);
+        ThemeRenderer.drawRectOutline(gg, ix - 1, panelY + 37, iw - 164, 22, 0xFF38BDF8);
 
         int stY = panelY + 108;
         ThemeRenderer.drawThemedPanel(gg, ix, stY, iw, 34, t, 0.88f, false);

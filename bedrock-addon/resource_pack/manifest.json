@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "OmniHUD Studio v5.3 (Horizon)",
+    "name": "OmniHUD Studio v5.4 (Horizon)",
     "description": "Horizon 100+ FPS Dark-Mode UI, Free-Move No-Drop Lock, Blender 3D bat + radarplayyer & Stocked House.",
-    "uuid": "c92d8f70-df07-4e50-a860-202605300001",
+    "uuid": "e43a9f80-fa18-4f60-b970-202605400001",
     "version": [
       5,
-      3,
+      4,
       0
     ],
     "min_engine_version": [
@@ -18,10 +18,10 @@
   "modules": [
     {
       "type": "resources",
-      "uuid": "c92d8f70-df07-4e50-a860-202605300002",
+      "uuid": "e43a9f80-fa18-4f60-b970-202605400002",
       "version": [
         5,
-        3,
+        4,
         0
       ]
     }

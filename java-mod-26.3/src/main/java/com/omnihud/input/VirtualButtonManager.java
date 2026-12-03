@@ -27,7 +27,7 @@ public final class VirtualButtonManager {
     }
 
     public static boolean handleMouseEvent(Minecraft mc, double guiMouseX, double guiMouseY, int mouseButton, int action) {
-        if (mc == null || mc.player == null || mc.gui.screen() != null || mouseButton != 0) {
+        if (mc == null || mc.player == null || mc.gui.screen() != null || mouseButton != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         if (mc.mouseHandler.isMouseGrabbed()) {

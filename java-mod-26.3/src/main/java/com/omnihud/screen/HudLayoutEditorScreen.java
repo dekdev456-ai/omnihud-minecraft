@@ -1,5 +1,6 @@
 package com.omnihud.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.omnihud.config.ElementTransform;
 import com.omnihud.config.HudElementId;
 import com.omnihud.config.HudPreset;
@@ -197,7 +198,7 @@ public class HudLayoutEditorScreen extends Screen {
         if (super.mouseClicked(event, isDoubleClick)) {
             return true;
         }
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             double mouseX = event.x();
             double mouseY = event.y();
             if (mouseX >= boxX && mouseX <= boxX + boxW && mouseY >= boxY && mouseY <= boxY + 20) {

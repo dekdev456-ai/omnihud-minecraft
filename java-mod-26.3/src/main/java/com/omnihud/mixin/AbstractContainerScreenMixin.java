@@ -1,5 +1,6 @@
 package com.omnihud.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.omnihud.command.PvpKitHelper;
 import com.omnihud.config.OmniHudConfig;
 import com.omnihud.screen.OmniHudMainScreen;
@@ -52,7 +53,7 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void omnihud$rightClickSettingsInInventory(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
-        if (event != null && event.button() == 1 && this.hoveredSlot != null && PvpKitHelper.isOmniHudMenuItem(this.hoveredSlot.getItem())) {
+        if (event != null && event.button() == InputConstants.MOUSE_BUTTON_RIGHT && this.hoveredSlot != null && PvpKitHelper.isOmniHudMenuItem(this.hoveredSlot.getItem())) {
             if (this.minecraft != null) {
                 this.minecraft.gui.setScreen(new OmniHudMainScreen(this));
                 cir.setReturnValue(true);
@@ -60,7 +61,7 @@ public abstract class AbstractContainerScreenMixin extends Screen {
         }
     }
 
-    @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true)
     private void omnihud$preventDropLockedItems(Slot slot, int slotId, int mouseButton, ContainerInput clickType, CallbackInfo ci) {
         OmniHudConfig cfg = OmniHudConfig.get();
         ItemStack carried = ((AbstractContainerScreen<?>) (Object) this).getMenu().getCarried();

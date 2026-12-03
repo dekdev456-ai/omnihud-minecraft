@@ -395,7 +395,7 @@ public class OmniHudMainScreen extends Screen {
     private void initMusicTab() {
         int y = 40;
         String initText = !savedUrlText.isEmpty() ? savedUrlText : player.getCurrentUrl();
-        this.musicUrlBox = new EditBox(this.font, this.contentX, y, this.contentW - 108, 20, Component.literal("YouTube URL"));
+        this.musicUrlBox = new EditBox(this.font, this.contentX, y, this.contentW - 156, 20, Component.literal("YouTube URL"));
         this.musicUrlBox.setMaxLength(512);
         this.musicUrlBox.setBordered(true);
         this.musicUrlBox.setTextColor(0xFFFFFFFF);
@@ -406,7 +406,26 @@ public class OmniHudMainScreen extends Screen {
         this.addRenderableWidget(this.musicUrlBox);
         this.setInitialFocus(this.musicUrlBox);
 
-        this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("วางลิงก์", "Paste")), b -> {
+        this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("> เล่น", "> Play")), b -> {
+            String url = this.musicUrlBox.getValue().trim();
+            if (url.isEmpty() && this.minecraft != null) {
+                String clip = this.minecraft.keyboardHandler.getClipboard();
+                if (clip != null && !clip.isBlank()) {
+                    url = clip.trim();
+                    this.musicUrlBox.setValue(url);
+                }
+            }
+            if (url.isEmpty() && !cfg.playlist.isEmpty()) {
+                url = cfg.playlist.get(0).url;
+                this.musicUrlBox.setValue(url);
+            }
+            if (!url.isEmpty()) {
+                this.savedUrlText = url;
+                player.playUrl(url, null);
+            }
+        }).bounds(this.contentX + this.contentW - 152, y, 52, 20).build());
+
+        this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("วาง", "Paste")), b -> {
             if (this.minecraft != null) {
                 String clip = this.minecraft.keyboardHandler.getClipboard();
                 if (clip != null && !clip.isBlank()) {
@@ -414,7 +433,7 @@ public class OmniHudMainScreen extends Screen {
                     this.savedUrlText = clip.trim();
                 }
             }
-        }).bounds(this.contentX + this.contentW - 104, y, 50, 20).build());
+        }).bounds(this.contentX + this.contentW - 98, y, 48, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal(cfg.tr("บันทึก", "Save")), b -> {
             String url = this.musicUrlBox.getValue().trim();
@@ -425,7 +444,7 @@ public class OmniHudMainScreen extends Screen {
                 cfg.save();
                 this.init();
             }
-        }).bounds(this.contentX + this.contentW - 50, y, 50, 20).build());
+        }).bounds(this.contentX + this.contentW - 48, y, 48, 20).build());
 
         int ctrlY = y + 25;
         int bw = (this.contentW - 12) / 4;
@@ -495,7 +514,7 @@ public class OmniHudMainScreen extends Screen {
         gg.fill(this.sideW, 0, this.sideW + 1, this.height, 0xFF283040);
 
         drawScaledText(gg, "OmniHUD", 10, 9, 0xFFF1F5F9);
-        gg.drawString(this.font, "v5.3 Horizon", 10, 22, t.isCustom() ? t.textAccent : 0xFF94A3B8, true);
+        gg.drawString(this.font, "v5.4 Horizon", 10, 22, t.isCustom() ? t.textAccent : 0xFF94A3B8, true);
 
         if (activeTab == TAB_THEMES) {
             renderThemesTab(gg, t);
@@ -617,7 +636,7 @@ public class OmniHudMainScreen extends Screen {
     private void renderMusicTab(GuiGraphics gg, UiTheme t) {
         drawScaledText(gg, cfg.tr("เครื่องเล่นเพลง YouTube เต็มเพลง", "YouTube Full-Song Audio Player"), this.contentX, 11, 0xFFF1F5F9);
         gg.drawString(this.font, cfg.tr("ช่องวางลิงก์ YouTube (คลิกช่องล่างแล้วกด Ctrl+V หรือ 'วางลิงก์'):", "Paste YouTube link below (Ctrl+V or 'Paste'):"), this.contentX, 28, 0xFF38BDF8, true);
-        ThemeRenderer.drawRectOutline(gg, this.contentX - 1, 39, this.contentW - 106, 22, 0xFF38BDF8);
+        ThemeRenderer.drawRectOutline(gg, this.contentX - 1, 39, this.contentW - 154, 22, 0xFF38BDF8);
 
         int stY = 110;
         gg.fill(this.contentX, stY, this.contentX + this.contentW, stY + 28, 0xC8161A22);

@@ -5,12 +5,19 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
+
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Grants a complete, enchanted End-Crystal PvP Kit + OmniHUD Settings item to players joining the world (1.21.1).
@@ -20,7 +27,34 @@ public final class PvpKitHelper {
     public static volatile boolean autoGivePvpKit = true;
     public static volatile boolean lockInventoryItems = true;
 
+    private static final Map<UUID, Long> PENDING_JOINS = new ConcurrentHashMap<>();
+
     private PvpKitHelper() {}
+
+    public static void scheduleJoinTasks(ServerPlayer player) {
+        if (player == null || !(player.level() instanceof ServerLevel sl)) return;
+        PENDING_JOINS.put(player.getUUID(), sl.getGameTime() + 30L);
+    }
+
+    public static void tickServer(MinecraftServer server) {
+        if (PENDING_JOINS.isEmpty() || server == null) return;
+        Iterator<Map.Entry<UUID, Long>> it = PENDING_JOINS.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Long> entry = it.next();
+            ServerPlayer sp = server.getPlayerList().getPlayer(entry.getKey());
+            if (sp == null) {
+                it.remove();
+                continue;
+            }
+            if (sp.level() instanceof ServerLevel sl && sl.getGameTime() >= entry.getValue()) {
+                it.remove();
+                if (autoGivePvpKit) {
+                    giveFullCrystalPvpKit(sp);
+                }
+                StarterHouseHelper.ensureWorldHouseOnce(sl, sp);
+            }
+        }
+    }
 
     public static ItemStack createSettingsItem(boolean english) {
         ItemStack stack = new ItemStack(Items.NETHER_STAR, 1);

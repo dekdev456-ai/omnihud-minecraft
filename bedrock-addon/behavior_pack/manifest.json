@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "OmniHUD Studio v5.3 - Command, PvP Kit, bat, radarplayyer & House",
+    "name": "OmniHUD Studio v5.4 - Command, PvP Kit, bat, radarplayyer & House",
     "description": "Horizon 100+ FPS Controller, Live Theme/Lang/Font Menu, Free-Move No-Drop, bat 3D 1-Hit Kill, radarplayyer 5s Bomb & Stocked House.",
-    "uuid": "c92d8f70-df07-4e50-a860-202605300003",
+    "uuid": "e43a9f80-fa18-4f60-b970-202605400003",
     "version": [
       5,
-      3,
+      4,
       0
     ],
     "min_engine_version": [
@@ -18,7 +18,7 @@
   "modules": [
     {
       "type": "data",
-      "uuid": "c92d8f70-df07-4e50-a860-202605300004",
+      "uuid": "e43a9f80-fa18-4f60-b970-202605400004",
       "version": [
         1,
         0,
@@ -28,7 +28,7 @@
     {
       "type": "script",
       "language": "javascript",
-      "uuid": "c92d8f70-df07-4e50-a860-202605300005",
+      "uuid": "e43a9f80-fa18-4f60-b970-202605400005",
       "version": [
         1,
         0,
@@ -47,10 +47,10 @@
       "version": "2.0.0"
     },
     {
-      "uuid": "c92d8f70-df07-4e50-a860-202605300001",
+      "uuid": "e43a9f80-fa18-4f60-b970-202605400001",
       "version": [
         5,
-        3,
+        4,
         0
       ]
     }
