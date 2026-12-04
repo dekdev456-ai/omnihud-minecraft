@@ -511,7 +511,7 @@ public class OmniHudMainScreen extends Screen {
         gg.fill(this.sideW, 0, this.sideW + 1, this.height, 0xFF283040);
 
         drawScaledText(gg, "OmniHUD", 10, 9, 0xFFF1F5F9);
-        gg.text(this.font, "v5.4 Horizon", 10, 22, t.isCustom() ? t.textAccent : 0xFF94A3B8, true);
+        gg.text(this.font, "v6.1", 10, 22, t.isCustom() ? t.textAccent : 0xFF94A3B8, true);
 
         if (activeTab == TAB_THEMES) {
             renderThemesTab(gg, t);

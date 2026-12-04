@@ -40,7 +40,7 @@ if ("serviceWorker" in navigator) {
     .then((reg) => {
       if (offlineStatus && navigator.onLine) {
         offlineStatus.textContent = reg.active
-          ? "โหมด Offline พร้อมแล้ว (กดปุ่มซ้ายเพื่อโหลดทั้ง 13 แพ็กเก็บในเครื่อง)"
+          ? "โหมด Offline พร้อมแล้ว (กดปุ่มซ้ายเพื่อโหลดทั้ง 14 แพ็กเก็บในเครื่อง)"
           : "กำลังเตรียมระบบ Offline...";
       }
     })
@@ -65,7 +65,7 @@ if (offlineBtn) {
     if (!("serviceWorker" in navigator)) return;
     const reg = await navigator.serviceWorker.ready;
     if (reg.active) {
-      if (offlineStatus) offlineStatus.textContent = "กำลังเริ่มดาวน์โหลดทั้ง 13 แพ็กเก็บลงแคช Offline...";
+      if (offlineStatus) offlineStatus.textContent = "กำลังเริ่มดาวน์โหลดทั้ง 14 แพ็กเก็บลงแคช Offline...";
       reg.active.postMessage({ type: "CACHE_ALL_PACKS" });
     }
   });
@@ -145,7 +145,7 @@ async function playYouTubeUrl(url) {
         if ("mediaSession" in navigator) {
           navigator.mediaSession.metadata = new MediaMetadata({
             title: data.title,
-            artist: data.author || "OmniHUD Studio v5.0",
+            artist: data.author || "OmniHUD v6.1",
             artwork: [{ src: data.thumbnail, sizes: "480x360", type: "image/jpeg" }]
           });
         }

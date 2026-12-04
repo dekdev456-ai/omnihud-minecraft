@@ -5,7 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Zero-allocation Horizon smooth motion sway, landing bounce, press spring, and hit-confirm pulse.
+ * Zero-allocation smooth HUD motion sway, landing bounce, press spring, and hit-confirm pulse.
  */
 public final class MotionHudHelper {
     private static float bobX = 0.0f;

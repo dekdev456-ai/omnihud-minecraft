@@ -14,19 +14,19 @@ const JAVA_120_RES = path.join(ROOT, "java-mod-1.20.1", "common", "src", "main",
 const JAR_263 = "C:/Users/dekde/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar";
 const JAR_120 = "C:/Users/dekde/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.20.1-loom.mappings.1_20_1.layered+hash.2198-v2/minecraft-merged-1.20.1-loom.mappings.1_20_1.layered+hash.2198-v2.jar";
 
-// Fresh v5.5.0 deterministic UUIDs (Hex 0-9 a-f ONLY! Restore Weapons + Clean Menus + Zero Clutter)
-export const RP_HEADER_UUID = "a54b8e90-ab29-4a70-c880-202605500001";
-const RP_MODULE_UUID = "a54b8e90-ab29-4a70-c880-202605500002";
-export const BP_HEADER_UUID = "a54b8e90-ab29-4a70-c880-202605500003";
-const BP_DATA_UUID   = "a54b8e90-ab29-4a70-c880-202605500004";
-const BP_SCRIPT_UUID = "a54b8e90-ab29-4a70-c880-202605500005";
+// Fresh v6.1.0 deterministic UUIDs (Hex 0-9 a-f ONLY! 2s Vortex-Lift + Lightning radarplayyer)
+export const RP_HEADER_UUID = "a61b2c30-de50-4a90-b120-202606100001";
+const RP_MODULE_UUID = "a61b2c30-de50-4a90-b120-202606100002";
+export const BP_HEADER_UUID = "a61b2c30-de50-4a90-b120-202606100003";
+const BP_DATA_UUID   = "a61b2c30-de50-4a90-b120-202606100004";
+const BP_SCRIPT_UUID = "a61b2c30-de50-4a90-b120-202606100005";
 
 // Standalone bat + radarplayyer Weapon UUIDs
-const SB_RP_HEADER_UUID = "b39d8f60-df07-4e50-b860-202605500011";
-const SB_RP_MODULE_UUID = "b39d8f60-df07-4e50-b860-202605500012";
-const SB_BP_HEADER_UUID = "b39d8f60-df07-4e50-b860-202605500013";
-const SB_BP_DATA_UUID   = "b39d8f60-df07-4e50-b860-202605500014";
-const SB_BP_SCRIPT_UUID = "b39d8f60-df07-4e50-b860-202605500015";
+const SB_RP_HEADER_UUID = "b61c3d40-ef60-4b80-a230-202606100011";
+const SB_RP_MODULE_UUID = "b61c3d40-ef60-4b80-a230-202606100012";
+const SB_BP_HEADER_UUID = "b61c3d40-ef60-4b80-a230-202606100013";
+const SB_BP_DATA_UUID   = "b61c3d40-ef60-4b80-a230-202606100014";
+const SB_BP_SCRIPT_UUID = "b61c3d40-ef60-4b80-a230-202606100015";
 const BLENDER_BAT_DIR = path.join(ROOT, "assets-3d", "bat");
 const BLENDER_RADAR_DIR = path.join(ROOT, "assets-3d", "radar");
 
@@ -368,7 +368,7 @@ function writePng(filePath, canvas) {
 }
 
 // ============================================================================
-// 2. Designer-Grade 6 Palettes (Mandala's GUI / Default Dark Mode / Catppuccin)
+// 2. Original 6 HUD & Container Palettes (Dark & Classic UI)
 // ============================================================================
 const THEMES = {
   CYBER_NEON: {
@@ -572,7 +572,7 @@ function drawBeveledPanel16(theme, opaque = true) {
   return c;
 }
 
-// 5x5 authentic recessed Minecraft slot (matching Mojang & Offroaders123/Dark-Mode)
+// 5x5 recessed Minecraft slot
 function drawRecessedSlot5(theme, variant = "normal") {
   const c = createCanvas(5, 5);
   let centerHex = theme.slotBg;
@@ -626,7 +626,7 @@ function drawCleanButton8(theme, state = "normal", w = 8, h = 8) {
   return c;
 }
 
-// Seamless classic tab chrome (12x11 Top, 11x12 Side) matching Offroaders123/Dark-Mode
+// Seamless classic tab chrome (12x11 Top, 11x12 Side)
 function drawSeamlessTab(theme, dir, front, hover) {
   const w = dir === "top" ? 12 : 11;
   const h = dir === "top" ? 11 : 12;
@@ -715,7 +715,7 @@ function drawTiledBackdrop(theme, size = 32) {
 // ============================================================================
 // 4. Write Bedrock Resource Pack + Subpacks + Behavior Pack
 // ============================================================================
-function writeThemeTexturesToDir(texDir, theme) {
+function writeThemeTexturesToDir(texDir, theme, writeJson = true) {
   const ns4_16 = { nineslice_size: 4, base_size: [16, 16] };
   const ns1_5  = { nineslice_size: 1, base_size: [5, 5] };
   const ns2_8  = { nineslice_size: 2, base_size: [8, 8] };
@@ -731,7 +731,7 @@ function writeThemeTexturesToDir(texDir, theme) {
     "recipe_back_panel"
   ]) {
     writePng(path.join(texDir, `${name}.png`), opaquePanel16);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_16);
+    if (writeJson) writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_16);
   }
 
   for (const name of [
@@ -749,7 +749,7 @@ function writeThemeTexturesToDir(texDir, theme) {
     "recipe_book_pane_bg"
   ]) {
     writePng(path.join(texDir, `${name}.png`), hollowPanel16);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_16);
+    if (writeJson) writeUtf8NoBom(path.join(texDir, `${name}.json`), ns4_16);
   }
 
   // Pocket UI background tile (no grid dots)
@@ -770,22 +770,22 @@ function writeThemeTexturesToDir(texDir, theme) {
     "slot_enabled", "player_preview_border", "default_indent", "edit_box_indent"
   ]) {
     writePng(path.join(texDir, `${name}.png`), slotNorm);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
+    if (writeJson) writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
   }
   for (const name of ["cell_image_invert", "recipe_book_light_button"]) {
     writePng(path.join(texDir, `${name}.png`), slotLBtn);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
+    if (writeJson) writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
   }
   for (const name of ["cell_image_darkgrey", "cell_image_lock", "slot_disabled", "recipe_book_dark_button", "enchanting_dark_background"]) {
     writePng(path.join(texDir, `${name}.png`), slotDBtn);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
+    if (writeJson) writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
   }
   writePng(path.join(texDir, "cell_image_red.png"), slotRed);
-  writeUtf8NoBom(path.join(texDir, "cell_image_red.json"), ns1_5);
+  if (writeJson) writeUtf8NoBom(path.join(texDir, "cell_image_red.json"), ns1_5);
   writePng(path.join(texDir, "bg_slot_dark.png"), slotDark);
-  writeUtf8NoBom(path.join(texDir, "bg_slot_dark.json"), ns1_5);
+  if (writeJson) writeUtf8NoBom(path.join(texDir, "bg_slot_dark.json"), ns1_5);
   writePng(path.join(texDir, "slot_invert.png"), slotInv);
-  writeUtf8NoBom(path.join(texDir, "slot_invert.json"), ns1_5);
+  if (writeJson) writeUtf8NoBom(path.join(texDir, "slot_invert.json"), ns1_5);
 
   for (const name of [
     "highlight_slot", "focus_border_selected", "pocket_ui_highlight_slot",
@@ -793,21 +793,21 @@ function writeThemeTexturesToDir(texDir, theme) {
     "recipe_book_dark_button_pressed", "slot_enabled_hover", "edit_box_indent_hover", "enchanting_active_background"
   ]) {
     writePng(path.join(texDir, `${name}.png`), name.includes("highlight") ? slotHi : slotSel);
-    writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
+    if (writeJson) writeUtf8NoBom(path.join(texDir, `${name}.json`), ns1_5);
   }
 
-  // Seamless Tabs matching Offroaders123/Dark-Mode
+  // Seamless Tabs
   for (const pos of ["", "LeftMost", "RightMost"]) {
     const tf = `TabTopFront${pos}`;
     const tb = `TabTopBack${pos}`;
     writePng(path.join(texDir, `${tf}.png`), drawSeamlessTab(theme, "top", true, false));
-    writeUtf8NoBom(path.join(texDir, `${tf}.json`), ns4_top);
+    if (writeJson) writeUtf8NoBom(path.join(texDir, `${tf}.json`), ns4_top);
     writePng(path.join(texDir, `${tf}Hover.png`), drawSeamlessTab(theme, "top", true, true));
-    writeUtf8NoBom(path.join(texDir, `${tf}Hover.json`), ns4_top);
+    if (writeJson) writeUtf8NoBom(path.join(texDir, `${tf}Hover.json`), ns4_top);
     writePng(path.join(texDir, `${tb}.png`), drawSeamlessTab(theme, "top", false, false));
-    writeUtf8NoBom(path.join(texDir, `${tb}.json`), ns4_top);
+    if (writeJson) writeUtf8NoBom(path.join(texDir, `${tb}.json`), ns4_top);
     writePng(path.join(texDir, `${tb}Hover.png`), drawSeamlessTab(theme, "top", false, true));
-    writeUtf8NoBom(path.join(texDir, `${tb}Hover.json`), ns4_top);
+    if (writeJson) writeUtf8NoBom(path.join(texDir, `${tb}Hover.json`), ns4_top);
   }
   for (const side of ["Left", "Right"]) {
     const dir = side.toLowerCase();
@@ -815,13 +815,13 @@ function writeThemeTexturesToDir(texDir, theme) {
       const tf = `Tab${side}Front${pos}`;
       const tb = `Tab${side}Back${pos}`;
       writePng(path.join(texDir, `${tf}.png`), drawSeamlessTab(theme, dir, true, false));
-      writeUtf8NoBom(path.join(texDir, `${tf}.json`), ns4_side);
+      if (writeJson) writeUtf8NoBom(path.join(texDir, `${tf}.json`), ns4_side);
       writePng(path.join(texDir, `${tf}Hover.png`), drawSeamlessTab(theme, dir, true, true));
-      writeUtf8NoBom(path.join(texDir, `${tf}Hover.json`), ns4_side);
+      if (writeJson) writeUtf8NoBom(path.join(texDir, `${tf}Hover.json`), ns4_side);
       writePng(path.join(texDir, `${tb}.png`), drawSeamlessTab(theme, dir, false, false));
-      writeUtf8NoBom(path.join(texDir, `${tb}.json`), ns4_side);
+      if (writeJson) writeUtf8NoBom(path.join(texDir, `${tb}.json`), ns4_side);
       writePng(path.join(texDir, `${tb}Hover.png`), drawSeamlessTab(theme, dir, false, true));
-      writeUtf8NoBom(path.join(texDir, `${tb}Hover.json`), ns4_side);
+      if (writeJson) writeUtf8NoBom(path.join(texDir, `${tb}Hover.json`), ns4_side);
     }
   }
 
@@ -901,17 +901,17 @@ function generateBedrockPacks() {
   const rpManifest = {
     format_version: 2,
     header: {
-      name: "OmniHUD Studio v5.4 (Horizon)",
-      description: "Horizon 100+ FPS Dark-Mode UI, Free-Move No-Drop Lock, Blender 3D bat + radarplayyer & Stocked House.",
+      name: "OmniHUD v6.1 — Resource Pack (HUD & Weapons)",
+      description: "OmniHUD v6.1 Dark & Classic UI Themes, HUD Layout, and 3D bat + radarplayyer Models.",
       uuid: RP_HEADER_UUID,
-      version: [5, 4, 0],
+      version: [6, 1, 0],
       min_engine_version: [1, 20, 0]
     },
     modules: [
       {
         type: "resources",
         uuid: RP_MODULE_UUID,
-        version: [5, 4, 0]
+        version: [6, 1, 0]
       }
     ],
     subpacks: subpacks.map((sp) => ({
@@ -922,7 +922,7 @@ function generateBedrockPacks() {
   };
   writeUtf8NoBom(path.join(RP_DIR, "manifest.json"), rpManifest);
 
-  writeThemeTexturesToDir(path.join(RP_DIR, "textures", "ui"), THEMES.CYBER_NEON);
+  writeThemeTexturesToDir(path.join(RP_DIR, "textures", "ui"), THEMES.CYBER_NEON, true);
   writeUtf8NoBom(
     path.join(RP_DIR, "ui", "_global_variables.json"),
     buildGlobalVariables(THEMES.CYBER_NEON, [0, -18], [16, 18])
@@ -947,7 +947,9 @@ function generateBedrockPacks() {
 
   for (const sp of subpacks) {
     const spDir = path.join(RP_DIR, "subpacks", sp.folder_name);
-    writeThemeTexturesToDir(path.join(spDir, "textures", "ui"), sp.theme);
+    if (sp.theme !== THEMES.CYBER_NEON) {
+      writeThemeTexturesToDir(path.join(spDir, "textures", "ui"), sp.theme, false);
+    }
     writeUtf8NoBom(
       path.join(spDir, "ui", "_global_variables.json"),
       buildGlobalVariables(sp.theme, sp.hotbarOffset, sp.paperdollOffset)
@@ -1186,10 +1188,10 @@ function generateBedrockPacks() {
   const bpManifest = {
     format_version: 2,
     header: {
-      name: "OmniHUD Studio v5.4 - Command, PvP Kit, bat, radarplayyer & House",
-      description: "Horizon 100+ FPS Controller, Live Theme/Lang/Font Menu, Free-Move No-Drop, bat 3D 1-Hit Kill, radarplayyer 5s Bomb & Stocked House.",
+      name: "OmniHUD v6.1 — Behavior Pack (Weapons, Menu & PvP)",
+      description: "OmniHUD v6.1 In-Game Settings Menu, 3D bat 1-Hit Kill, radarplayyer 2s Vortex-Lift + Lightning Bomb, PvP Kit & Stocked House.",
       uuid: BP_HEADER_UUID,
-      version: [5, 4, 0],
+      version: [6, 1, 0],
       min_engine_version: [1, 21, 90]
     },
     modules: [
@@ -1198,8 +1200,7 @@ function generateBedrockPacks() {
     ],
     dependencies: [
       { module_name: "@minecraft/server", version: "2.0.0" },
-      { module_name: "@minecraft/server-ui", version: "2.0.0" },
-      { uuid: RP_HEADER_UUID, version: [5, 4, 0] }
+      { module_name: "@minecraft/server-ui", version: "2.0.0" }
     ]
   };
   writeUtf8NoBom(path.join(BP_DIR, "manifest.json"), bpManifest);
@@ -1284,8 +1285,14 @@ function generateBedrockPacks() {
 
   writeUtf8NoBom(path.join(BP_DIR, "scripts", "main.js"), buildBpMainJs(false));
 
+  const oldGlobal = path.join(DIST_BEDROCK, "OmniHUD-Bedrock-GlobalPack.mcpack");
+  if (fs.existsSync(oldGlobal)) fs.unlinkSync(oldGlobal);
+
   const rpEntries = collectFilesFromDir(RP_DIR);
-  writeZipFromFiles(rpEntries, path.join(DIST_BEDROCK, "OmniHUD-Bedrock-GlobalPack.mcpack"));
+  writeZipFromFiles(rpEntries, path.join(DIST_BEDROCK, "OmniHUD-ResourcePack.mcpack"));
+
+  const bpEntries = collectFilesFromDir(BP_DIR);
+  writeZipFromFiles(bpEntries, path.join(DIST_BEDROCK, "OmniHUD-BehaviorPack.mcpack"));
 
   const addonEntries = [
     ...collectFilesFromDir(RP_DIR, "OmniHUD_RP"),
@@ -1318,21 +1325,21 @@ function generateBedrockPacks() {
   writeUtf8NoBom(path.join(sbRp, "manifest.json"), {
     format_version: 2,
     header: {
-      name: "bat & radarplayyer 3D Weapons (Blender Edition)",
-      description: "Standalone Blender 3D bat (1-hit Slow+Fire+Lightning Kill) & radarplayyer (5s small-crater bomb).",
+      name: "bat & radarplayyer 3D Weapons (v6.1)",
+      description: "Standalone 3D bat (1-hit Slow+Fire+Lightning Kill) & radarplayyer (2s Vortex-Lift + Lightning bomb).",
       uuid: SB_RP_HEADER_UUID,
-      version: [5, 4, 0],
+      version: [6, 1, 0],
       min_engine_version: [1, 20, 0]
     },
-    modules: [{ type: "resources", uuid: SB_RP_MODULE_UUID, version: [5, 4, 0] }]
+    modules: [{ type: "resources", uuid: SB_RP_MODULE_UUID, version: [6, 1, 0] }]
   });
   writeUtf8NoBom(path.join(sbBp, "manifest.json"), {
     format_version: 2,
     header: {
-      name: "bat & radarplayyer 3D - Behavior",
-      description: "Standalone bat (1-hit Slow+Fire+Lightning Kill) + radarplayyer (5s bomb).",
+      name: "bat & radarplayyer 3D - Behavior v6.1",
+      description: "Standalone bat (1-hit Slow+Fire+Lightning Kill) + radarplayyer (2s Vortex-Lift + Lightning bomb).",
       uuid: SB_BP_HEADER_UUID,
-      version: [5, 4, 0],
+      version: [6, 1, 0],
       min_engine_version: [1, 21, 90]
     },
     modules: [
@@ -1340,8 +1347,7 @@ function generateBedrockPacks() {
       { type: "script", language: "javascript", uuid: SB_BP_SCRIPT_UUID, version: [1, 0, 0], entry: "scripts/main.js" }
     ],
     dependencies: [
-      { module_name: "@minecraft/server", version: "2.0.0" },
-      { uuid: SB_RP_HEADER_UUID, version: [5, 4, 0] }
+      { module_name: "@minecraft/server", version: "2.0.0" }
     ]
   });
   writeUtf8NoBom(path.join(sbBp, "items", "bat.json"), batItemDef);
@@ -1396,6 +1402,27 @@ function triggerBatCombo(target, attacker) {
   }, 20);
 }
 
+function pullAndLiftRadarTargets(dim, center, casterId, boostUp = 0.55) {
+  try {
+    const list = dim.getEntities({ location: center, maxDistance: 7.5 });
+    for (const ent of list) {
+      if (!ent || ent.id === casterId || ent.typeId === "minecraft:lightning_bolt") continue;
+      const ex = ent.location.x, ey = ent.location.y, ez = ent.location.z;
+      const dx = (center.x - ex) * 0.28;
+      const dz = (center.z - ez) * 0.28;
+      try { ent.addEffect("levitation", 30, { amplifier: 7, showParticles: true }); } catch {}
+      let moved = false;
+      try { ent.applyImpulse({ x: dx, y: boostUp, z: dz }); moved = true; } catch {}
+      if (!moved) {
+        try { ent.applyKnockback({ x: dx * 2.2, z: dz * 2.2 }, boostUp); moved = true; } catch {}
+      }
+      if (!moved) {
+        try { ent.teleport({ x: ex + dx * 0.6, y: ey + 0.65, z: ez + dz * 0.6 }); } catch {}
+      }
+    }
+  } catch {}
+}
+
 function triggerRadarPlayyer(player) {
   const now = system.currentTick;
   const prev = RADAR_CD.get(player.id) || 0;
@@ -1416,19 +1443,24 @@ function triggerRadarPlayyer(player) {
     targetPos = { x: loc.x + dir.x * 3.5, y: loc.y + 0.5, z: loc.z + dir.z * 3.5 };
   }
 
-  try { player.playSound("note.pling", { pitch: 1.8, volume: 0.9 }); } catch {}
+  try { player.playSound("note.pling", { pitch: 1.5, volume: 0.9 }); } catch {}
   try { dim.spawnParticle("minecraft:basic_flame_particle", targetPos); } catch {}
-  try { player.onScreenDisplay.setActionBar("§e[radarplayyer] 5.0s..."); } catch {}
+  try { dim.spawnParticle("minecraft:portal_directional", targetPos); } catch {}
+  try { player.onScreenDisplay.setActionBar("§e[radarplayyer] ดูดขึ้นฟ้า + ฟ้าผ่า & ระเบิดใน 2 วินาที!"); } catch {}
+  pullAndLiftRadarTargets(dim, targetPos, player.id, 0.52);
 
-  for (let sec = 1; sec <= 4; sec++) {
+  for (const tk of [10, 20, 30]) {
     system.runTimeout(() => {
       try { dim.spawnParticle("minecraft:basic_flame_particle", targetPos); } catch {}
-      try { player.playSound("note.pling", { pitch: 1.2 + sec * 0.15, volume: 0.7 }); } catch {}
-    }, sec * 20);
+      try { player.playSound("note.pling", { pitch: 1.5 + tk * 0.018, volume: 0.75 }); } catch {}
+      pullAndLiftRadarTargets(dim, targetPos, player.id, 0.58);
+    }, tk);
   }
   system.runTimeout(() => {
-    try { dim.createExplosion(targetPos, 2.0, { breaksBlocks: true, causesFire: false }); } catch {}
-  }, 100);
+    pullAndLiftRadarTargets(dim, targetPos, player.id, 0.85);
+    try { dim.spawnEntity("minecraft:lightning_bolt", targetPos); } catch {}
+    try { dim.createExplosion(targetPos, 2.2, { breaksBlocks: true, causesFire: false }); } catch {}
+  }, 40);
 }
 
 world.afterEvents.playerSpawn.subscribe((ev) => {
@@ -1474,7 +1506,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   writeZipFromFiles(sbEntries, path.join(DIST_BEDROCK, "Bat-Radar-Weapons-Bedrock.mcaddon"));
   fs.rmSync(SB_TMP, { recursive: true, force: true });
 
-  console.log("Generated Bedrock GlobalPack.mcpack, AllInOne.mcaddon & Bat-Radar-Weapons-Bedrock.mcaddon (v5.3.0)");
+  console.log("Generated Bedrock ResourcePack.mcpack, BehaviorPack.mcpack, AllInOne.mcaddon & Bat-Radar-Weapons-Bedrock.mcaddon (v6.1.0)");
 }
 
 export function buildBpMainJs(isPrebuiltCreativeWorld = false) {
@@ -1547,12 +1579,16 @@ function fmtTitle(player, text) {
 }
 
 async function showFormSafe(player, form, retries = 8) {
-  const res = await showFormSafe(player, form);
-  if (res && res.canceled && res.cancelationReason === "UserBusy" && retries > 0) {
-    await new Promise((resolve) => system.runTimeout(resolve, 3));
-    return showFormSafe(player, form, retries - 1);
+  try {
+    const res = await form.show(player);
+    if (res && res.canceled && res.cancelationReason === "UserBusy" && retries > 0) {
+      await new Promise((resolve) => system.runTimeout(resolve, 4));
+      return showFormSafe(player, form, retries - 1);
+    }
+    return res || { canceled: true };
+  } catch {
+    return { canceled: true };
   }
-  return res;
 }
 
 function prepareStack(stack, keepSafe, player = null) {
@@ -1688,6 +1724,27 @@ function giveCrystalPvpKit(player) {
 
 const RADAR_COOLDOWN = new Map();
 
+function pullAndLiftRadarTargets(dim, center, casterId, boostUp = 0.55) {
+  try {
+    const list = dim.getEntities({ location: center, maxDistance: 7.5 });
+    for (const ent of list) {
+      if (!ent || ent.id === casterId || ent.typeId === "minecraft:lightning_bolt") continue;
+      const ex = ent.location.x, ey = ent.location.y, ez = ent.location.z;
+      const dx = (center.x - ex) * 0.28;
+      const dz = (center.z - ez) * 0.28;
+      try { ent.addEffect("levitation", 30, { amplifier: 7, showParticles: true }); } catch {}
+      let moved = false;
+      try { ent.applyImpulse({ x: dx, y: boostUp, z: dz }); moved = true; } catch {}
+      if (!moved) {
+        try { ent.applyKnockback({ x: dx * 2.2, z: dz * 2.2 }, boostUp); moved = true; } catch {}
+      }
+      if (!moved) {
+        try { ent.teleport({ x: ex + dx * 0.6, y: ey + 0.65, z: ez + dz * 0.6 }); } catch {}
+      }
+    }
+  } catch {}
+}
+
 function triggerRadarPlayyer(player) {
   const now = system.currentTick;
   const prev = RADAR_COOLDOWN.get(player.id) || 0;
@@ -1708,21 +1765,26 @@ function triggerRadarPlayyer(player) {
     targetPos = { x: loc.x + dir.x * 3.5, y: loc.y + 0.5, z: loc.z + dir.z * 3.5 };
   }
 
-  try { player.playSound("note.pling", { pitch: 1.8, volume: 0.9 }); } catch {}
+  try { player.playSound("note.pling", { pitch: 1.5, volume: 0.9 }); } catch {}
   try { dim.spawnParticle("minecraft:basic_flame_particle", targetPos); } catch {}
+  try { dim.spawnParticle("minecraft:portal_directional", targetPos); } catch {}
   try {
-    player.onScreenDisplay.setActionBar(tr(player, "§e[radarplayyer] ล็อกพิกัด! ระเบิดใน 5 วินาที...", "§e[radarplayyer] Target locked! Detonating in 5s..."));
+    player.onScreenDisplay.setActionBar(tr(player, "§e[radarplayyer] ดูดขึ้นฟ้า + ฟ้าผ่า & ระเบิดใน 2 วินาที!", "§e[radarplayyer] Vortex Lift + Lightning Blast in 2s!"));
   } catch {}
+  pullAndLiftRadarTargets(dim, targetPos, player.id, 0.52);
 
-  for (let sec = 1; sec <= 4; sec++) {
+  for (const tk of [10, 20, 30]) {
     system.runTimeout(() => {
       try { dim.spawnParticle("minecraft:basic_flame_particle", targetPos); } catch {}
-      try { player.playSound("note.pling", { pitch: 1.2 + sec * 0.15, volume: 0.7 }); } catch {}
-    }, sec * 20);
+      try { player.playSound("note.pling", { pitch: 1.5 + tk * 0.018, volume: 0.75 }); } catch {}
+      pullAndLiftRadarTargets(dim, targetPos, player.id, 0.58);
+    }, tk);
   }
   system.runTimeout(() => {
-    try { dim.createExplosion(targetPos, 2.0, { breaksBlocks: true, causesFire: false }); } catch {}
-  }, 100);
+    pullAndLiftRadarTargets(dim, targetPos, player.id, 0.85);
+    try { dim.spawnEntity("minecraft:lightning_bolt", targetPos); } catch {}
+    try { dim.createExplosion(targetPos, 2.2, { breaksBlocks: true, causesFire: false }); } catch {}
+  }, 40);
 }
 
 function buildStockedHouse(player, bx = null, by = null, bz = null) {
@@ -1736,113 +1798,119 @@ function buildStockedHouse(player, bx = null, by = null, bz = null) {
     try { dim.setBlockType({ x, y, z }, id); } catch {}
   };
 
-  // Clear interior volume and terrain bump
+  // Tick 0: Clear lower interior volume + lay stone_bricks floor & front step
   for (let x = hx; x <= hx + 8; x++) {
     for (let z = hz; z <= hz + 8; z++) {
-      for (let y = hy + 1; y <= hy + 5; y++) setBlk(x, y, z, "minecraft:air");
+      for (let y = hy + 1; y <= hy + 3; y++) setBlk(x, y, z, "minecraft:air");
       setBlk(x, hy, z, "minecraft:stone_bricks");
     }
   }
-  // Front stone step
   setBlk(hx - 1, hy, hz + 4, "minecraft:stone_bricks");
   setBlk(hx - 1, hy + 1, hz + 4, "minecraft:air");
   setBlk(hx - 1, hy + 2, hz + 4, "minecraft:air");
 
-  // Walls, Oak Log corner pillars, Glass windows, and Roof with Glowstone lights
-  for (let y = hy + 1; y <= hy + 4; y++) {
+  // Tick 2: Clear upper interior, build Oak walls, Glass windows & Glowstone Roof
+  system.runTimeout(() => {
     for (let x = hx; x <= hx + 8; x++) {
       for (let z = hz; z <= hz + 8; z++) {
-        const onEdgeX = x === hx || x === hx + 8;
-        const onEdgeZ = z === hz || z === hz + 8;
-        if (!onEdgeX && !onEdgeZ) continue;
-        if (onEdgeX && onEdgeZ) {
-          setBlk(x, y, z, "minecraft:oak_log");
-        } else if (x === hx && z === hz + 4 && (y === hy + 1 || y === hy + 2)) {
-          setBlk(x, y, z, "minecraft:air");
-        } else if ((y === hy + 2 || y === hy + 3) && (z === hz + 3 || z === hz + 4 || z === hz + 5 || x === hx + 3 || x === hx + 4 || x === hx + 5) && x !== hx) {
-          setBlk(x, y, z, "minecraft:glass");
-        } else {
-          setBlk(x, y, z, "minecraft:oak_planks");
+        setBlk(x, hy + 4, z, "minecraft:air");
+        setBlk(x, hy + 5, z, "minecraft:air");
+      }
+    }
+    for (let y = hy + 1; y <= hy + 4; y++) {
+      for (let x = hx; x <= hx + 8; x++) {
+        for (let z = hz; z <= hz + 8; z++) {
+          const onEdgeX = x === hx || x === hx + 8;
+          const onEdgeZ = z === hz || z === hz + 8;
+          if (!onEdgeX && !onEdgeZ) continue;
+          if (onEdgeX && onEdgeZ) {
+            setBlk(x, y, z, "minecraft:oak_log");
+          } else if (x === hx && z === hz + 4 && (y === hy + 1 || y === hy + 2)) {
+            setBlk(x, y, z, "minecraft:air");
+          } else if ((y === hy + 2 || y === hy + 3) && (z === hz + 3 || z === hz + 4 || z === hz + 5 || x === hx + 3 || x === hx + 4 || x === hx + 5) && x !== hx) {
+            setBlk(x, y, z, "minecraft:glass");
+          } else {
+            setBlk(x, y, z, "minecraft:oak_planks");
+          }
         }
       }
     }
-  }
-  for (let x = hx; x <= hx + 8; x++) {
-    for (let z = hz; z <= hz + 8; z++) {
-      const isEdge = x === hx || x === hx + 8 || z === hz || z === hz + 8;
-      const isLamp = (x === hx + 2 || x === hx + 6) && (z === hz + 2 || z === hz + 6);
-      setBlk(x, hy + 5, z, isLamp ? "minecraft:glowstone" : (isEdge ? "minecraft:stone_bricks" : "minecraft:oak_planks"));
+    for (let x = hx; x <= hx + 8; x++) {
+      for (let z = hz; z <= hz + 8; z++) {
+        const isEdge = x === hx || x === hx + 8 || z === hz || z === hz + 8;
+        const isLamp = (x === hx + 2 || x === hx + 6) && (z === hz + 2 || z === hz + 6);
+        setBlk(x, hy + 5, z, isLamp ? "minecraft:glowstone" : (isEdge ? "minecraft:stone_bricks" : "minecraft:oak_planks"));
+      }
     }
-  }
-
-  // Complete 2-block Bed at (hx+6, hy+1, hz+6..7)
-  try {
-    const footPerm = BlockPermutation.resolve("minecraft:bed", { direction: 0, head_piece_bit: false, occupied_bit: false });
-    const headPerm = BlockPermutation.resolve("minecraft:bed", { direction: 0, head_piece_bit: true, occupied_bit: false });
-    dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 6 })?.setPermutation(footPerm);
-    dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 7 })?.setPermutation(headPerm);
-  } catch {
-    try { player.runCommand(\`setblock \${hx + 6} \${hy + 1} \${hz + 6} bed ["direction"=0,"head_piece_bit"=false]\`); } catch {}
-    try { player.runCommand(\`setblock \${hx + 6} \${hy + 1} \${hz + 7} bed ["direction"=0,"head_piece_bit"=true]\`); } catch {}
-  }
-
-  // Workstations + Extra Empty Storage Chests
-  setBlk(hx + 3, hy + 1, hz + 7, "minecraft:crafting_table");
-  setBlk(hx + 4, hy + 1, hz + 7, "minecraft:furnace");
-  setBlk(hx + 5, hy + 1, hz + 7, "minecraft:anvil");
-  setBlk(hx + 7, hy + 1, hz + 4, "minecraft:enchanting_table");
-  setBlk(hx + 7, hy + 1, hz + 5, "minecraft:ender_chest");
-  setBlk(hx + 2, hy + 1, hz + 1, "minecraft:chest");
-  setBlk(hx + 2, hy + 1, hz + 7, "minecraft:barrel");
-
-  // Stock Weapons Chest (hx+6, hy+1, hz+1) & Food/Supplies Chest (hx+6, hy+1, hz+2)
-  setBlk(hx + 6, hy + 1, hz + 1, "minecraft:chest");
-  setBlk(hx + 6, hy + 1, hz + 2, "minecraft:chest");
-
-  system.runTimeout(() => {
-    try {
-      const wc = dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 1 })?.getComponent("minecraft:inventory")?.container;
-      if (wc) {
-        wc.addItem(makeEnchantedItem("minecraft:netherite_sword", 1, [["sharpness", 5], ["unbreaking", 3], ["mending", 1], ["fire_aspect", 2]], false));
-        wc.addItem(prepareStack(new ItemStack("omnihud:bat", 1), false));
-        wc.addItem(prepareStack(new ItemStack("omnihud:radarplayyer", 16), false));
-        wc.addItem(makeEnchantedItem("minecraft:bow", 1, [["power", 5], ["unbreaking", 3], ["infinity", 1]], false));
-        wc.addItem(new ItemStack("minecraft:arrow", 64));
-        wc.addItem(new ItemStack("minecraft:end_crystal", 64));
-        wc.addItem(new ItemStack("minecraft:obsidian", 64));
-        wc.addItem(new ItemStack("minecraft:respawn_anchor", 64));
-        wc.addItem(new ItemStack("minecraft:glowstone", 64));
-        wc.addItem(makeEnchantedItem("minecraft:netherite_helmet", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], false));
-        wc.addItem(makeEnchantedItem("minecraft:netherite_chestplate", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], false));
-        wc.addItem(makeEnchantedItem("minecraft:netherite_leggings", 1, [["blast_protection", 4], ["unbreaking", 3], ["mending", 1]], false));
-        wc.addItem(makeEnchantedItem("minecraft:netherite_boots", 1, [["protection", 4], ["feather_falling", 4], ["unbreaking", 3], ["mending", 1]], false));
-        wc.addItem(new ItemStack("minecraft:totem_of_undying", 3));
-        wc.addItem(new ItemStack("minecraft:ender_pearl", 16));
-      }
-      const fc = dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 2 })?.getComponent("minecraft:inventory")?.container;
-      if (fc) {
-        fc.addItem(new ItemStack("minecraft:enchanted_golden_apple", 64));
-        fc.addItem(new ItemStack("minecraft:golden_apple", 64));
-        fc.addItem(new ItemStack("minecraft:golden_carrot", 64));
-        fc.addItem(new ItemStack("minecraft:cooked_beef", 64));
-        fc.addItem(new ItemStack("minecraft:cooked_porkchop", 64));
-        fc.addItem(new ItemStack("minecraft:bread", 64));
-        fc.addItem(new ItemStack("minecraft:baked_potato", 64));
-        fc.addItem(new ItemStack("minecraft:experience_bottle", 64));
-        fc.addItem(new ItemStack("minecraft:firework_rocket", 64));
-        fc.addItem(new ItemStack("minecraft:elytra", 1));
-        fc.addItem(new ItemStack("minecraft:oak_log", 64));
-        fc.addItem(new ItemStack("minecraft:torch", 64));
-        fc.addItem(new ItemStack("minecraft:water_bucket", 1));
-      }
-    } catch {}
   }, 2);
 
-  player.sendMessage(tr(
-    player,
-    \`§a[OmniHUD] สร้างบ้านพร้อมเตียง + กล่องเก็บของ + เสบียง + อาวุธครบ ที่ (\${hx}, \${hy + 1}, \${hz}) แล้ว!\`,
-    \`§a[OmniHUD] Built stocked house (Bed + Chests + Food + Weapons) at (\${hx}, \${hy + 1}, \${hz})!\`
-  ));
+  // Tick 4: Place 2-block Bed, Workstations & Chests, then populate Stocked Chests safely
+  system.runTimeout(() => {
+    try {
+      const footPerm = BlockPermutation.resolve("minecraft:bed", { direction: 0, head_piece_bit: false, occupied_bit: false });
+      const headPerm = BlockPermutation.resolve("minecraft:bed", { direction: 0, head_piece_bit: true, occupied_bit: false });
+      dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 6 })?.setPermutation(footPerm);
+      dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 7 })?.setPermutation(headPerm);
+    } catch {
+      try { player.runCommand(\`setblock \${hx + 6} \${hy + 1} \${hz + 6} bed ["direction"=0,"head_piece_bit"=false]\`); } catch {}
+      try { player.runCommand(\`setblock \${hx + 6} \${hy + 1} \${hz + 7} bed ["direction"=0,"head_piece_bit"=true]\`); } catch {}
+    }
+
+    setBlk(hx + 3, hy + 1, hz + 7, "minecraft:crafting_table");
+    setBlk(hx + 4, hy + 1, hz + 7, "minecraft:furnace");
+    setBlk(hx + 5, hy + 1, hz + 7, "minecraft:anvil");
+    setBlk(hx + 7, hy + 1, hz + 4, "minecraft:enchanting_table");
+    setBlk(hx + 7, hy + 1, hz + 5, "minecraft:ender_chest");
+    setBlk(hx + 2, hy + 1, hz + 1, "minecraft:chest");
+    setBlk(hx + 2, hy + 1, hz + 7, "minecraft:barrel");
+    setBlk(hx + 6, hy + 1, hz + 1, "minecraft:chest");
+    setBlk(hx + 6, hy + 1, hz + 2, "minecraft:chest");
+
+    system.runTimeout(() => {
+      const addChest = (c, item) => { if (c && item) try { c.addItem(item); } catch {} };
+      try {
+        const wc = dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 1 })?.getComponent("minecraft:inventory")?.container;
+        if (wc) {
+          addChest(wc, makeEnchantedItem("minecraft:netherite_sword", 1, [["sharpness", 5], ["unbreaking", 3], ["mending", 1], ["fire_aspect", 2]], false));
+          addChest(wc, prepareStack(safeCreateItem("omnihud:bat", 1, "minecraft:wooden_sword", "§6bat"), false));
+          addChest(wc, prepareStack(safeCreateItem("omnihud:radarplayyer", 16, "minecraft:recovery_compass", "§eradarplayyer"), false));
+          addChest(wc, makeEnchantedItem("minecraft:bow", 1, [["power", 5], ["unbreaking", 3], ["infinity", 1]], false));
+          addChest(wc, safeCreateItem("minecraft:arrow", 64));
+          addChest(wc, safeCreateItem("minecraft:end_crystal", 64));
+          addChest(wc, safeCreateItem("minecraft:obsidian", 64));
+          addChest(wc, safeCreateItem("minecraft:respawn_anchor", 64));
+          addChest(wc, safeCreateItem("minecraft:glowstone", 64));
+          addChest(wc, makeEnchantedItem("minecraft:netherite_helmet", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], false));
+          addChest(wc, makeEnchantedItem("minecraft:netherite_chestplate", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], false));
+          addChest(wc, makeEnchantedItem("minecraft:netherite_leggings", 1, [["blast_protection", 4], ["unbreaking", 3], ["mending", 1]], false));
+          addChest(wc, makeEnchantedItem("minecraft:netherite_boots", 1, [["protection", 4], ["feather_falling", 4], ["unbreaking", 3], ["mending", 1]], false));
+          addChest(wc, safeCreateItem("minecraft:totem_of_undying", 3));
+          addChest(wc, safeCreateItem("minecraft:ender_pearl", 16));
+        }
+        const fc = dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 2 })?.getComponent("minecraft:inventory")?.container;
+        if (fc) {
+          addChest(fc, safeCreateItem("minecraft:enchanted_golden_apple", 64));
+          addChest(fc, safeCreateItem("minecraft:golden_apple", 64));
+          addChest(fc, safeCreateItem("minecraft:golden_carrot", 64));
+          addChest(fc, safeCreateItem("minecraft:cooked_beef", 64));
+          addChest(fc, safeCreateItem("minecraft:cooked_porkchop", 64));
+          addChest(fc, safeCreateItem("minecraft:bread", 64));
+          addChest(fc, safeCreateItem("minecraft:baked_potato", 64));
+          addChest(fc, safeCreateItem("minecraft:experience_bottle", 64));
+          addChest(fc, safeCreateItem("minecraft:firework_rocket", 64));
+          addChest(fc, safeCreateItem("minecraft:elytra", 1));
+          addChest(fc, safeCreateItem("minecraft:oak_log", 64));
+          addChest(fc, safeCreateItem("minecraft:torch", 64));
+          addChest(fc, safeCreateItem("minecraft:water_bucket", 1));
+        }
+        player.sendMessage(tr(
+          player,
+          \`§a[OmniHUD] สร้างบ้านพร้อมเตียง + กล่องเก็บของ + เสบียง + อาวุธครบ ที่ (\${hx}, \${hy + 1}, \${hz}) แล้ว!\`,
+          \`§a[OmniHUD] Built stocked house (Bed + Chests + Food + Weapons) at (\${hx}, \${hy + 1}, \${hz})!\`
+        ));
+      } catch {}
+    }, 2);
+  }, 4);
 }
 
 const BAT_COOLDOWN = new Set();
@@ -1889,8 +1957,14 @@ function runCmd(player, raw) {
   try {
     player.runCommand(clean);
     player.sendMessage(tr(player, \`§a[OK] รันคำสั่ง: /\${clean}\`, \`§a[OK] Ran: /\${clean}\`));
-  } catch (e) {
-    player.sendMessage(\`§c[Error] /\${clean} -> \${e}\`);
+  } catch {
+    try {
+      const fallback = clean.replace(/@s\\b/g, JSON.stringify(player.name));
+      player.dimension.runCommand(fallback);
+      player.sendMessage(tr(player, \`§a[OK] รันคำสั่ง: /\${clean}\`, \`§a[OK] Ran: /\${clean}\`));
+    } catch (e2) {
+      player.sendMessage(\`§c[Error] /\${clean} -> \${e2}\`);
+    }
   }
 }
 
@@ -2222,17 +2296,21 @@ async function openCustomCommandMenu(player) {
 }
 
 function playBedrockMusicChoice(player, choiceIdx) {
-  try { player.runCommand("music stop 0"); } catch {}
-  try { player.runCommand("stopsound @s"); } catch {}
+  const mCmd = (c) => {
+    try { player.runCommand(c); }
+    catch { try { player.dimension.runCommand(c.replace(/@s\\b/g, JSON.stringify(player.name))); } catch {} }
+  };
+  mCmd("music stop 0");
+  mCmd("stopsound @s");
   if (choiceIdx === 1) {
-    try { player.runCommand("music play record.creator 1.0 1 loop"); } catch {}
+    mCmd("music play record.creator 1.0 1 loop");
     try { player.playSound("omnihud.music.track1", { volume: 1.0, pitch: 1.0 }); } catch {}
   } else if (choiceIdx === 2) {
-    try { player.runCommand("music play record.pigstep 1.0 1 loop"); } catch {}
+    mCmd("music play record.pigstep 1.0 1 loop");
   } else if (choiceIdx === 3) {
-    try { player.runCommand("music play record.otherside 1.0 1 loop"); } catch {}
+    mCmd("music play record.otherside 1.0 1 loop");
   } else if (choiceIdx === 4) {
-    try { player.runCommand("music play record.precipice 1.0 1 loop"); } catch {}
+    mCmd("music play record.precipice 1.0 1 loop");
   } else if (choiceIdx === 5) {
     try { player.playSound("omnihud.music.track1", { volume: 1.0, pitch: 1.0 }); } catch {}
   }
@@ -2311,7 +2389,7 @@ function triggerOpenMenu(player) {
   if (!player) return;
   const now = system.currentTick;
   const prev = MENU_OPEN_CD.get(player.id) || 0;
-  if (now - prev < 6) return;
+  if (now - prev < 10) return;
   MENU_OPEN_CD.set(player.id, now);
   system.run(() => openMainMenu(player));
 }

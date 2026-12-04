@@ -13,7 +13,7 @@ public final class OmniHudMod {
     private OmniHudMod() {}
 
     public static void initClient() {
-        LOG.info("OmniHUD Studio v5.3 (Horizon 100+ FPS + 3D bat/radarplayyer) initializing...");
+        LOG.info("OmniHUD v6.1 initializing...");
         OmniHudConfig.get();
         BatWeaponHelper.onClientAttackHook = MotionHudHelper::triggerHitConfirm;
     }

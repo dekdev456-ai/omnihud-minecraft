@@ -9,7 +9,7 @@
   ],
   "license": "${license}",
   "icon": "${mod_id}.png",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
     "client": [
       "com.omnihud.fabric.OmniHudFabricClient"

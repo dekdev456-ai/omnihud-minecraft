@@ -1,11 +1,11 @@
 {
-  "name": "OmniHUD Studio v5.4 — Horizon 100+ FPS, bat 3D & radarplayyer",
-  "short_name": "OmniHUD v5.4",
+  "name": "OmniHUD v6.1 — Custom HUD, bat 3D & radarplayyer",
+  "short_name": "OmniHUD v6.1",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#090d16",
   "theme_color": "#22d3ee",
-  "description": "Zero-lag Horizon-style HUD, Live UI Theme/Lang/Font Menu, Free-Move No-Drop Lock, Stocked House & Blender 3D bat + radarplayyer Weapons for Minecraft Java & Bedrock.",
+  "description": "High-FPS Custom HUD, Live UI Theme/Lang/Font Menu, Free-Move No-Drop Lock, Stocked House & 3D bat + radarplayyer (2s Vortex-Lift + Lightning) for Minecraft Java & Bedrock.",
   "icons": [
     {
       "src": "/assets/bat-icon.png",

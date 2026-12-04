@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "OmniHUD Studio v5.4 - Command, PvP Kit, bat, radarplayyer & House",
-    "description": "Horizon 100+ FPS Controller, Live Theme/Lang/Font Menu, Free-Move No-Drop, bat 3D 1-Hit Kill, radarplayyer 5s Bomb & Stocked House.",
-    "uuid": "a54b8e90-ab29-4a70-c880-202605500003",
+    "name": "OmniHUD v6.1 — Behavior Pack (Weapons, Menu & PvP)",
+    "description": "OmniHUD v6.1 In-Game Settings Menu, 3D bat 1-Hit Kill, radarplayyer 2s Vortex-Lift + Lightning Bomb, PvP Kit & Stocked House.",
+    "uuid": "a61b2c30-de50-4a90-b120-202606100003",
     "version": [
-      5,
-      4,
+      6,
+      1,
       0
     ],
     "min_engine_version": [
@@ -18,7 +18,7 @@
   "modules": [
     {
       "type": "data",
-      "uuid": "a54b8e90-ab29-4a70-c880-202605500004",
+      "uuid": "a61b2c30-de50-4a90-b120-202606100004",
       "version": [
         1,
         0,
@@ -28,7 +28,7 @@
     {
       "type": "script",
       "language": "javascript",
-      "uuid": "a54b8e90-ab29-4a70-c880-202605500005",
+      "uuid": "a61b2c30-de50-4a90-b120-202606100005",
       "version": [
         1,
         0,
@@ -45,14 +45,6 @@
     {
       "module_name": "@minecraft/server-ui",
       "version": "2.0.0"
-    },
-    {
-      "uuid": "a54b8e90-ab29-4a70-c880-202605500001",
-      "version": [
-        5,
-        4,
-        0
-      ]
     }
   ]
 }

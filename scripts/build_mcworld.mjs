@@ -166,7 +166,7 @@ export async function buildMcworld() {
   const parsed = readBedrockLevelDat(levelDatRaw);
   const rootMap = parsed.root.val;
 
-  const worldTitle = "OmniHUD v5.5 Creative PvP";
+  const worldTitle = "OmniHUD v6.1 Creative PvP";
   rootMap.set("LevelName", { type: 8, val: worldTitle });
   rootMap.set("GameType", { type: 3, val: 1 }); // Creative
   rootMap.set("ForceGameType", { type: 1, val: 1 });
@@ -181,6 +181,14 @@ export async function buildMcworld() {
   rootMap.set("SpawnX", { type: 3, val: 256 });
   rootMap.set("SpawnY", { type: 3, val: 4 });
   rootMap.set("SpawnZ", { type: 3, val: 256 });
+  rootMap.set("MultiplayerGame", { type: 1, val: 1 });
+  rootMap.set("MultiplayerGameIntent", { type: 1, val: 1 });
+  rootMap.set("LANBroadcast", { type: 1, val: 1 });
+  rootMap.set("LANBroadcastIntent", { type: 1, val: 1 });
+  rootMap.set("XBLBroadcastIntent", { type: 3, val: 3 });
+  rootMap.set("PlatformBroadcastIntent", { type: 3, val: 3 });
+  rootMap.set("texturePacksRequired", { type: 1, val: 0 });
+  rootMap.set("playerPermissionsLevel", { type: 3, val: 2 });
 
   const newLevelDat = writeBedrockLevelDat(parsed);
   const outEntries = [];
@@ -193,8 +201,8 @@ export async function buildMcworld() {
   outEntries.push({ name: "level.dat_old", data: newLevelDat });
   outEntries.push({ name: "levelname.txt", data: Buffer.from(worldTitle, "utf8") });
 
-  const rpActivation = [{ pack_id: RP_HEADER_UUID, subpack: "cyber_neon_mobile", version: [5, 5, 0] }];
-  const bpActivation = [{ pack_id: BP_HEADER_UUID, version: [5, 5, 0] }];
+  const rpActivation = [{ pack_id: RP_HEADER_UUID, subpack: "cyber_neon_mobile", version: [6, 1, 0] }];
+  const bpActivation = [{ pack_id: BP_HEADER_UUID, version: [6, 1, 0] }];
   outEntries.push({ name: "world_resource_packs.json", data: Buffer.from(JSON.stringify(rpActivation, null, 2), "utf8") });
   outEntries.push({ name: "world_behavior_packs.json", data: Buffer.from(JSON.stringify(bpActivation, null, 2), "utf8") });
 

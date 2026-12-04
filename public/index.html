@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniHUD Studio v5.4 — Horizon 100+ FPS, bat 3D + radarplayyer 3D &amp; เล่นหลายคนไม่เด้ง</title>
+  <title>OmniHUD v6.1 — แยก Resource + Behavior Pack, bat 3D + radarplayyer 2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า &amp; บอกที่ใส่ทุกไฟล์</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#22d3ee" />
   <link rel="icon" href="/assets/bat-icon.png" type="image/png" />
@@ -13,18 +13,15 @@
   <div class="container">
     <section class="hero">
       <div class="badge-row">
-        <span class="badge green">v5.3 Horizon 100+ FPS + Dark Mode เปิดทันที</span>
+        <span class="badge green">v6.1 ลื่น 100+ FPS + แยก Resource &amp; Behavior Pack</span>
         <span class="badge">Java 1.20.1 – 26.3 Latest</span>
-        <span class="badge gold">Bedrock 1.20 – 26.x+ (มือถือ &amp; คอม)</span>
-        <span class="badge">bat 3D (1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตายทันที) + radarplayyer 3D</span>
+        <span class="badge gold">Bedrock 1.20 – 26.x+ (มือถือ &amp; คอม + เล่นกับเพื่อนได้)</span>
+        <span class="badge">bat 3D (1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตาย) + radarplayyer 2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า</span>
         <span class="badge gold">บ้านพร้อมเตียง/เสบียง/อาวุธ + ย้ายของอิสระห้ามทิ้ง</span>
       </div>
-      <h1>OmniHUD Studio v5.3 — อาวุธ bat 3D (รูปไม้ตี), radarplayyer 3D &amp; บ้านพร้อมของครบ</h1>
+      <h1>OmniHUD v6.1 — แยก Resource + Behavior Pack, radarplayyer 2 วิ ดูดขึ้นฟ้า + ฟ้าผ่า &amp; เล่นกับเพื่อนได้</h1>
       <p>
-        <b>ใหม่ใน v5.3:</b> เปลี่ยนอาวุธชิ้นแรกเป็น <b><code>bat</code> (ไม้ตีเบสบอล 3D จาก Blender 5.3 + ไอคอนรูปไม้ตี)</b> —
-        <b>ตีทีเดียวติด Slowness IV + ไฟไหม้ + ฟ้าผ่า และตายทันที</b>! มาพร้อม <b><code>radarplayyer</code> 3D</b> (กดใช้แล้วรอ 5 วิ ระเบิดเป็นหลุมเล็กๆ),
-        <b>บ้านพร้อมเตียงนอน + กล่องเก็บของ + เสบียงอาหาร + กล่องอาวุธครบให้อัตโนมัติ</b>,
-        <b>ย้ายของในกระเป๋าและใส่กล่องได้อิสระทุกชิ้น แต่ห้ามทิ้งลงพื้น</b>, และสลับ 6 ธีม / ภาษา ไทย-EN / ตัวหนังสือใหญ่ได้ในเมนูคลิกขวา!
+        <b>ใหม่ใน v6.1:</b> อัปเกรด <b><code>radarplayyer</code> 3D</b> เป็น <b>ระเบิดใน 2 วินาที พร้อมดูดสิ่งรอบตัวในวงลอยขึ้นฟ้า + ฟ้าผ่าลงมา</b>! แยกไฟล์ชัดเจนเป็น <b><code>OmniHUD-ResourcePack.mcpack</code></b> และ <b><code>OmniHUD-BehaviorPack.mcpack</code></b> พร้อมป้ายบอก<b>"ใส่ในไหน"</b>ทุกไฟล์ เล่นกับเพื่อนได้ทั้ง Java &amp; Bedrock!
       </p>
       <div class="theme-pills">
         <span class="pill" style="border-color:#38bdf8;color:#38bdf8">1. Midnight Slate</span>
@@ -41,7 +38,7 @@
     </section>
 
     <div class="filter-bar" role="tablist" aria-label="Filter downloads by platform">
-      <button class="filter-btn active" data-filter="all">แสดงทั้งหมด (13 ไฟล์)</button>
+      <button class="filter-btn active" data-filter="all">แสดงทั้งหมด (14 ไฟล์)</button>
       <button class="filter-btn" data-filter="mobile">โหลดบนมือถือ (Mobile)</button>
       <button class="filter-btn" data-filter="pc">โหลดบนคอม (PC)</button>
       <button class="filter-btn" data-filter="bedrock">Minecraft Bedrock</button>
@@ -49,63 +46,89 @@
       <button class="filter-btn" data-filter="weapons">แยกเฉพาะอาวุธ bat + radarplayyer</button>
     </div>
 
-    <h2 class="section-title" data-section="bedrock">Minecraft Bedrock — รวมทั้งหมดในไฟล์เดียว &amp; แยกอาวุธ (มือถือ Android/iOS &amp; PC | 1.20 – 26.x+)</h2>
+    <div class="notice" style="margin-top:16px">
+      <b>คู่มือแยกที่ใส่ไฟล์ (แต่ละไฟล์เอาไปใส่ในไหน?):</b>
+      <br />• <b><code>.mcworld</code></b> — <b>ใส่ใน:</b> กดเปิดไฟล์เข้าเกมได้เลย (จะเข้าเมนู <code>Worlds / โลก</code> อัตโนมัติ)
+      <br />• <b><code>OmniHUD-ResourcePack.mcpack</code></b> — <b>ใส่ใน:</b> <code>ตั้งค่าโลก -&gt; Resource Packs (แพ็กทรัพยากร)</code> หรือ <code>Settings -&gt; Global Resources</code> (โฟลเดอร์ <code>resource_packs</code>)
+      <br />• <b><code>OmniHUD-BehaviorPack.mcpack</code></b> — <b>ใส่ใน:</b> <code>ตั้งค่าโลก -&gt; Behavior Packs (แพ็กพฤติกรรม)</code> (โฟลเดอร์ <code>behavior_packs</code> — เปิดคู่กับ Resource Pack ในโลกเดียวกัน)
+      <br />• <b><code>.mcaddon</code></b> — <b>ใส่ใน:</b> กดเปิดไฟล์เดียว เกมจะแยกเข้าทั้ง <code>Resource Packs</code> + <code>Behavior Packs</code> ให้อัตโนมัติ (เปิด Activate ทั้ง 2 ช่องในตั้งค่าโลก)
+      <br />• <b><code>.jar</code> (Java ทั้งหมด)</b> — <b>ใส่ใน:</b> โฟลเดอร์ <code>.minecraft/mods</code> (หรือโฟลเดอร์ <code>mods</code> ของ Launcher / Server) ให้ตรง Loader &amp; เวอร์ชันเกม
+    </div>
+
+    <h2 class="section-title" data-section="bedrock">Minecraft Bedrock — แยก Resource Pack / Behavior Pack &amp; รวมไฟล์เดียว (มือถือ &amp; คอม | 1.20 – 26.x+)</h2>
     <div class="notice">
-      <b>สำหรับมือถือ &amp; คอม Bedrock (อัปเดต v5.3):</b> แพ็กเปิดใช้ธีม Dark Mode ให้อัตโนมัติทันทีไม่ต้องตั้งใน Global Resources! กดใช้/คลิกขวาไอเทมตั้งค่าในช่อง 9 (<b>ตั้งค่า OmniHUD</b> — ย้ายช่อง/เก็บใส่กล่องได้ทุกชิ้น แต่ห้ามทิ้งลงพื้น) เพื่อ<b>เลือกภาษา ไทย/English, ตัวอักษรใหญ่, สลับทั้ง 6 ธีมทันที, และสร้างบ้านพร้อมของครบ</b>!
-      <br />อยากเข้าเล่นเลยโหลดไฟล์สีเขียว <b>OmniHUD-PvP-Creative-World.mcworld</b> (ตั้ง <b>Cheats ON + Always Day + Keep Inventory + Creative + v5.3</b> ให้ครบในคลิกเดียว)
+      <b>สำหรับมือถือ &amp; คอม Bedrock (อัปเดต v6.1 — เพื่อนเข้าเล่นด้วยกันได้):</b> <b>radarplayyer</b> ปรับเป็นระเบิดใน <b>2 วิ + ดูดสิ่งในวงลอยขึ้นฟ้า + ฟ้าผ่า</b> แล้ว! และตั้ง <b>Multiplayer + Cheats + Always Day + Keep Inventory + Creative</b> ให้เพื่อนจอยได้ทันที!
     </div>
     <div class="grid">
       <div class="card featured-mobile" data-tags="bedrock mobile pc">
         <div>
           <div class="tag-row">
             <span class="tag" style="border-color:#34d399;color:#34d399">แนะนำสำหรับมือถือ &amp; คอม</span>
-            <span class="tag">.mcworld พร้อมเล่น v5.3</span>
+            <span class="tag">.mcworld พร้อมเล่น v6.1</span>
           </div>
           <h3>OmniHUD-PvP-Creative-World.mcworld</h3>
-          <div class="meta green">Bedrock 1.20.0 – 26.x+ | โลก Creative + Cheats + Always Day + Keep Inventory</div>
+          <div class="meta green">Bedrock 1.20.0 – 26.x+ | โลก Creative + Multiplayer เพื่อนจอยได้ + Keep Inventory</div>
           <p>
-            <b>กดเปิดเข้า Minecraft บนมือถือ/คอมได้ทันที!</b> เปิด <b>Cheats + Always Day + Keep Inventory + Creative</b> ครบ,
-            รวมแพ็ก <b>OmniHUD v5.3 Dark Mode + bat 3D (1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตายทันที) + radarplayyer 3D + บ้านพร้อมของครบ + ชุด Crystal PvP</b>!
+            <b>กดเปิดเข้า Minecraft แล้วชวนเพื่อนจอยได้เลย!</b> รวม <b>OmniHUD v6.1 Dark UI + bat 3D + radarplayyer (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า) + บ้านพร้อมของครบ + ชุด PvP</b>!
           </p>
+          <div class="meta" style="color:#34d399;margin-top:8px"><b>ใส่ใน:</b> กดเปิดไฟล์เข้าเกมทันที -&gt; เข้าเมนู <code>Worlds (โลก)</code> อัตโนมัติ</div>
         </div>
-        <a class="btn green" href="/downloads/OmniHUD-PvP-Creative-World.mcworld" download>โหลดโลกพร้อมเล่น (.mcworld v5.3)</a>
+        <a class="btn green" href="/downloads/OmniHUD-PvP-Creative-World.mcworld" download>โหลดโลกพร้อมเล่น (.mcworld v6.1)</a>
       </div>
 
       <div class="card highlight" data-tags="bedrock mobile pc">
         <div>
           <div class="tag-row">
-            <span class="tag">รวมทั้งหมดในไฟล์เดียว</span>
-            <span class="tag">RP + BP v5.3</span>
+            <span class="tag">แยกไฟล์ Resource Pack</span>
+            <span class="tag">HUD + โมเดล 3D v6.1</span>
           </div>
-          <h3>OmniHUD-Bedrock-AllInOne.mcaddon</h3>
-          <div class="meta">Bedrock 1.20.0 – 26.x+ | ใส่ในโลกของคุณเอง (v5.3)</div>
+          <h3>OmniHUD-ResourcePack.mcpack</h3>
+          <div class="meta">Bedrock 1.20.0 – 26.x+ | Resource Pack แยกเดี่ยว (v6.1)</div>
           <p>
-            รวม <b>Horizon Dark Mode UI + อาวุธ bat 3D (รูปไม้ตี 1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตาย) + radarplayyer 3D (5 วิระเบิด) + บ้านพร้อมของครบ + ย้ายของอิสระห้ามทิ้ง + ชุด Crystal PvP + เมนูคำสั่ง</b> ครบในไฟล์เดียว!
+            ไฟล์แยก <b>Resource Pack</b> มีครบทั้ง <b>Custom HUD 6 ธีม (หน้าเมนูหลักคง Vanilla เดิม)</b> และ <b>โมเดล 3D + ไอคอนอาวุธ bat &amp; radarplayyer</b> โหลดไว เพื่อนจอยโหลดไม่ค้าง
           </p>
+          <div class="meta" style="color:#38bdf8;margin-top:8px"><b>ใส่ใน:</b> <code>ตั้งค่าโลก -&gt; Resource Packs</code> หรือ <code>Global Resources</code> (โฟลเดอร์ <code>resource_packs</code>)</div>
         </div>
-        <a class="btn gold" href="/downloads/OmniHUD-Bedrock-AllInOne.mcaddon" download>โหลด Add-On ตัวเต็ม (.mcaddon v5.3)</a>
+        <a class="btn" href="/downloads/OmniHUD-ResourcePack.mcpack" download>โหลด Resource Pack (.mcpack v6.1)</a>
+      </div>
+
+      <div class="card highlight" data-tags="bedrock mobile pc">
+        <div>
+          <div class="tag-row">
+            <span class="tag">แยกไฟล์ Behavior Pack</span>
+            <span class="tag">อาวุธ + เมนู HUD v6.1</span>
+          </div>
+          <h3>OmniHUD-BehaviorPack.mcpack</h3>
+          <div class="meta">Bedrock 1.20.0 – 26.x+ | Behavior Pack แยกเดี่ยว (v6.1)</div>
+          <p>
+            ไฟล์แยก <b>Behavior Pack</b> มีครบทั้งระบบ <b>bat (1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตาย) + radarplayyer (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า) + เมนูตั้งค่า OmniHUD + คำสั่ง + เพลง + บ้าน + ย้ายของห้ามทิ้ง</b>
+          </p>
+          <div class="meta" style="color:#fbbf24;margin-top:8px"><b>ใส่ใน:</b> <code>ตั้งค่าโลก -&gt; Behavior Packs</code> (โฟลเดอร์ <code>behavior_packs</code> — ใช้คู่ Resource Pack)</div>
+        </div>
+        <a class="btn" href="/downloads/OmniHUD-BehaviorPack.mcpack" download>โหลด Behavior Pack (.mcpack v6.1)</a>
       </div>
 
       <div class="card" data-tags="bedrock mobile pc">
         <div>
           <div class="tag-row">
-            <span class="tag">มือถือ + คอม</span>
-            <span class="tag">เข้าเล่นเซิร์ฟเวอร์</span>
+            <span class="tag">รวม RP + BP ในไฟล์เดียว</span>
+            <span class="tag">v6.1</span>
           </div>
-          <h3>OmniHUD-Bedrock-GlobalPack.mcpack</h3>
-          <div class="meta">Bedrock 1.20.0 – 26.x+ | Global Resource Pack (v5.3)</div>
+          <h3>OmniHUD-Bedrock-AllInOne.mcaddon</h3>
+          <div class="meta">Bedrock 1.20.0 – 26.x+ | ใส่ในโลกของคุณเอง (v6.1)</div>
           <p>
-            สำหรับ<b>เข้าเล่นเซิร์ฟเวอร์ภายนอก</b> หน้าเมนูหลักคง Vanilla เดิม 100% แต่ในเกมได้ Horizon Dark-Mode UI เปิดใช้อัตโนมัติทันที + โมเดล <b>bat 3D &amp; radarplayyer 3D</b> ลื่นไม่กินสเปก
+            รวมทั้ง <b>Resource Pack + Behavior Pack v6.1</b> ครบในไฟล์เดียว (<b>radarplayyer 2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า</b> + แก้บัค Watchdog + เพื่อนเข้าเล่นด้วยกันได้ทันที)!
           </p>
+          <div class="meta" style="color:#fbbf24;margin-top:8px"><b>ใส่ใน:</b> กดเปิดเข้าเกม -&gt; เปิดใช้งานทั้ง <code>Resource Packs</code> + <code>Behavior Packs</code> ในตั้งค่าโลก</div>
         </div>
-        <a class="btn" href="/downloads/OmniHUD-Bedrock-GlobalPack.mcpack" download>โหลด Resource Pack (.mcpack v5.3)</a>
+        <a class="btn gold" href="/downloads/OmniHUD-Bedrock-AllInOne.mcaddon" download>โหลด Add-On ตัวเต็ม (.mcaddon v6.1)</a>
       </div>
     </div>
 
     <h2 class="section-title" data-section="java">Minecraft Java Edition — รวมทั้งหมดในไฟล์เดียว (PC &amp; มือถือ PojavLauncher / Zalith | 1.20.1 – 26.3)</h2>
     <div class="notice">
-      <b>วิธีใช้ฝั่ง Java (PC และ มือถือ PojavLauncher / Zalith / Fold Craft):</b> เลือกโหลด <b>1 ไฟล์</b> ให้ตรงเวอร์ชัน &amp; Loader แล้ววางในโฟลเดอร์ <code>mods</code> (ไม่ต้องลง Fabric API เพิ่ม!)
-      มีครบ <b>Horizon 100+ FPS UI + bat 3D (1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตาย) + radarplayyer 3D (5 วิระเบิด) + บ้านพร้อมของครบ + ย้ายของอิสระห้ามทิ้ง + ชุด Crystal PvP + กด <code>G</code>/<code>H</code> เมนู ไทย/EN</b>!
+      <b>วิธีใช้ฝั่ง Java (PC และ มือถือ PojavLauncher / Zalith / Fold Craft):</b> เลือกโหลด <b>1 ไฟล์</b> ให้ตรงเวอร์ชัน &amp; Loader แล้วนำไปวางในโฟลเดอร์ <b><code>.minecraft/mods</code></b> (ไม่ต้องลง Fabric API เพิ่ม — เปิด LAN / เซิร์ฟเวอร์เล่นกับเพื่อนได้ทันที!)
+      มีครบ <b>Custom HUD 100+ FPS + bat 3D + radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า) + บ้านพร้อมของครบ + ย้ายของอิสระห้ามทิ้ง + ชุด Crystal PvP + เมนู ไทย/EN</b>!
     </div>
     <div class="grid">
       <div class="card highlight" data-tags="java pc mobile">
@@ -115,10 +138,11 @@
             <span class="tag" style="border-color:#fbbf24;color:#fbbf24">26.3 เวอร์ชันล่าสุด</span>
           </div>
           <h3>OmniHUD-Fabric-26.x-Latest.jar</h3>
-          <div class="meta">Fabric / Quilt | Minecraft 26.1 – 26.3+ (Latest v5.3)</div>
+          <div class="meta">Fabric / Quilt | Minecraft 26.1 – 26.3+ (Latest v6.1)</div>
           <p>
-            รวมครบทุกฟีเจอร์สำหรับ Minecraft ล่าสุด <b>26.3</b>: Horizon Native Atlas HUD 100+ FPS, <b>bat 3D (1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตาย)</b>, <b>radarplayyer 3D</b>, บ้านพร้อมของครบ, ชุด Crystal PvP, เมนู ไทย/EN และ YouTube
+            รวมครบทุกฟีเจอร์สำหรับ Minecraft ล่าสุด <b>26.3</b>: Native Atlas HUD 100+ FPS, <b>bat 3D</b>, <b>radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า)</b>, บ้านพร้อมของครบ, ชุด Crystal PvP, เมนู ไทย/EN และ YouTube
           </p>
+          <div class="meta" style="color:#38bdf8;margin-top:8px"><b>ใส่ใน:</b> โฟลเดอร์ <code>.minecraft/mods</code> (เฉพาะ <code>Fabric / Quilt 26.1–26.3+</code>)</div>
         </div>
         <a class="btn gold" href="/downloads/OmniHUD-Fabric-26.x-Latest.jar" download>โหลด Fabric 26.3 Latest (.jar)</a>
       </div>
@@ -130,10 +154,11 @@
             <span class="tag">1.21 – 1.21.4</span>
           </div>
           <h3>OmniHUD-Fabric-Quilt-1.21.x.jar</h3>
-          <div class="meta">Fabric / Quilt | Minecraft 1.21 – 1.21.4 (v5.3)</div>
+          <div class="meta">Fabric / Quilt | Minecraft 1.21 – 1.21.4 (v6.1)</div>
           <p>
-            ตัวเสถียรสำหรับ 1.21.x ทั้งบนคอมและมือถือ รวม Horizon UI, <b>bat 3D + radarplayyer 3D</b>, บ้านพร้อมเตียง/เสบียง/อาวุธ, ย้ายของอิสระห้ามทิ้ง, ชุด Crystal PvP, เมนูคำสั่ง และ YouTube (ไม่ต้องลง Fabric API)
+            ตัวเสถียรสำหรับ 1.21.x ทั้งบนคอมและมือถือ รวม Custom HUD, <b>bat 3D + radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า)</b>, บ้านพร้อมเตียง/เสบียง/อาวุธ, ย้ายของอิสระห้ามทิ้ง และ YouTube
           </p>
+          <div class="meta" style="color:#38bdf8;margin-top:8px"><b>ใส่ใน:</b> โฟลเดอร์ <code>.minecraft/mods</code> (เฉพาะ <code>Fabric / Quilt 1.21–1.21.4</code>)</div>
         </div>
         <a class="btn" href="/downloads/OmniHUD-Fabric-Quilt-1.21.x.jar" download>โหลด Fabric / Quilt 1.21.x (.jar)</a>
       </div>
@@ -145,10 +170,11 @@
             <span class="tag">Forge 1.21.1</span>
           </div>
           <h3>OmniHUD-Forge-1.21.x.jar</h3>
-          <div class="meta">Forge | Minecraft 1.21.1 (v5.3)</div>
+          <div class="meta">Forge | Minecraft 1.21.1 (v6.1)</div>
           <p>
-            สำหรับ Forge 1.21.1 รวมครบ Horizon UI 100+ FPS, <b>bat 3D + radarplayyer 3D</b>, บ้านพร้อมของครบ, ย้ายของอิสระห้ามทิ้ง, เมนูคำสั่ง, ชุด Crystal PvP และเพลง YouTube เต็มเพลง
+            สำหรับ Forge 1.21.1 รวมครบ Custom HUD 100+ FPS, <b>bat 3D + radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า)</b>, บ้านพร้อมของครบ, ย้ายของอิสระห้ามทิ้ง, เมนูคำสั่ง และเพลง YouTube
           </p>
+          <div class="meta" style="color:#38bdf8;margin-top:8px"><b>ใส่ใน:</b> โฟลเดอร์ <code>.minecraft/mods</code> (เฉพาะ <code>Forge 1.21.1</code>)</div>
         </div>
         <a class="btn" href="/downloads/OmniHUD-Forge-1.21.x.jar" download>โหลด Forge 1.21.x (.jar)</a>
       </div>
@@ -160,10 +186,11 @@
             <span class="tag">NeoForge 1.21.1</span>
           </div>
           <h3>OmniHUD-NeoForge-1.21.x.jar</h3>
-          <div class="meta">NeoForge | Minecraft 1.21.1 (v5.3)</div>
+          <div class="meta">NeoForge | Minecraft 1.21.1 (v6.1)</div>
           <p>
-            สำหรับ NeoForge 21.1.x ประสิทธิภาพ 0-Allocation รีด FPS สูงสุด รวมครบ 6 ธีม, <b>bat 3D + radarplayyer 3D</b>, บ้านพร้อมของครบ, ย้ายของอิสระห้ามทิ้ง และเพลง YouTube
+            สำหรับ NeoForge 21.1.x ประสิทธิภาพ 0-Allocation รีด FPS สูงสุด รวมครบ 6 ธีม, <b>bat 3D + radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า)</b>, บ้านพร้อมของครบ, ย้ายของอิสระห้ามทิ้ง และเพลง YouTube
           </p>
+          <div class="meta" style="color:#38bdf8;margin-top:8px"><b>ใส่ใน:</b> โฟลเดอร์ <code>.minecraft/mods</code> (เฉพาะ <code>NeoForge 1.21.1</code>)</div>
         </div>
         <a class="btn" href="/downloads/OmniHUD-NeoForge-1.21.x.jar" download>โหลด NeoForge 1.21.x (.jar)</a>
       </div>
@@ -175,10 +202,11 @@
             <span class="tag">1.20.1 – 1.20.4</span>
           </div>
           <h3>OmniHUD-Fabric-Quilt-1.20.x.jar</h3>
-          <div class="meta">Fabric / Quilt | Minecraft 1.20.1 – 1.20.4 (v5.3)</div>
+          <div class="meta">Fabric / Quilt | Minecraft 1.20.1 – 1.20.4 (v6.1)</div>
           <p>
-            สำหรับ 1.20.1–1.20.4 ทั้งคอมและมือถือ รวม Horizon UI, <b>bat 3D + radarplayyer 3D</b>, บ้านพร้อมของครบ, ย้ายของอิสระห้ามทิ้ง, ชุด Crystal PvP และ YouTube ครบในไฟล์เดียว
+            สำหรับ 1.20.1–1.20.4 ทั้งคอมและมือถือ รวม Custom HUD, <b>bat 3D + radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า)</b>, บ้านพร้อมของครบ, ย้ายของอิสระห้ามทิ้ง, ชุด Crystal PvP และ YouTube
           </p>
+          <div class="meta" style="color:#38bdf8;margin-top:8px"><b>ใส่ใน:</b> โฟลเดอร์ <code>.minecraft/mods</code> (เฉพาะ <code>Fabric / Quilt 1.20.1–1.20.4</code>)</div>
         </div>
         <a class="btn" href="/downloads/OmniHUD-Fabric-Quilt-1.20.x.jar" download>โหลด Fabric / Quilt 1.20.x (.jar)</a>
       </div>
@@ -190,18 +218,19 @@
             <span class="tag">Forge 1.20.1</span>
           </div>
           <h3>OmniHUD-Forge-1.20.1.jar</h3>
-          <div class="meta">Forge | Minecraft 1.20.1 (v5.3)</div>
+          <div class="meta">Forge | Minecraft 1.20.1 (v6.1)</div>
           <p>
-            สำหรับ Forge 1.20.1 ครบทุกฟีเจอร์ v5.3: Horizon UI, <b>bat 3D + radarplayyer 3D</b>, บ้านพร้อมของครบ, ย้ายของอิสระห้ามทิ้ง, ชุด Crystal PvP และ YouTube
+            สำหรับ Forge 1.20.1 ครบทุกฟีเจอร์ v6.1: Custom HUD, <b>bat 3D + radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า)</b>, บ้านพร้อมของครบ, ย้ายของอิสระห้ามทิ้ง, ชุด Crystal PvP และ YouTube
           </p>
+          <div class="meta" style="color:#38bdf8;margin-top:8px"><b>ใส่ใน:</b> โฟลเดอร์ <code>.minecraft/mods</code> (เฉพาะ <code>Forge 1.20.1</code>)</div>
         </div>
         <a class="btn" href="/downloads/OmniHUD-Forge-1.20.1.jar" download>โหลด Forge 1.20.1 (.jar)</a>
       </div>
     </div>
 
-    <h2 class="section-title" data-section="weapons">ไฟล์แยกเฉพาะอาวุธ bat 3D (รูปไม้ตี) + radarplayyer 3D (สร้างด้วย Blender 5.3 — แยกค่าย)</h2>
+    <h2 class="section-title" data-section="weapons">ไฟล์แยกเฉพาะอาวุธ bat 3D (รูปไม้ตี) + radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า — แยกค่าย)</h2>
     <div class="notice">
-      <b>สำหรับคนที่อยากลงเฉพาะอาวุธ (ไม่แก้ UI อื่น):</b> ได้ครบทั้ง <b><code>bat</code> 3D</b> (รูปไม้ตี — ตีทีเดียวติด Slowness IV + ไฟไหม้ + ฟ้าผ่า + ตายทันที) และ <b><code>radarplayyer</code> 3D</b> (กดแล้วรอ 5 วิ ระเบิดตรงนั้นเป็นหลุมเล็กๆ)!
+      <b>สำหรับคนที่อยากลงเฉพาะอาวุธ (ไม่แก้ UI อื่น):</b> ได้ครบทั้ง <b><code>bat</code> 3D</b> (ตีทีเดียว Slowness IV + ไฟไหม้ + ฟ้าผ่า + ตายทันที) และ <b><code>radarplayyer</code> 3D</b> (กดแล้วรอ <b>2 วิ</b> ดูดสิ่งรอบตัวลอยขึ้นฟ้า + ฟ้าผ่า + ระเบิด)!
     </div>
     <div class="grid">
       <div class="card featured-mobile" data-tags="bedrock mobile pc weapons">
@@ -211,10 +240,11 @@
             <span class="tag">bat + radarplayyer 3D</span>
           </div>
           <h3>Bat-Radar-Weapons-Bedrock.mcaddon</h3>
-          <div class="meta green">Bedrock 1.20.0 – 26.x+ | Blender 3D Attachable + Script v5.3</div>
+          <div class="meta green">Bedrock 1.20.0 – 26.x+ | Blender 3D Attachable + Script v6.1</div>
           <p>
-            ไฟล์แยกเฉพาะอาวุธ <b>bat 3D (รูปไม้ตี — 1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตาย)</b> + <b>radarplayyer 3D</b> (5 วิระเบิดหลุมเล็ก) สำหรับ Bedrock บนมือถือ &amp; PC
+            ไฟล์แยกเฉพาะอาวุธ <b>bat 3D (1 ฮิต Slow+ไฟ+ฟ้าผ่า+ตาย)</b> + <b>radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า+ระเบิด)</b> สำหรับ Bedrock บนมือถือ &amp; PC
           </p>
+          <div class="meta" style="color:#34d399;margin-top:8px"><b>ใส่ใน:</b> กดเปิดเข้าเกม -&gt; เปิดใช้งานทั้ง <code>Resource Packs</code> + <code>Behavior Packs</code> ในตั้งค่าโลก</div>
         </div>
         <a class="btn green" href="/downloads/Bat-Radar-Weapons-Bedrock.mcaddon" download>โหลด bat + radarplayyer Bedrock (.mcaddon)</a>
       </div>
@@ -228,8 +258,9 @@
           <h3>Bat-Radar-Weapons-Java-26.x-Latest.jar</h3>
           <div class="meta">Fabric / Quilt 26.1 – 26.3+ | แยกเฉพาะอาวุธ (ไม่แก้ UI)</div>
           <p>
-            ม็อดแยกเฉพาะ <b>bat 3D + radarplayyer 3D</b> (Blender) สำหรับ Java 26.3 บนคอมและมือถือ (ไม่ต้องลง Fabric API เพิ่ม)
+            ม็อดแยกเฉพาะ <b>bat 3D + radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า)</b> สำหรับ Java 26.3 บนคอมและมือถือ (ไม่ต้องลง Fabric API เพิ่ม)
           </p>
+          <div class="meta" style="color:#38bdf8;margin-top:8px"><b>ใส่ใน:</b> โฟลเดอร์ <code>.minecraft/mods</code> (เฉพาะ <code>Fabric / Quilt 26.1–26.3+</code>)</div>
         </div>
         <a class="btn gold" href="/downloads/Bat-Radar-Weapons-Java-26.x-Latest.jar" download>โหลด bat + radarplayyer Java 26.3 (.jar)</a>
       </div>
@@ -243,8 +274,9 @@
           <h3>Bat-Radar-Weapons-Java-1.21.x.jar</h3>
           <div class="meta">Fabric / Quilt 1.21.x | แยกเฉพาะอาวุธ (ไม่แก้ UI)</div>
           <p>
-            ม็อดแยกเฉพาะ <b>bat 3D + radarplayyer 3D</b> (Blender) สำหรับ Java 1.21.x ตีทีเดียว Slow + ไฟ + ฟ้าผ่า + ตายทันที
+            ม็อดแยกเฉพาะ <b>bat 3D + radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า)</b> สำหรับ Java 1.21.x
           </p>
+          <div class="meta" style="color:#38bdf8;margin-top:8px"><b>ใส่ใน:</b> โฟลเดอร์ <code>.minecraft/mods</code> (เฉพาะ <code>Fabric / Quilt 1.21.x</code>)</div>
         </div>
         <a class="btn" href="/downloads/Bat-Radar-Weapons-Java-1.21.x.jar" download>โหลด bat + radarplayyer Java 1.21.x (.jar)</a>
       </div>
@@ -258,8 +290,9 @@
           <h3>Bat-Radar-Weapons-Java-1.20.x.jar</h3>
           <div class="meta">Fabric / Quilt 1.20.x | แยกเฉพาะอาวุธ (ไม่แก้ UI)</div>
           <p>
-            ม็อดแยกเฉพาะ <b>bat 3D + radarplayyer 3D</b> (Blender) สำหรับ Java 1.20.1–1.20.6 ทั้งคอมและมือถือ PojavLauncher / Zalith
+            ม็อดแยกเฉพาะ <b>bat 3D + radarplayyer 3D (2 วิ ดูดขึ้นฟ้า+ฟ้าผ่า)</b> สำหรับ Java 1.20.1–1.20.6 ทั้งคอมและมือถือ PojavLauncher / Zalith
           </p>
+          <div class="meta" style="color:#38bdf8;margin-top:8px"><b>ใส่ใน:</b> โฟลเดอร์ <code>.minecraft/mods</code> (เฉพาะ <code>Fabric / Quilt 1.20.1–1.20.6</code>)</div>
         </div>
         <a class="btn" href="/downloads/Bat-Radar-Weapons-Java-1.20.x.jar" download>โหลด bat + radarplayyer Java 1.20.x (.jar)</a>
       </div>
@@ -294,7 +327,7 @@
     </section>
 
     <footer>
-      OmniHUD Studio v5.3 Horizon 100+ FPS &amp; Blender 3D bat + radarplayyer — PC &amp; Mobile (Java 1.20.1–26.3 &amp; Bedrock 1.20–26.x+)
+      OmniHUD v6.1 Custom HUD &amp; 3D bat + radarplayyer (2s Vortex-Lift + Lightning) — PC &amp; Mobile (Java 1.20.1–26.3 &amp; Bedrock 1.20–26.x+)
     </footer>
   </div>
 

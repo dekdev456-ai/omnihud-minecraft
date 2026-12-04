@@ -9,7 +9,7 @@
   ],
   "license": "MIT",
   "icon": "omnihud.png",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
     "client": [
       "com.omnihud.OmniHudMod"

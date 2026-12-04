@@ -13,7 +13,7 @@ public class OmniHudMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        LOG.info("OmniHUD Studio 26.3 v5.3 (Horizon 100+ FPS + 3D bat/radarplayyer) initializing...");
+        LOG.info("OmniHUD v6.1 (26.3) initializing...");
         OmniHudConfig.get();
         BatWeaponHelper.onClientAttackHook = MotionHudHelper::triggerHitConfirm;
     }

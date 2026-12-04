@@ -11,21 +11,21 @@ fs.mkdirSync(PUB_DL, { recursive: true });
 
 const TARGETS = [
   {
-    src: path.join(ROOT, "java-mod-26.3", "build", "libs", "omnihud-fabric-26.3-1.0.0.jar"),
+    src: path.join(ROOT, "java-mod-26.3", "build", "libs", "omnihud-fabric-26.3-6.1.0.jar"),
     outName: "Bat-Radar-Weapons-Java-26.x-Latest.jar",
     mcRange: ">=26.0",
     javaRange: ">=25",
     compat: "JAVA_25",
   },
   {
-    src: path.join(ROOT, "java-mod", "fabric", "build", "libs", "omnihud-fabric-1.21.1-1.0.0.jar"),
+    src: path.join(ROOT, "java-mod", "fabric", "build", "libs", "omnihud-fabric-1.21.1-6.1.0.jar"),
     outName: "Bat-Radar-Weapons-Java-1.21.x.jar",
     mcRange: ">=1.21 <=1.21.11",
     javaRange: ">=21",
     compat: "JAVA_21",
   },
   {
-    src: path.join(ROOT, "java-mod-1.20.1", "fabric", "build", "libs", "omnihud-fabric-1.20.1-1.0.0.jar"),
+    src: path.join(ROOT, "java-mod-1.20.1", "fabric", "build", "libs", "omnihud-fabric-1.20.1-6.1.0.jar"),
     outName: "Bat-Radar-Weapons-Java-1.20.x.jar",
     mcRange: ">=1.20 <=1.20.6",
     javaRange: ">=17",
@@ -120,11 +120,11 @@ function buildStandaloneJar(target) {
   const fabricModJson = {
     schemaVersion: 1,
     id: "batradarweapons",
-    version: "5.3.0",
+    version: "6.1.0",
     name: "bat & radarplayyer 3D Weapons",
     description:
-      "Blender 3D bat weapon (1-hit Slowness IV, 5s Fire, Lightning Bolt & instant lethal hit) and radarplayyer (5s bomb).",
-    authors: ["OmniHUD Studio"],
+      "3D bat weapon (1-hit Slowness IV, 5s Fire, Lightning Bolt & instant lethal hit) and radarplayyer (2s vortex-lift + lightning bomb).",
+    authors: ["OmniHUD"],
     license: "MIT",
     icon: "assets/batradarweapons/icon.png",
     environment: "*",
@@ -140,7 +140,7 @@ function buildStandaloneJar(target) {
   outEntries.push({ name: "fabric.mod.json", data: Buffer.from(JSON.stringify(fabricModJson, null, 2), "utf8") });
   outEntries.push({
     name: "META-INF/MANIFEST.MF",
-    data: Buffer.from("Manifest-Version: 1.0\r\nImplementation-Title: bat & radarplayyer 3D Weapons\r\nImplementation-Version: 5.3.0\r\n\r\n", "utf8"),
+    data: Buffer.from("Manifest-Version: 1.0\r\nImplementation-Title: bat & radarplayyer 3D Weapons\r\nImplementation-Version: 6.1.0\r\n\r\n", "utf8"),
   });
 
   const distPath = path.join(DIST_JAVA, target.outName);

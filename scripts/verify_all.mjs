@@ -4,8 +4,9 @@ import zlib from "node:zlib";
 
 const ROOT = "D:/Modminecraft-bedrock-Java";
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const V5_RP_UUID = "a54b8e90-ab29-4a70-c880-202605500001";
-const SB_RP_UUID = "b39d8f60-df07-4e50-b860-202605500011";
+const V5_RP_UUID = "a61b2c30-de50-4a90-b120-202606100001";
+const V6_BP_UUID = "a61b2c30-de50-4a90-b120-202606100003";
+const SB_RP_UUID = "b61c3d40-ef60-4b80-a230-202606100011";
 
 function readZipEntries(zipPath) {
   const buf = fs.readFileSync(zipPath);
@@ -224,64 +225,78 @@ function verifyBedrockPack(packPath, mode) {
     else if (name.endsWith(".png")) { assertPngDims(data, `${packPath}:${name}`); pngCount++; }
   }
 
-  const rpPrefix = mode === "mcaddon" ? "OmniHUD_RP/" : (mode === "mcworld" ? "resource_packs/OmniHUD_RP/" : "");
-  const bpPrefix = mode === "mcaddon" ? "OmniHUD_BP/" : (mode === "mcworld" ? "behavior_packs/OmniHUD_BP/" : null);
+  const rpPrefix = mode === "mcaddon" ? "OmniHUD_RP/" : (mode === "mcworld" ? "resource_packs/OmniHUD_RP/" : (mode === "bp" ? null : ""));
+  const bpPrefix = mode === "mcaddon" ? "OmniHUD_BP/" : (mode === "mcworld" ? "behavior_packs/OmniHUD_BP/" : (mode === "bp" ? "" : null));
 
-  const rpManifest = JSON.parse(entries.get(`${rpPrefix}manifest.json`).toString("utf8"));
-  if (rpManifest.header.uuid !== V5_RP_UUID) {
-    throw new Error(`Expected v5.0 RP UUID in ${path.basename(packPath)}, got ${rpManifest.header.uuid}`);
-  }
-  if (JSON.stringify(rpManifest.header.min_engine_version) !== "[1,20,0]") {
-    throw new Error(`Expected RP min_engine_version [1,20,0] in ${path.basename(packPath)}`);
-  }
-  const firstSub = rpManifest.subpacks[0];
-  if (firstSub.folder_name !== "cyber_neon_mobile" || firstSub.memory_tier !== 0) {
-    throw new Error(`Expected first subpack (subpacks[0]) to be cyber_neon_mobile with memory_tier=0 in ${path.basename(packPath)}, got ${firstSub?.folder_name}`);
-  }
+  if (rpPrefix !== null) {
+    const rpManifest = JSON.parse(entries.get(`${rpPrefix}manifest.json`).toString("utf8"));
+    if (rpManifest.header.uuid !== V5_RP_UUID) {
+      throw new Error(`Expected v6.1 RP UUID in ${path.basename(packPath)}, got ${rpManifest.header.uuid}`);
+    }
+    if (JSON.stringify(rpManifest.header.version) !== "[6,1,0]") {
+      throw new Error(`Expected RP version [6,1,0] in ${path.basename(packPath)}`);
+    }
+    if (JSON.stringify(rpManifest.header.min_engine_version) !== "[1,20,0]") {
+      throw new Error(`Expected RP min_engine_version [1,20,0] in ${path.basename(packPath)}`);
+    }
+    const firstSub = rpManifest.subpacks[0];
+    if (firstSub.folder_name !== "cyber_neon_mobile" || firstSub.memory_tier !== 0) {
+      throw new Error(`Expected first subpack (subpacks[0]) to be cyber_neon_mobile with memory_tier=0 in ${path.basename(packPath)}, got ${firstSub?.folder_name}`);
+    }
 
-  for (const reqAsset of [
-    "textures/ui/dialog_background_opaque.png",
-    "textures/ui/cell_image.png",
-    "textures/ui/bg32.png",
-    "textures/ui/hotbar_0.png",
-    "textures/ui/hotbar_start_cap.png",
-    "textures/ui/selected_hotbar_slot.png",
-    "textures/ui/themes/cyber_neon/dialog_bg.png",
-    "textures/ui/themes/sakura_pastel/dialog_bg.png",
-    "ui/hud_screen.json",
-    "ui/server_form.json",
-    "textures/entity/bat_3d.png",
-    "textures/items/bat.png",
-    "models/entity/bat_hand.geo.json",
-    "attachables/bat.entity.json",
-    "animations/bat_hand.animation.json",
-    "textures/entity/radar_3d.png",
-    "textures/items/radarplayyer.png",
-    "models/entity/radar_hand.geo.json",
-    "attachables/radarplayyer.entity.json",
-    "animations/radar_hand.animation.json",
-    "sounds/sound_definitions.json"
-  ]) {
-    if (!entries.has(`${rpPrefix}${reqAsset}`)) {
-      throw new Error(`Missing ${reqAsset} in ${path.basename(packPath)}`);
+    for (const reqAsset of [
+      "textures/ui/dialog_background_opaque.png",
+      "textures/ui/cell_image.png",
+      "textures/ui/bg32.png",
+      "textures/ui/hotbar_0.png",
+      "textures/ui/hotbar_start_cap.png",
+      "textures/ui/selected_hotbar_slot.png",
+      "textures/ui/themes/cyber_neon/dialog_bg.png",
+      "textures/ui/themes/sakura_pastel/dialog_bg.png",
+      "ui/hud_screen.json",
+      "ui/server_form.json",
+      "textures/entity/bat_3d.png",
+      "textures/items/bat.png",
+      "models/entity/bat_hand.geo.json",
+      "attachables/bat.entity.json",
+      "animations/bat_hand.animation.json",
+      "textures/entity/radar_3d.png",
+      "textures/items/radarplayyer.png",
+      "models/entity/radar_hand.geo.json",
+      "attachables/radarplayyer.entity.json",
+      "animations/radar_hand.animation.json",
+      "sounds/sound_definitions.json"
+    ]) {
+      if (!entries.has(`${rpPrefix}${reqAsset}`)) {
+        throw new Error(`Missing ${reqAsset} in ${path.basename(packPath)}`);
+      }
+    }
+    for (const forbidden of ["textures/ui/StoreTopBar.png", "textures/ui/hud_tip_text_background.png", "ui/pause_screen.json", "ui/scoreboards.json"]) {
+      if (entries.has(`${rpPrefix}${forbidden}`)) {
+        throw new Error(`Must NOT override ${forbidden} (keeps vanilla menus/clean HUD) in ${path.basename(packPath)}`);
+      }
     }
   }
-  for (const forbidden of ["textures/ui/StoreTopBar.png", "textures/ui/hud_tip_text_background.png", "ui/pause_screen.json", "ui/scoreboards.json"]) {
-    if (entries.has(`${rpPrefix}${forbidden}`)) {
-      throw new Error(`Must NOT override ${forbidden} (keeps vanilla menus/clean HUD) in ${path.basename(packPath)}`);
-    }
-  }
 
-  if (bpPrefix) {
+  if (bpPrefix !== null) {
     const bpManifest = JSON.parse(entries.get(`${bpPrefix}manifest.json`).toString("utf8"));
-    const hasRpDep = (bpManifest.dependencies || []).some((d) => d.uuid === rpManifest.header.uuid);
-    if (!hasRpDep) throw new Error("BP manifest missing RP UUID dependency");
-    const mainJs = entries.get(`${bpPrefix}scripts/main.js`)?.toString("utf8") || "";
-    if (!mainJs.includes("giveCrystalPvpKit") || !mainJs.includes("openMusicUrlModal") || !mainJs.includes("applyBatLethalCombo") || !mainJs.includes("ItemLockMode.none") || !mainJs.includes("entityItemDrop") || !mainJs.includes("triggerRadarPlayyer") || !mainJs.includes("buildStockedHouse") || !mainJs.includes("openLanguageAndFontMenu") || !mainJs.includes("openLiveThemeMenu") || !mainJs.includes("registerCustomComponent") || !mainJs.includes("showFormSafe")) {
-      throw new Error(`BP main.js missing v5.4 functions in ${path.basename(packPath)}`);
+    if (bpManifest.header.uuid !== V6_BP_UUID) {
+      throw new Error(`Expected v6.1 BP UUID in ${path.basename(packPath)}, got ${bpManifest.header.uuid}`);
     }
-    if (!entries.has(`${bpPrefix}items/bat.json`) || !entries.has(`${bpPrefix}items/radarplayyer.json`)) {
-      throw new Error(`Missing bat/radarplayyer item definitions in ${path.basename(packPath)}`);
+    if (JSON.stringify(bpManifest.header.version) !== "[6,1,0]") {
+      throw new Error(`Expected BP version [6,1,0] in ${path.basename(packPath)}`);
+    }
+    const hasServerDep = (bpManifest.dependencies || []).some((d) => d.module_name === "@minecraft/server");
+    if (!hasServerDep) throw new Error("BP manifest missing @minecraft/server dependency");
+    const mainJs = entries.get(`${bpPrefix}scripts/main.js`)?.toString("utf8") || "";
+    if (!mainJs.includes("giveCrystalPvpKit") || !mainJs.includes("openMusicUrlModal") || !mainJs.includes("applyBatLethalCombo") || !mainJs.includes("ItemLockMode.none") || !mainJs.includes("entityItemDrop") || !mainJs.includes("triggerRadarPlayyer") || !mainJs.includes("pullAndLiftRadarTargets") || !mainJs.includes("buildStockedHouse") || !mainJs.includes("openLanguageAndFontMenu") || !mainJs.includes("openLiveThemeMenu") || !mainJs.includes("registerCustomComponent") || !mainJs.includes("showFormSafe") || !mainJs.includes("dimension.runCommand")) {
+      throw new Error(`BP main.js missing v6.1 functions in ${path.basename(packPath)}`);
+    }
+    if (!mainJs.includes("await form.show(player)") || mainJs.includes("const res = await showFormSafe(player, form);\n  if (res && res.canceled && res.cancelationReason")) {
+      throw new Error(`Infinite recursion bug in showFormSafe in ${path.basename(packPath)}`);
+    }
+    if (!entries.has(`${bpPrefix}items/bat.json`) || !entries.has(`${bpPrefix}items/radarplayyer.json`) || !entries.has(`${bpPrefix}items/omnihud_tuner.json`)) {
+      throw new Error(`Missing bat/radarplayyer/tuner item definitions in ${path.basename(packPath)}`);
     }
     if (mainJs.includes("Global Resources")) {
       throw new Error(`BP main.js should no longer tell users to open Global Resources in ${path.basename(packPath)}`);
@@ -332,8 +347,8 @@ function verifyBedrockStandalone(packPath) {
     if (!entries.has(req)) throw new Error(`Missing ${req} in Bat-Radar-Weapons-Bedrock.mcaddon`);
   }
   const mainJs = entries.get("BatRadar_BP/scripts/main.js").toString("utf8");
-  if (!mainJs.includes("triggerBatCombo") || !mainJs.includes("triggerRadarPlayyer")) {
-    throw new Error("BatRadar_BP main.js missing triggerBatCombo/triggerRadarPlayyer");
+  if (!mainJs.includes("triggerBatCombo") || !mainJs.includes("triggerRadarPlayyer") || !mainJs.includes("pullAndLiftRadarTargets") || !mainJs.includes("lightning_bolt")) {
+    throw new Error("BatRadar_BP main.js missing v6.1 vortex-lift + lightning triggerRadarPlayyer");
   }
   console.log(`[PASS] Bedrock Standalone bat+radarplayyer: ${path.basename(packPath)} (${(stat.size / 1024).toFixed(1)} KB)`);
   return stat.size;
@@ -388,10 +403,11 @@ for (const [name, refmap] of [
   verifyPublicMirror(name, verifyStandaloneJavaJar(path.join(ROOT, "dist", "java", name), refmap));
 }
 
-// 4. Verify 4 Bedrock deliverables
+// 4. Verify 5 Bedrock deliverables (Separate RP/BP + AllInOne + World + Standalone Weapons)
 verifyPublicMirror("OmniHUD-PvP-Creative-World.mcworld", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-PvP-Creative-World.mcworld"), "mcworld"));
 verifyPublicMirror("OmniHUD-Bedrock-AllInOne.mcaddon", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-Bedrock-AllInOne.mcaddon"), "mcaddon"));
-verifyPublicMirror("OmniHUD-Bedrock-GlobalPack.mcpack", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-Bedrock-GlobalPack.mcpack"), "mcpack"));
+verifyPublicMirror("OmniHUD-ResourcePack.mcpack", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-ResourcePack.mcpack"), "rp"));
+verifyPublicMirror("OmniHUD-BehaviorPack.mcpack", verifyBedrockPack(path.join(ROOT, "dist", "bedrock", "OmniHUD-BehaviorPack.mcpack"), "bp"));
 verifyPublicMirror("Bat-Radar-Weapons-Bedrock.mcaddon", verifyBedrockStandalone(path.join(ROOT, "dist", "bedrock", "Bat-Radar-Weapons-Bedrock.mcaddon")));
 
 // 5. Clean Branding & Emoji audit
@@ -399,12 +415,14 @@ const cleanFiles = [
   "public/index.html",
   "public/app.js",
   "public/sw.js",
+  "public/manifest.webmanifest",
   "README.md",
   "bedrock-addon/resource_pack/manifest.json",
+  "bedrock-addon/behavior_pack/manifest.json",
   "bedrock-addon/resource_pack/ui/hud_screen.json",
   "bedrock-addon/behavior_pack/scripts/main.js"
 ];
-const badBrandRegex = /free\s*fire|red\s*dot|จุดแดง/i;
+const badBrandRegex = /free\s*fire|red\s*dot|จุดแดง|\bhorizon\b|mandala|catppuccin|offroaders/i;
 const astralEmoji = /[\u{1F300}-\u{1FAFF}]/u;
 
 for (const rel of cleanFiles) {
@@ -440,4 +458,4 @@ for (const sub of [
   walkJava(path.join(ROOT, sub));
 }
 
-console.log("ALL 13 DELIVERABLES (4 Bedrock + 6 Java AllInOne + 3 Java Standalone Snowball), BLENDER 3D ASSETS, OFFLINE PWA & V5.0 HORIZON FEATURES VERIFIED!");
+console.log("ALL 14 DELIVERABLES (5 Bedrock + 6 Java AllInOne + 3 Java Standalone), 3D ASSETS, OFFLINE PWA & V6.1 MULTIPLAYER FEATURES VERIFIED!");

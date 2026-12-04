@@ -1,4 +1,4 @@
-const CACHE_NAME = "omnihud-v5-5-offline";
+const CACHE_NAME = "omnihud-v6-1-offline";
 
 const CORE_ASSETS = [
   "/",
@@ -12,7 +12,8 @@ const CORE_ASSETS = [
 const DOWNLOAD_FILES = [
   "/downloads/OmniHUD-PvP-Creative-World.mcworld",
   "/downloads/OmniHUD-Bedrock-AllInOne.mcaddon",
-  "/downloads/OmniHUD-Bedrock-GlobalPack.mcpack",
+  "/downloads/OmniHUD-ResourcePack.mcpack",
+  "/downloads/OmniHUD-BehaviorPack.mcpack",
   "/downloads/Bat-Radar-Weapons-Bedrock.mcaddon",
   "/downloads/OmniHUD-Fabric-26.x-Latest.jar",
   "/downloads/OmniHUD-Fabric-Quilt-1.21.x.jar",

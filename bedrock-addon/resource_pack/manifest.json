@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "OmniHUD Studio v5.4 (Horizon)",
-    "description": "Horizon 100+ FPS Dark-Mode UI, Free-Move No-Drop Lock, Blender 3D bat + radarplayyer & Stocked House.",
-    "uuid": "a54b8e90-ab29-4a70-c880-202605500001",
+    "name": "OmniHUD v6.1 — Resource Pack (HUD & Weapons)",
+    "description": "OmniHUD v6.1 Dark & Classic UI Themes, HUD Layout, and 3D bat + radarplayyer Models.",
+    "uuid": "a61b2c30-de50-4a90-b120-202606100001",
     "version": [
-      5,
-      4,
+      6,
+      1,
       0
     ],
     "min_engine_version": [
@@ -18,10 +18,10 @@
   "modules": [
     {
       "type": "resources",
-      "uuid": "a54b8e90-ab29-4a70-c880-202605500002",
+      "uuid": "a61b2c30-de50-4a90-b120-202606100002",
       "version": [
-        5,
-        4,
+        6,
+        1,
         0
       ]
     }

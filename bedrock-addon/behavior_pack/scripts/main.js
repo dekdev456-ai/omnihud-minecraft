@@ -67,12 +67,16 @@ function fmtTitle(player, text) {
 }
 
 async function showFormSafe(player, form, retries = 8) {
-  const res = await showFormSafe(player, form);
-  if (res && res.canceled && res.cancelationReason === "UserBusy" && retries > 0) {
-    await new Promise((resolve) => system.runTimeout(resolve, 3));
-    return showFormSafe(player, form, retries - 1);
+  try {
+    const res = await form.show(player);
+    if (res && res.canceled && res.cancelationReason === "UserBusy" && retries > 0) {
+      await new Promise((resolve) => system.runTimeout(resolve, 4));
+      return showFormSafe(player, form, retries - 1);
+    }
+    return res || { canceled: true };
+  } catch {
+    return { canceled: true };
   }
-  return res;
 }
 
 function prepareStack(stack, keepSafe, player = null) {
@@ -208,6 +212,27 @@ function giveCrystalPvpKit(player) {
 
 const RADAR_COOLDOWN = new Map();
 
+function pullAndLiftRadarTargets(dim, center, casterId, boostUp = 0.55) {
+  try {
+    const list = dim.getEntities({ location: center, maxDistance: 7.5 });
+    for (const ent of list) {
+      if (!ent || ent.id === casterId || ent.typeId === "minecraft:lightning_bolt") continue;
+      const ex = ent.location.x, ey = ent.location.y, ez = ent.location.z;
+      const dx = (center.x - ex) * 0.28;
+      const dz = (center.z - ez) * 0.28;
+      try { ent.addEffect("levitation", 30, { amplifier: 7, showParticles: true }); } catch {}
+      let moved = false;
+      try { ent.applyImpulse({ x: dx, y: boostUp, z: dz }); moved = true; } catch {}
+      if (!moved) {
+        try { ent.applyKnockback({ x: dx * 2.2, z: dz * 2.2 }, boostUp); moved = true; } catch {}
+      }
+      if (!moved) {
+        try { ent.teleport({ x: ex + dx * 0.6, y: ey + 0.65, z: ez + dz * 0.6 }); } catch {}
+      }
+    }
+  } catch {}
+}
+
 function triggerRadarPlayyer(player) {
   const now = system.currentTick;
   const prev = RADAR_COOLDOWN.get(player.id) || 0;
@@ -228,21 +253,26 @@ function triggerRadarPlayyer(player) {
     targetPos = { x: loc.x + dir.x * 3.5, y: loc.y + 0.5, z: loc.z + dir.z * 3.5 };
   }
 
-  try { player.playSound("note.pling", { pitch: 1.8, volume: 0.9 }); } catch {}
+  try { player.playSound("note.pling", { pitch: 1.5, volume: 0.9 }); } catch {}
   try { dim.spawnParticle("minecraft:basic_flame_particle", targetPos); } catch {}
+  try { dim.spawnParticle("minecraft:portal_directional", targetPos); } catch {}
   try {
-    player.onScreenDisplay.setActionBar(tr(player, "§e[radarplayyer] ล็อกพิกัด! ระเบิดใน 5 วินาที...", "§e[radarplayyer] Target locked! Detonating in 5s..."));
+    player.onScreenDisplay.setActionBar(tr(player, "§e[radarplayyer] ดูดขึ้นฟ้า + ฟ้าผ่า & ระเบิดใน 2 วินาที!", "§e[radarplayyer] Vortex Lift + Lightning Blast in 2s!"));
   } catch {}
+  pullAndLiftRadarTargets(dim, targetPos, player.id, 0.52);
 
-  for (let sec = 1; sec <= 4; sec++) {
+  for (const tk of [10, 20, 30]) {
     system.runTimeout(() => {
       try { dim.spawnParticle("minecraft:basic_flame_particle", targetPos); } catch {}
-      try { player.playSound("note.pling", { pitch: 1.2 + sec * 0.15, volume: 0.7 }); } catch {}
-    }, sec * 20);
+      try { player.playSound("note.pling", { pitch: 1.5 + tk * 0.018, volume: 0.75 }); } catch {}
+      pullAndLiftRadarTargets(dim, targetPos, player.id, 0.58);
+    }, tk);
   }
   system.runTimeout(() => {
-    try { dim.createExplosion(targetPos, 2.0, { breaksBlocks: true, causesFire: false }); } catch {}
-  }, 100);
+    pullAndLiftRadarTargets(dim, targetPos, player.id, 0.85);
+    try { dim.spawnEntity("minecraft:lightning_bolt", targetPos); } catch {}
+    try { dim.createExplosion(targetPos, 2.2, { breaksBlocks: true, causesFire: false }); } catch {}
+  }, 40);
 }
 
 function buildStockedHouse(player, bx = null, by = null, bz = null) {
@@ -256,113 +286,119 @@ function buildStockedHouse(player, bx = null, by = null, bz = null) {
     try { dim.setBlockType({ x, y, z }, id); } catch {}
   };
 
-  // Clear interior volume and terrain bump
+  // Tick 0: Clear lower interior volume + lay stone_bricks floor & front step
   for (let x = hx; x <= hx + 8; x++) {
     for (let z = hz; z <= hz + 8; z++) {
-      for (let y = hy + 1; y <= hy + 5; y++) setBlk(x, y, z, "minecraft:air");
+      for (let y = hy + 1; y <= hy + 3; y++) setBlk(x, y, z, "minecraft:air");
       setBlk(x, hy, z, "minecraft:stone_bricks");
     }
   }
-  // Front stone step
   setBlk(hx - 1, hy, hz + 4, "minecraft:stone_bricks");
   setBlk(hx - 1, hy + 1, hz + 4, "minecraft:air");
   setBlk(hx - 1, hy + 2, hz + 4, "minecraft:air");
 
-  // Walls, Oak Log corner pillars, Glass windows, and Roof with Glowstone lights
-  for (let y = hy + 1; y <= hy + 4; y++) {
+  // Tick 2: Clear upper interior, build Oak walls, Glass windows & Glowstone Roof
+  system.runTimeout(() => {
     for (let x = hx; x <= hx + 8; x++) {
       for (let z = hz; z <= hz + 8; z++) {
-        const onEdgeX = x === hx || x === hx + 8;
-        const onEdgeZ = z === hz || z === hz + 8;
-        if (!onEdgeX && !onEdgeZ) continue;
-        if (onEdgeX && onEdgeZ) {
-          setBlk(x, y, z, "minecraft:oak_log");
-        } else if (x === hx && z === hz + 4 && (y === hy + 1 || y === hy + 2)) {
-          setBlk(x, y, z, "minecraft:air");
-        } else if ((y === hy + 2 || y === hy + 3) && (z === hz + 3 || z === hz + 4 || z === hz + 5 || x === hx + 3 || x === hx + 4 || x === hx + 5) && x !== hx) {
-          setBlk(x, y, z, "minecraft:glass");
-        } else {
-          setBlk(x, y, z, "minecraft:oak_planks");
+        setBlk(x, hy + 4, z, "minecraft:air");
+        setBlk(x, hy + 5, z, "minecraft:air");
+      }
+    }
+    for (let y = hy + 1; y <= hy + 4; y++) {
+      for (let x = hx; x <= hx + 8; x++) {
+        for (let z = hz; z <= hz + 8; z++) {
+          const onEdgeX = x === hx || x === hx + 8;
+          const onEdgeZ = z === hz || z === hz + 8;
+          if (!onEdgeX && !onEdgeZ) continue;
+          if (onEdgeX && onEdgeZ) {
+            setBlk(x, y, z, "minecraft:oak_log");
+          } else if (x === hx && z === hz + 4 && (y === hy + 1 || y === hy + 2)) {
+            setBlk(x, y, z, "minecraft:air");
+          } else if ((y === hy + 2 || y === hy + 3) && (z === hz + 3 || z === hz + 4 || z === hz + 5 || x === hx + 3 || x === hx + 4 || x === hx + 5) && x !== hx) {
+            setBlk(x, y, z, "minecraft:glass");
+          } else {
+            setBlk(x, y, z, "minecraft:oak_planks");
+          }
         }
       }
     }
-  }
-  for (let x = hx; x <= hx + 8; x++) {
-    for (let z = hz; z <= hz + 8; z++) {
-      const isEdge = x === hx || x === hx + 8 || z === hz || z === hz + 8;
-      const isLamp = (x === hx + 2 || x === hx + 6) && (z === hz + 2 || z === hz + 6);
-      setBlk(x, hy + 5, z, isLamp ? "minecraft:glowstone" : (isEdge ? "minecraft:stone_bricks" : "minecraft:oak_planks"));
+    for (let x = hx; x <= hx + 8; x++) {
+      for (let z = hz; z <= hz + 8; z++) {
+        const isEdge = x === hx || x === hx + 8 || z === hz || z === hz + 8;
+        const isLamp = (x === hx + 2 || x === hx + 6) && (z === hz + 2 || z === hz + 6);
+        setBlk(x, hy + 5, z, isLamp ? "minecraft:glowstone" : (isEdge ? "minecraft:stone_bricks" : "minecraft:oak_planks"));
+      }
     }
-  }
-
-  // Complete 2-block Bed at (hx+6, hy+1, hz+6..7)
-  try {
-    const footPerm = BlockPermutation.resolve("minecraft:bed", { direction: 0, head_piece_bit: false, occupied_bit: false });
-    const headPerm = BlockPermutation.resolve("minecraft:bed", { direction: 0, head_piece_bit: true, occupied_bit: false });
-    dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 6 })?.setPermutation(footPerm);
-    dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 7 })?.setPermutation(headPerm);
-  } catch {
-    try { player.runCommand(`setblock ${hx + 6} ${hy + 1} ${hz + 6} bed ["direction"=0,"head_piece_bit"=false]`); } catch {}
-    try { player.runCommand(`setblock ${hx + 6} ${hy + 1} ${hz + 7} bed ["direction"=0,"head_piece_bit"=true]`); } catch {}
-  }
-
-  // Workstations + Extra Empty Storage Chests
-  setBlk(hx + 3, hy + 1, hz + 7, "minecraft:crafting_table");
-  setBlk(hx + 4, hy + 1, hz + 7, "minecraft:furnace");
-  setBlk(hx + 5, hy + 1, hz + 7, "minecraft:anvil");
-  setBlk(hx + 7, hy + 1, hz + 4, "minecraft:enchanting_table");
-  setBlk(hx + 7, hy + 1, hz + 5, "minecraft:ender_chest");
-  setBlk(hx + 2, hy + 1, hz + 1, "minecraft:chest");
-  setBlk(hx + 2, hy + 1, hz + 7, "minecraft:barrel");
-
-  // Stock Weapons Chest (hx+6, hy+1, hz+1) & Food/Supplies Chest (hx+6, hy+1, hz+2)
-  setBlk(hx + 6, hy + 1, hz + 1, "minecraft:chest");
-  setBlk(hx + 6, hy + 1, hz + 2, "minecraft:chest");
-
-  system.runTimeout(() => {
-    try {
-      const wc = dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 1 })?.getComponent("minecraft:inventory")?.container;
-      if (wc) {
-        wc.addItem(makeEnchantedItem("minecraft:netherite_sword", 1, [["sharpness", 5], ["unbreaking", 3], ["mending", 1], ["fire_aspect", 2]], false));
-        wc.addItem(prepareStack(new ItemStack("omnihud:bat", 1), false));
-        wc.addItem(prepareStack(new ItemStack("omnihud:radarplayyer", 16), false));
-        wc.addItem(makeEnchantedItem("minecraft:bow", 1, [["power", 5], ["unbreaking", 3], ["infinity", 1]], false));
-        wc.addItem(new ItemStack("minecraft:arrow", 64));
-        wc.addItem(new ItemStack("minecraft:end_crystal", 64));
-        wc.addItem(new ItemStack("minecraft:obsidian", 64));
-        wc.addItem(new ItemStack("minecraft:respawn_anchor", 64));
-        wc.addItem(new ItemStack("minecraft:glowstone", 64));
-        wc.addItem(makeEnchantedItem("minecraft:netherite_helmet", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], false));
-        wc.addItem(makeEnchantedItem("minecraft:netherite_chestplate", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], false));
-        wc.addItem(makeEnchantedItem("minecraft:netherite_leggings", 1, [["blast_protection", 4], ["unbreaking", 3], ["mending", 1]], false));
-        wc.addItem(makeEnchantedItem("minecraft:netherite_boots", 1, [["protection", 4], ["feather_falling", 4], ["unbreaking", 3], ["mending", 1]], false));
-        wc.addItem(new ItemStack("minecraft:totem_of_undying", 3));
-        wc.addItem(new ItemStack("minecraft:ender_pearl", 16));
-      }
-      const fc = dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 2 })?.getComponent("minecraft:inventory")?.container;
-      if (fc) {
-        fc.addItem(new ItemStack("minecraft:enchanted_golden_apple", 64));
-        fc.addItem(new ItemStack("minecraft:golden_apple", 64));
-        fc.addItem(new ItemStack("minecraft:golden_carrot", 64));
-        fc.addItem(new ItemStack("minecraft:cooked_beef", 64));
-        fc.addItem(new ItemStack("minecraft:cooked_porkchop", 64));
-        fc.addItem(new ItemStack("minecraft:bread", 64));
-        fc.addItem(new ItemStack("minecraft:baked_potato", 64));
-        fc.addItem(new ItemStack("minecraft:experience_bottle", 64));
-        fc.addItem(new ItemStack("minecraft:firework_rocket", 64));
-        fc.addItem(new ItemStack("minecraft:elytra", 1));
-        fc.addItem(new ItemStack("minecraft:oak_log", 64));
-        fc.addItem(new ItemStack("minecraft:torch", 64));
-        fc.addItem(new ItemStack("minecraft:water_bucket", 1));
-      }
-    } catch {}
   }, 2);
 
-  player.sendMessage(tr(
-    player,
-    `§a[OmniHUD] สร้างบ้านพร้อมเตียง + กล่องเก็บของ + เสบียง + อาวุธครบ ที่ (${hx}, ${hy + 1}, ${hz}) แล้ว!`,
-    `§a[OmniHUD] Built stocked house (Bed + Chests + Food + Weapons) at (${hx}, ${hy + 1}, ${hz})!`
-  ));
+  // Tick 4: Place 2-block Bed, Workstations & Chests, then populate Stocked Chests safely
+  system.runTimeout(() => {
+    try {
+      const footPerm = BlockPermutation.resolve("minecraft:bed", { direction: 0, head_piece_bit: false, occupied_bit: false });
+      const headPerm = BlockPermutation.resolve("minecraft:bed", { direction: 0, head_piece_bit: true, occupied_bit: false });
+      dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 6 })?.setPermutation(footPerm);
+      dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 7 })?.setPermutation(headPerm);
+    } catch {
+      try { player.runCommand(`setblock ${hx + 6} ${hy + 1} ${hz + 6} bed ["direction"=0,"head_piece_bit"=false]`); } catch {}
+      try { player.runCommand(`setblock ${hx + 6} ${hy + 1} ${hz + 7} bed ["direction"=0,"head_piece_bit"=true]`); } catch {}
+    }
+
+    setBlk(hx + 3, hy + 1, hz + 7, "minecraft:crafting_table");
+    setBlk(hx + 4, hy + 1, hz + 7, "minecraft:furnace");
+    setBlk(hx + 5, hy + 1, hz + 7, "minecraft:anvil");
+    setBlk(hx + 7, hy + 1, hz + 4, "minecraft:enchanting_table");
+    setBlk(hx + 7, hy + 1, hz + 5, "minecraft:ender_chest");
+    setBlk(hx + 2, hy + 1, hz + 1, "minecraft:chest");
+    setBlk(hx + 2, hy + 1, hz + 7, "minecraft:barrel");
+    setBlk(hx + 6, hy + 1, hz + 1, "minecraft:chest");
+    setBlk(hx + 6, hy + 1, hz + 2, "minecraft:chest");
+
+    system.runTimeout(() => {
+      const addChest = (c, item) => { if (c && item) try { c.addItem(item); } catch {} };
+      try {
+        const wc = dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 1 })?.getComponent("minecraft:inventory")?.container;
+        if (wc) {
+          addChest(wc, makeEnchantedItem("minecraft:netherite_sword", 1, [["sharpness", 5], ["unbreaking", 3], ["mending", 1], ["fire_aspect", 2]], false));
+          addChest(wc, prepareStack(safeCreateItem("omnihud:bat", 1, "minecraft:wooden_sword", "§6bat"), false));
+          addChest(wc, prepareStack(safeCreateItem("omnihud:radarplayyer", 16, "minecraft:recovery_compass", "§eradarplayyer"), false));
+          addChest(wc, makeEnchantedItem("minecraft:bow", 1, [["power", 5], ["unbreaking", 3], ["infinity", 1]], false));
+          addChest(wc, safeCreateItem("minecraft:arrow", 64));
+          addChest(wc, safeCreateItem("minecraft:end_crystal", 64));
+          addChest(wc, safeCreateItem("minecraft:obsidian", 64));
+          addChest(wc, safeCreateItem("minecraft:respawn_anchor", 64));
+          addChest(wc, safeCreateItem("minecraft:glowstone", 64));
+          addChest(wc, makeEnchantedItem("minecraft:netherite_helmet", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], false));
+          addChest(wc, makeEnchantedItem("minecraft:netherite_chestplate", 1, [["protection", 4], ["unbreaking", 3], ["mending", 1]], false));
+          addChest(wc, makeEnchantedItem("minecraft:netherite_leggings", 1, [["blast_protection", 4], ["unbreaking", 3], ["mending", 1]], false));
+          addChest(wc, makeEnchantedItem("minecraft:netherite_boots", 1, [["protection", 4], ["feather_falling", 4], ["unbreaking", 3], ["mending", 1]], false));
+          addChest(wc, safeCreateItem("minecraft:totem_of_undying", 3));
+          addChest(wc, safeCreateItem("minecraft:ender_pearl", 16));
+        }
+        const fc = dim.getBlock({ x: hx + 6, y: hy + 1, z: hz + 2 })?.getComponent("minecraft:inventory")?.container;
+        if (fc) {
+          addChest(fc, safeCreateItem("minecraft:enchanted_golden_apple", 64));
+          addChest(fc, safeCreateItem("minecraft:golden_apple", 64));
+          addChest(fc, safeCreateItem("minecraft:golden_carrot", 64));
+          addChest(fc, safeCreateItem("minecraft:cooked_beef", 64));
+          addChest(fc, safeCreateItem("minecraft:cooked_porkchop", 64));
+          addChest(fc, safeCreateItem("minecraft:bread", 64));
+          addChest(fc, safeCreateItem("minecraft:baked_potato", 64));
+          addChest(fc, safeCreateItem("minecraft:experience_bottle", 64));
+          addChest(fc, safeCreateItem("minecraft:firework_rocket", 64));
+          addChest(fc, safeCreateItem("minecraft:elytra", 1));
+          addChest(fc, safeCreateItem("minecraft:oak_log", 64));
+          addChest(fc, safeCreateItem("minecraft:torch", 64));
+          addChest(fc, safeCreateItem("minecraft:water_bucket", 1));
+        }
+        player.sendMessage(tr(
+          player,
+          `§a[OmniHUD] สร้างบ้านพร้อมเตียง + กล่องเก็บของ + เสบียง + อาวุธครบ ที่ (${hx}, ${hy + 1}, ${hz}) แล้ว!`,
+          `§a[OmniHUD] Built stocked house (Bed + Chests + Food + Weapons) at (${hx}, ${hy + 1}, ${hz})!`
+        ));
+      } catch {}
+    }, 2);
+  }, 4);
 }
 
 const BAT_COOLDOWN = new Set();
@@ -409,8 +445,14 @@ function runCmd(player, raw) {
   try {
     player.runCommand(clean);
     player.sendMessage(tr(player, `§a[OK] รันคำสั่ง: /${clean}`, `§a[OK] Ran: /${clean}`));
-  } catch (e) {
-    player.sendMessage(`§c[Error] /${clean} -> ${e}`);
+  } catch {
+    try {
+      const fallback = clean.replace(/@s\b/g, JSON.stringify(player.name));
+      player.dimension.runCommand(fallback);
+      player.sendMessage(tr(player, `§a[OK] รันคำสั่ง: /${clean}`, `§a[OK] Ran: /${clean}`));
+    } catch (e2) {
+      player.sendMessage(`§c[Error] /${clean} -> ${e2}`);
+    }
   }
 }
 
@@ -742,17 +784,21 @@ async function openCustomCommandMenu(player) {
 }
 
 function playBedrockMusicChoice(player, choiceIdx) {
-  try { player.runCommand("music stop 0"); } catch {}
-  try { player.runCommand("stopsound @s"); } catch {}
+  const mCmd = (c) => {
+    try { player.runCommand(c); }
+    catch { try { player.dimension.runCommand(c.replace(/@s\b/g, JSON.stringify(player.name))); } catch {} }
+  };
+  mCmd("music stop 0");
+  mCmd("stopsound @s");
   if (choiceIdx === 1) {
-    try { player.runCommand("music play record.creator 1.0 1 loop"); } catch {}
+    mCmd("music play record.creator 1.0 1 loop");
     try { player.playSound("omnihud.music.track1", { volume: 1.0, pitch: 1.0 }); } catch {}
   } else if (choiceIdx === 2) {
-    try { player.runCommand("music play record.pigstep 1.0 1 loop"); } catch {}
+    mCmd("music play record.pigstep 1.0 1 loop");
   } else if (choiceIdx === 3) {
-    try { player.runCommand("music play record.otherside 1.0 1 loop"); } catch {}
+    mCmd("music play record.otherside 1.0 1 loop");
   } else if (choiceIdx === 4) {
-    try { player.runCommand("music play record.precipice 1.0 1 loop"); } catch {}
+    mCmd("music play record.precipice 1.0 1 loop");
   } else if (choiceIdx === 5) {
     try { player.playSound("omnihud.music.track1", { volume: 1.0, pitch: 1.0 }); } catch {}
   }
@@ -831,7 +877,7 @@ function triggerOpenMenu(player) {
   if (!player) return;
   const now = system.currentTick;
   const prev = MENU_OPEN_CD.get(player.id) || 0;
-  if (now - prev < 6) return;
+  if (now - prev < 10) return;
   MENU_OPEN_CD.set(player.id, now);
   system.run(() => openMainMenu(player));
 }
